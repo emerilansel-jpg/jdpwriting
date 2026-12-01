@@ -4014,6 +4014,16 @@ async function runAllSteps() {
           saveStepOutputs();
         }
       }
+      // Phase-1 research fallbacks: a failed 1B/1D2 must not starve 1D/1E of context.
+      if (s.id === '1B') {
+        // Reuse the 1A SERP output as minimal info_gain so the outline still has grounding.
+        stepOutputs['1B'] = stepOutputs['1A'] || JSON.stringify({ topic: kw, key_findings: [], expert_consensus: '', content_gaps: [], landmark_studies: [], verified_sources: [], _fallback: '1B failed; using 1A serp_data as info_gain' });
+        saveStepOutputs();
+      } else if (s.id === '1D2') {
+        // Revert to the original 1D outline so 1E/2A always get a complete plan.
+        stepOutputs['1D2'] = stepOutputs['1D'] || stepOutputs['1D2'] || '';
+        saveStepOutputs();
+      }
       showToast(\`⚠️ Step \${s.id} had issue: \${err.message}. Menggunakan fallback upstream agar pipeline berlanjut mulus.\`, 'warning');
       currentProgress++;
     }
@@ -4501,6 +4511,11 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
         tiPrev.value = vars.prev_output;
       }
     }
+    // Graceful degradation: never leave 1B with an empty Live Web Search section.
+    // Without this, 1B fabricates URLs/stats to fill the void (a known 2K blocker).
+    if (!liveSearch && s.id === '1B') {
+      vars.live_search_data = 'No live Firecrawl web results were available for this keyword at run time. Base findings ONLY on the SERP context provided below, tag each finding with a confidence level, and do NOT fabricate URLs, statistics, or study names. Prefer qualitative descriptions over invented numbers.';
+    }
   }
 
   // Ensure vars.article is NEVER empty when running steps that require article text
@@ -4769,7 +4784,7 @@ async function showResults(result, model, elapsed, outputFormat, stepIdOverride)
   let { output, inputTokens, outputTokens } = result;
 
   // Truncation safety net: if finish_reason=length on an article step, retry once with a larger budget.
-  if (result.truncated && ['1E','2C','2D','2G','2H','4A','4B'].includes(activeStepId)) {
+  if (result.truncated && ['1E','2C','2D','2G','2H','4A','4B','1D2'].includes(activeStepId)) {
     const retryBudget = Math.max(12000, Math.ceil((result.outputTokens || 0) * 1.8));
     console.warn(\`[showResults] \${activeStepId} truncated at \${result.outputTokens} tok — retrying with max_tokens=\${retryBudget}\`);
     if (typeof showToast === 'function') showToast(\`⚠️ \${activeStepId} terpotong (token habis) — retry dengan budget \${retryBudget}...\`, 'warning');
