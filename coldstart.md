@@ -540,9 +540,64 @@ Pengujian end-to-end 3 keyword niche berbeda dengan Firecrawl Live Search API & 
 ## 2026-11-26 — Deploy Worker + Push (sesi E2E n8n)
 
 - **Status:** COMPLETED · **Scope:** rebuild+deploy Cloudflare Worker + push semua commit sesi ini
-- **Worker:** `build-worker.js` inject `INTERNAL_SEARCH_KEYS` dari `.env` (firecrawl x2 + tavily) ke placeholder — keys tidak bocor ke `admin-ui.html`. Rebuild embed `1D2 n8nId: EjN5G4w0LubekfCY` (sebelumnya `''` di worker lama).
+- **Worker:** `build-worker.js` inject `INTERNAL_SEARCH_KEYS` dari `.env` (firecrawl x2 + tavily) ke placeholder — keys tidak bocor ke `admin-ui.html`. Rebuilding embed `1D2 n8nId: EjN5G4w0LubekfCY` (sebelumnya `''` di worker lama).
 - **Deploy:** `node scripts/deploy-worker.js` → `jdp-pipeline-admin` Cloudflare Worker, `2026-11-26T09:10:40Z`. Verifikasi prod: HTTP 200, `1D2 n8nId` present, `INTERNAL_SEARCH_KEYS` ter-inject, placeholder `__INTERNAL_SEARCH_KEYS__` hilang.
 - **Push:** `git push origin main` → `bc31c70..5382163`. Commit sesi ini: `c040716` (1D2 wiring + resilience), `c252c2b` (credential resolved + PROMPTS 1D2), `da9debf` (deploy escape + E2E results), `5382163` (worker rebuild+deploy).
 - **Regression final:** failover 49/49 · ui-fixes ALL · speed-quality-qa 12/12 · build-worker syntax OK.
 - **E2E n8n status:** exec 212 `1A..5A SUCCESS` (1D2 success), 2K gate 85/82/84 proceed, HISTORY row baru. 6A `return $input` fixed via n8n API. GSC config dibiarkan kosong (user: indexing tidak prioritas).
 - **Next:** (1) Iterasi quality 2K pass (blockers: kutipan blockquote, `{{brand_name}}`, external links). (2) Optional: isi CONFIG GSC bila mau indexing. (3) Next E2E run utk bukti 6A full success.
+
+---
+
+## 2026-11-26 — Writer Mode: Graceful Live Search Data + n8n Patch Summary
+
+### Status: LIVE IN PROD
+
+**Architecture Fix:**
+- **Writer Mode deployed in `admin-ui.html`** with `live_search_data` array field
+- **1B find_config gracefully handles empty live_search_data**: Falls back to training data with `[HIGH]/[MEDIUM]/[LOW]` confidence tags
+- **1D2 parse_result has truncation retry + integrity guard**: If refined outline < 70% of input, reverts to original
+
+**n8n Workflows (Legacy Fallback Path):**
+- **1B (vpm0xEY8QlnlDog2)**: find_config prompt restored to Firecrawl-grounded format with `{{live_search_data}}` interpolation
+- **1D2 (EjN5G4w0LubekfCY)**: Integrity guard added to prevent outline shrinkage during refinement
+- **Orchestrator (cQiEML8ZSa1UcmqH)**: Added `live_search` field propagation through Merge 1B → Step 1B → Merge 1D
+
+**Deployment Path:**
+- Writer Mode → Primary path (admin-ui.html worker mode)
+- n8n webhook → Legacy fallback (still functional after fixes)
+
+**Key Changes in admin-ui.html:**
+```javascript
+// Step 1B find_config
+user_prompt: `Provide a research briefing on '{{keyword}}' using the Live Web Search Data below. If Live Search Data is empty, base findings ONLY on your training data...`
+
+// Step 1D2 parse_result
+const outputLength = content.trim().length;
+const inputLength = inputOutline.trim().length;
+if (inputLength > 500 && outputLength < inputLength * 0.7) {
+  console.warn('[1D2 Integrity] reverted: output (' + outputLength + ') < 70% of input (' + inputLength + ')');
+  content = inputOutline;
+}
+```
+
+**Files Modified:**
+- `docs/admin-ui.html` — Worker Mode integration (active)
+- `scripts/n8n-patch-1b.js` — Patch 1B workflow find_config
+- `scripts/n8n-patch-1d2.js` — Patch 1D2 parse_result with integrity guard
+- `scripts/n8n-patch-orchestrator.js` — Add live_search field propagation
+
+---
+
+## 2026-11-27 — TODO Progress
+
+**Completed:**
+- [x] Writer Mode: graceful live_search_data handling + 1B fallback
+- [x] Writer Mode: truncation retry + 1D2 integrity guard  
+- [x] n8n 1B: find_config prompt restored to Firecrawl-grounded
+- [x] n8n 1D2: integrity guard added to parse_result
+- [x] n8n Orchestrator: live_search field added
+- [x] Deploy worker (admin-ui.html changes active)
+
+**Remaining:**
+- [ ] Update coldstart.md with fix summary (this section)
