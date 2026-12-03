@@ -1,7 +1,7 @@
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
-> Status: **Production Ready** · Last Updated: **2026-11-12**
+> Status: **Production Ready** · Last Updated: **2026-12-03**
 
 ---
 
@@ -36,40 +36,20 @@ node scripts/deploy-worker.js
 
 ---
 
-## 📌 TL;DR — Sesi 2026-01-12
+## 📌 TL;DR — Sesi 2026-12-03 (Anti-Refusal / Pipeline Poisoning Guard)
 
-**Masalah:** Outline 1D2 selalu timeout/gagal → artikel rusak.
+**Masalah:** Run pipeline bisa “meracuni” chain karena output refusal/placeholder (mis. “Please paste the article…”, “Input Outline Required…”) dianggap valid dan disimpan sebagai `stepOutputs`, lalu dipakai sebagai input step berikutnya.
 
-**Fix yang sudah di-deploy (commits `ca78256` → `fe3014b`):**
+**Fix utama (`admin-ui.html`):**
+- Deteksi refusal/invalid (`isRefusalLikeOutput`, `isInvalidArticleOutput`, `isInvalidOutlineOutput`) dan cegah masuk ke cache kanonikal (`showResults` simpan ke `stepId__invalid`, pakai fallback upstream).
+- `runTestInternal` menolak `vars.article`/`vars.outline` yang refusal/invalid untuk step yang bergantung, lalu recover dari upstream valid atau fail jelas.
+- `getBestArticle()` menolak kandidat refusal-like; 1D2 fallback hanya memakai outline 1D yang valid.
 
-| # | Fix | Detail |
-|---|---|---|
-| 1 | **Auto-QA mode** | `qaConfirm()` auto-accept confirm di 7 pipeline path. Aktif via `#auto-qa` (localStorage). 4 destructive confirm tetap manual. |
-| 2 | **maxTokens 1D** | 4000 → 6000 (truncation fix) |
-| 3 | **Timeout per-step** | 1E/2C/1D: 90s · 1D2: 150s · lainnya: 60s |
-| 4 | **Truncation retry** | `showResults` auto-retry saat `finish_reason=length` (article steps, budget 1.8×) |
-| 5 | **trimOutlineFor1D2** | Cap 2000 chars, headings + FAQ only (FAQ prioritized, never cut) |
-| 6 | **callLLM retry** | 3 attempts, backoff 1.5s → 4s exponential |
-| 7 | **Integrity guard regex** | `/^##s+/gm` → `/^##\s+/gm` (was dead code) |
+**Verifikasi:** Inline-script syntax check `admin-ui.html` = **SYNTAX_OK** (via Node). Refusal detector lolos uji kasus yang dilaporkan.
 
-**Live test results:**
-- Run 1: 1D sukses (15 H2), 1E sukses (16 H2), article 2,244w ✓
-- Run 2: 1D sukses (18 H2), 1D2 network drop, 1E sukses (19 H2), article 2,137w ✓
-- Run 3: **PesatRouter API outage** — 1D2+1E+2G+2I gagal, article 1,191w rusak. Bukan bug kode.
+**Catatan:** Rebuild + deploy worker agar `jdpwriter.com` memakai `admin-ui.html` terbaru, lalu rerun dari Phase 1 (minimal 1D→1D2→1E) untuk membersihkan state yang sudah terkontaminasi.
 
-**Status akhir:** Semua fix deployed + QA 12/12 PASS. Menunggu PesatRouter recovery untuk run konsistensi 2×.
-
----
-
-## 📋 TODO — Sesi Besok (2026-01-13)
-
-- [ ] **Cek PesatRouter status** — buka status page, konfirmasi recovery
-- [ ] **Run konsistensi 2×** — keyword berbeda, images=0, auto-qa ON. Target: 1D2 sukses, article ≥1500w, ≥10 H2
-- [ ] **Verifikasi 1D2 network** — kalau masih `Failed to fetch` → cek apakah input <2000 chars benar-benar terkirim (inspect rendered-prompt box)
-- [ ] **1D completeness guard** — Run 3 dapat 5 H2 (prompt min 10). Guard flag tapi tidak block. Pertimbangkan: retry otomatis kalau <8 H2
-- [ ] **Optimasi 1D2 prompt** — kalau network masih drop → pangkas system prompt (saat ini ~2000 chars, bisa dipotong ke 1000)
-- [ ] **Cleanup history** — History 4 berisi artikel rusak (1,191w, 2 H2). Hapus manual via UI
-- [ ] **Document PesatRouter fallback** — kalau outage sering → tambah fallback ke provider lain (OpenAI/Gemini) untuk step kritis
+Untuk detail historis sesi sebelumnya, lihat `coldstart.md` (root) dan log sesi 2026-11-26 di sana.
 
 ---
 ## 🧭 Navigation & Resources
@@ -723,4 +703,24 @@ Pengujian end-to-end 3 keyword niche berbeda dengan Firecrawl Live Search API & 
 - **Next:** Tunggu PesatRouter recovery, run 2× lagi untuk konsistensi. Kalau masih gagal → cek PesatRouter status page.
 
 ---
-
+
+
+## 2026-12-03 13:30 — Enforce pesat-flash text policy + restore 2J pesat-x-jev + QA/image smoke
+- **Status:** IN PROGRESS (E2E 1-article test running next)
+- **Files touched:** admin-ui.html, worker-deploy/worker.js, coldstart.md, pipeline-prompts-v2.1.md, scripts/qa-pipeline-tool.js, scripts/simulate-full-pipeline.js, scripts/force-pesat-lite.js, scripts/test-*.js (policy alignment)
+- **Decisions:** All text-based pipeline steps default to `pesat-flash`; Step 2J (Quality+Fact Check Analysis) uses `pesat-x-jev` with budget fallback to `pesat-flash`; `pesat-pro` blocked. Firecrawl/image endpoints remain active.
+- **Verification:** `node --check worker-deploy/worker.js` PASS; `node scripts/qa-pipeline-tool.js` PASS (9/9); PesatRouter chat smoke `pesat-flash` 200 OK; PesatRouter image smoke `/v1/images/generations` 1792x1024 200 OK with b64 payload.
+- **Issues:** Prior admin-ui patch initially forced 2J to pesat-flash; restored per user clarification (2J is fact-check/analysis). Full 1-article E2E QA still pending.
+- **Next:** Run 1 article end-to-end through pipeline/tool (incl. Firecrawl+2J+image) and record results/errors.
+
+
+## 2026-12-03 13:38 — QA E2E 1 artikel + image smoke (pesat-flash default, 2J pesat-x-jev)
+- **Status:** COMPLETED
+- **Scope:** QA via script sandbox `admin-ui.html` (real API calls), bukan browser UI manual.
+- **Policy verified:** Text pipeline default `pesat-flash`; Step `2J` requested/used `pesat-x-jev`; Firecrawl-backed steps ran through callLLM; `pesat-pro` blocked by routing policy.
+- **E2E 1 article:** keyword "how to care for a jade plant indoors" — 15/15 steps OK, 0 failed, 0 fatal. Report: `_audit/e2e-qa-one-article.json`.
+- **Steps (ms/out):** 1A 9978/409, 1B 5538/359, 1C 1851/490, 1D 21649/7691, 1E 14528/857, 2A 6259/287, 2B 1087/144, 2C 6045/282, 2D 3557/41, 2E 6381/2232, 2F 8839/992, 2G 5831/1083, 2H 5635/58, 2I 4678/264, 2J 6552/184 (req/used pesat-x-jev).
+- **Image smoke:** PesatRouter `/v1/images/generations` 16:9 OK (b64), 9:16 OK (b64, 1024x1792). No image errors.
+- **Build/QA:** `node scripts/build-worker.js` OK (438708); `node --check worker-deploy/worker.js` PASS; `node scripts/qa-pipeline-tool.js` PASS 9/9.
+- **Issues:** E2E script initially failed due DOM stub missing `style.setProperty`; fixed in `scripts/e2e-qa-one-article.js`. This was test harness, not pipeline runtime.
+- **Next:** If needed, run the same flow in real browser UI for full UX verification; consider adding CI smoke that validates 2J=x-jev policy.
