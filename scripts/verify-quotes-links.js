@@ -131,8 +131,8 @@ STRICT ANTI-HALLUCINATION & CITATION RULES:
    > "Verbatim or accurate landmark quote." — [Author / Expert Name, Institution or Journal, Year](Verified URL)
 5. Return the FULL revised article in Markdown. Standard text, blockquotes, tables, and lists only. No ASCII diagrams or flowchart arrows.`;
 
-    console.log('Calling pesat-pro for Step 2H...');
-    const result2H = await queryAI('pesat-pro', system2H, user2H, 0.2);
+    console.log('Calling pesat-flash for Step 2H...');
+    const result2H = await queryAI('pesat-flash', system2H, user2H, 0.2);
 
     // Extract blockquotes with markdown links
     const quoteMatches = [...result2H.matchAll(/>\s*"([^"]+)"\s*—\s*\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g)];
@@ -151,7 +151,7 @@ STRICT ANTI-HALLUCINATION & CITATION RULES:
     }
 
     // Now test Step 2J Fact Check on this article
-    console.log('\nTesting Step 2J Quality + Fact Check Analysis (pesat-pro)...');
+    console.log('\nTesting Step 2J Quality + Fact Check Analysis (pesat-flash)...');
     const system2J = `You are a senior copy editor, fact-checker, and citation verifier. You evaluate writing quality AND rigorously audit every factual claim, quote, and external link for accuracy and live web existence.`;
     const user2J = `Analyze this article about '${t.keyword}' for writing quality, factual accuracy, and citation/link validity.
 
@@ -168,7 +168,7 @@ PART 3 — Web Search Verification Needs.
 
 Return JSON: quality_score (0-100), readability:{grade_level,flesch_score}, quotes_validity:{verified_count,issues:[]}, links_validity:{verified_count,issues:[]}, overall_verdict:{quality,fact_risk}.`;
 
-    const result2J = await queryAI('pesat-pro', system2J, user2J, 0.2);
+    const result2J = await queryAI('pesat-flash', system2J, user2J, 0.2);
     try {
       const cleanJson = result2J.replace(/```json\n?/g, '').replace(/```/g, '').trim();
       const parsed2J = JSON.parse(cleanJson);

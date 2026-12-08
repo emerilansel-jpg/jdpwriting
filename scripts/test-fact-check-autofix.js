@@ -14,7 +14,7 @@ assert.doesNotThrow(() => {
 console.log('1. Script Syntax Compilation: ✅ PASS');
 
 // 2. Check Step 2J userPrompt contains PART 4 Auto-Fix Replacements
-assert(html.includes('PART 4 — AUTO-FIX REPLACEMENTS (CRITICAL FOR FACT CORRECTION)'), 'Step 2J user prompt must instruct pesat-x-jev to generate replacements');
+assert(html.includes('PART 4 — AUTO-FIX REPLACEMENTS (CRITICAL FOR FACT CORRECTION)'), 'Step 2J user prompt must instruct pesat-flash to generate replacements');
 assert(html.includes('replacements:[{original,fixed,reason}]'), 'Step 2J return schema must include replacements array');
 console.log('2. Step 2J Auto-Fix Prompt & Schema: ✅ PASS');
 
@@ -148,7 +148,7 @@ vm.runInContext(`
     output: JSON.stringify(${JSON.stringify(mockPesatXJevOutput)}),
     inputTokens: 1200,
     outputTokens: 450
-  }, 'pesat-x-jev', 2500, 'json');
+  }, 'pesat-flash', 2500, 'json');
 `, sandbox);
 
 assert(sandbox.getStepOutputs()['2J_article'], 'stepOutputs[2J_article] must be created when Step 2J finishes');

@@ -13,7 +13,7 @@ assert.doesNotThrow(() => {
 }, 'admin-ui.html script must compile without syntax errors');
 console.log('1. Script Syntax Compilation: ✅ PASS');
 
-// 2. Model isolation: pesat-x-jev solely on Step 2J
+// 2. Model isolation: pesat-x-jev solely on Step 2J (actual admin-ui policy)
 assert(html.includes("id:'2J', name:'Quality + Fact Check Analysis', phase:1, model:'pesat-x-jev'"), 'Step 2J must be configured with model pesat-x-jev');
 assert(html.includes('<option value="pesat-x-jev">pesat-x-jev (Fact-Check & Fix)</option>'), 'Dropdown cfg-model must include pesat-x-jev option');
 

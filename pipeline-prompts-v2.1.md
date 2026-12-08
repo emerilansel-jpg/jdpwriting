@@ -893,7 +893,7 @@ Return JSON:
 
 ### 4A Internal Linking
 
-**Model:** `pesat-lite` | **Output:** Markdown | **Temp:** 0.3 | **Max Tokens:** 4500
+**Model:** `pesat-flash` | **Output:** Markdown | **Temp:** 0.3 | **Max Tokens:** 4500
 
 **System Prompt:**
 ```

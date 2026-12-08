@@ -150,7 +150,7 @@ STRICT ANTI-HALLUCINATION & CITATION RULES:
 6. Return the FULL revised article in Markdown. Standard text, blockquotes, tables, and lists only. No numbered headings.`;
 
     console.log('Generating Step 2H with anti-hallucination prompt...');
-    const result2H = await queryAI('pesat-pro', system2H, user2H, 0.2);
+    const result2H = await queryAI('pesat-flash', system2H, user2H, 0.2);
 
     const quoteMatches = [...result2H.matchAll(/>\s*"([^"]+)"\s*—\s*\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g)];
     console.log(`✓ Embedded ${quoteMatches.length} Quotes in Article:`);
@@ -191,7 +191,7 @@ STRICT TOPIC RELEVANCE & URL INTEGRITY RULES:
 4. Integrate via contextual anchor text (e.g. "...according to [University of California Agriculture and Natural Resources](URL)..."). Link the descriptive phrase only.
 5. Return ONLY the full revised article in Markdown starting directly with the H1 title. No commentary.`;
 
-    const result4B = await queryAI('pesat-pro', system4B, user4B, 0.2);
+    const result4B = await queryAI('pesat-flash', system4B, user4B, 0.2);
     // Find all external links in result4B (excluding internal links)
     const extLinks = [...result4B.matchAll(/\[([^\]]+)\]\((https?:\/\/(?!jetdigitalpro)[^\)]+)\)/g)];
     console.log(`\n✓ Found ${extLinks.length} External Links in Step 4B:`);

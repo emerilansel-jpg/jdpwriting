@@ -28,7 +28,7 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, _retry 
   let targetModel = model;
   if (model.includes('deepseek') || model.includes('gpt-4o') || model.includes('claude') || model.includes('gemini')) {
     if (model.includes('mini') || model.includes('haiku') || model.includes('lite')) {
-      targetModel = 'pesat-lite';
+      targetModel = 'pesat-flash';
     } else {
       targetModel = 'pesat-flash';
     }

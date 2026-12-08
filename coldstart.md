@@ -1,7 +1,7 @@
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
-> Status: **Production Ready** · Last Updated: **2026-12-03**
+> Status: **Production Ready** · Last Updated: **2026-12-08**
 
 ---
 
@@ -281,9 +281,9 @@ Berdasarkan audit evaluasi kualitas editorial, diterapkan 4 pilar standar baru d
 	- **Bahasa Kausal vs Asosiatif**: Data observasional wajib menggunakan bahasa asosiatif ("berkorelasi dengan", "berhubungan dengan"); bahasa kausalitas langsung ("menyebabkan") hanya untuk eksperimen ilmiah/RCT terkontrol.
 	- **Universal E-E-A-T Byline**: Byline editorial menggunakan frasa agnostik-domain: `*By [Brand] Editorial Team | Independently Fact-Checked by Subject Specialists | Updated 2026*`.
 
-			### 7. Integrasi Model `pesat-flash` & Rincian Biaya USD per Artikel (Multi-Layer Cost Tracking)
-			- **Fokus Eksklusif (Solely Fact-Check & Fix)**: Model `pesat-flash` diintegrasikan khusus untuk Step 2J (`Quality + Fact Check Analysis`) guna mengaudit validitas klaim, rasio teknis, kepatuhan kutipan verbatim, dan integritas link.
-			- **Token Budget Limiter per Artikel**: Untuk tahap pengujian (testing), konsumsi token `pesat-flash` dibatasi secara ketat per proses pembuatan artikel (default: 4.000 tokens). Batas ini dapat dikonfigurasi langsung via Settings Modal.
+			### 7. Integrasi Model `pesat-x-jev` (Step 2J) & Rincian Biaya USD per Artikel (Multi-Layer Cost Tracking)
+			- **Fokus Eksklusif (Solely Fact-Check & Fix)**: Model `pesat-x-jev` diintegrasikan khusus untuk Step 2J (`Quality + Fact Check Analysis`) guna mengaudit validitas klaim, rasio teknis, kepatuhan kutipan verbatim, dan integritas link. Semua step teks lain memakai `pesat-flash`.
+			- **Token Budget Limiter per Artikel**: Untuk tahap pengujian (testing), konsumsi token `pesat-x-jev` dibatasi secara ketat per proses pembuatan artikel (default: 4.000 tokens, key `limit-pesat-x-jev`). Batas ini dapat dikonfigurasi langsung via Settings Modal.
 			- **Fail-Safe Fallback & Billing Model Aktual**: Jika kuota token testing tercapai atau gagal saat eksekusi pipeline berlangsung, sistem otomatis mengalihkan proses audit ke `pesat-flash` tanpa memutus pipeline, dan `callLLM()` mencatat biaya sesuai model aktual yang melayani request.
 			- **Rincian Biaya Lengkap dalam USD per Artikel (`getArticleCostSummary`)**:
 			  1. **LLM Synthesis & Optimization (`1A`–`4B`)**: Akumulasi biaya per step & per model dari `input_tokens` & `output_tokens` aktual (`PRICING` per 1K tokens, termasuk subtotal khusus `pesat-flash` Step 2J).
@@ -295,6 +295,7 @@ Berdasarkan audit evaluasi kualitas editorial, diterapkan 4 pilar standar baru d
 			  2. **Google Sheets Sync (`tab HISTORY`)**: Mengirimkan `pesat_x_jev_tokens`, `pesat_x_jev_input_tokens`, `pesat_x_jev_output_tokens`, `pesat_x_jev_cost_usd`, `pesat_x_jev_limit`, `llm_total_tokens`, `llm_cost_usd`, `firecrawl_queries`, `firecrawl_cost_usd`, `image_count`, `image_cost_usd`, dan `total_cost_usd`.
 			  3. **Local History Ring Buffer**: Disimpan di `localStorage` (`cost_tracker` & `total_cost_usd`, maks 20 entri) dengan badge token + USD pada kartu riwayat serta dukungan penuh saat `restoreArticleFromHistory()` dan `downloadHistoryArticleMd()`.
 			  4. **UI Live Badges & Deliverable Modal**: Tampil pada header Writer Mode (`#wv-pesat-jev-badge` & `#wv-article-cost-badge`), Deliverable Card (`#wv-total-cost-usd`), sidebar Dev Mode (`#stat-run-cost`), Reading View Metadata Card, Tab 3 Raw Markdown (perbaikan bug duplikat `id="bundle-content"`), dan Tab 4 `Scores & Cost (USD)`.
+			- **Audit hardening (2026-12-08)**: `test-cost-usd-breakdown.js` diselaraskan dengan pricing aktual dan kebijakan product (`2J = pesat-x-jev`, fallback `2K` mencatat `configuredModel=pesat-x-jev -> actualModel=pesat-flash`) sehingga math USD/badge/history/restore lulus kembali. Harness/scripts (`force-pesat-lite.js`, `simulate-full-pipeline.js`, `test-quote-accuracy.js`, `test-smart-links-quotes.js`, `verify-quotes-links.js`, `test-fact-check-autofix.js`, `qa-pipeline-tool.js`, `test-speed-quality-qa.js`, `test-pesat-x-jev-history.js`) dinormalisasi ke policy `pesat-flash` utama + `pesat-x-jev` khusus 2J; `pipeline-prompts-v2.1.md` ikut diselaraskan.
 
 	### 8. Fitur Histori Pembuatan Artikel (Minimal 10 Artikel Terakhir)
 	- **Penyimpanan Lokal Persisten**: Menyimpan riwayat artikel yang dibuat ke `localStorage` (ring buffer hingga 20 artikel, menjamin ketersediaan minimal 10 artikel lampau).

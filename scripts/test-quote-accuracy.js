@@ -67,13 +67,13 @@ Inhale for 4 seconds, hold for 7 seconds, and exhale for 8 seconds to stimulate 
 
 Return the full article with the quotes embedded.`;
 
-  console.log('Testing pesat-pro with strict quote verification...');
-  const res = await queryLLM('pesat-pro', [
+  console.log('Testing pesat-flash with strict quote verification...');
+  const res = await queryLLM('pesat-flash', [
     { role: 'system', content: systemPrompt },
     { role: 'user', content: userPrompt }
   ]);
 
-  console.log('\n--- Output from pesat-pro ---\n', res);
+  console.log('\n--- Output from pesat-flash ---\n', res);
 }
 
 testQuoteAccuracy().catch(console.error);
