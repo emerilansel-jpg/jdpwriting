@@ -34,6 +34,22 @@ node scripts/deploy-worker.js
 ```
 10. **Cek Output**: Hasil otomatis tersimpan di Google Sheets tab `HISTORY` (~2.000–2.800 kata + 5 prompt gambar + asset visual) dengan 100% lolos Evaluator SEO/GEO.
 
+## 📌 TL;DR — Sesi 2026-12-08 (Cost Test / Harness Policy Sync)
+
+**Masalah:** Working tree punya drift model-rename yang belum di-commit; `scripts/test-cost-usd-breakdown.js` gagal karena ekspektasi USD/label masih pakai asumsi lama (`pesat-flash` Step 2J + pricing lama) padahal product policy aktual adalah `pesat-flash` untuk step teks umum dan `pesat-x-jev` khusus Step 2J (fallback billing ke `pesat-flash`).
+
+**Yang dikerjakan:**
+- Audit diff; `admin-ui.html` tidak diubah (sudah sesuai).
+- Fix `scripts/test-cost-usd-breakdown.js`: selaraskan pricing/label/math ke policy aktual (`2J = pesat-x-jev`, byModel 2 bucket, LLM `$0.00764`, total `$0.13764` / `$0.1376`, fallback 2K tetap `configuredModel=pesat-x-jev -> actualModel=pesat-flash`).
+- Selaraskan harness/docs: `scripts/test-pesat-x-jev-history.js`, `scripts/test-speed-quality-qa.js`, `scripts/test-fact-check-autofix.js`, `scripts/qa-pipeline-tool.js`, `scripts/force-pesat-lite.js`, `scripts/simulate-full-pipeline.js`, `scripts/test-quote-accuracy.js`, `scripts/test-smart-links-quotes.js`, `scripts/verify-quotes-links.js`, `pipeline-prompts-v2.1.md`, `coldstart.md` (section 7).
+
+**Verifikasi:** `node --check` script yang diubah OK; PASS: `test-cost-usd-breakdown.js` (7/7), `test-pesat-x-jev-history.js`, `test-speed-quality-qa.js` (12/12), `test-fact-check-autofix.js`, `test-quote-accuracy.js` (exit 0), `test-smart-links-quotes.js` (exit 0; 1 live URL mayoclinic sempat 403 saat HTTP check, bukan code failure).
+
+**Git:** commit `6cbfb0a` (`fix(tests): align cost/model harness with pesat-x-jev policy`) pushed ke `origin/main`.
+**Deploy:** **tidak dideploy** — tidak ada perubahan `admin-ui.html` / `worker-deploy/worker.js`, jadi redeploy worker tidak mengubah live. Kalau ada perubahan admin-ui ke depan: `node scripts/build-worker.js` lalu `node scripts/deploy-worker.js`.
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-03 (Anti-Refusal / Pipeline Poisoning Guard)
 
 **Masalah:** Run pipeline menghasilkan rantai refusal/placeholder: `1D2` → “Input Outline Required…”, `2C` → “Please paste the article you'd like me to rewrite…”, lalu `2D/2E/2F/2G/2H/2J` ikut minta input karena menerima artikel yang sudah terkontaminasi.
