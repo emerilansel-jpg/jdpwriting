@@ -1,7 +1,7 @@
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
-> Status: **Production Ready** · Last Updated: **2026-12-08**
+> Status: **Production Ready** · Last Updated: **2026-12-09**
 
 ---
 
@@ -33,6 +33,28 @@ node scripts/build-worker.js
 node scripts/deploy-worker.js
 ```
 10. **Cek Output**: Hasil otomatis tersimpan di Google Sheets tab `HISTORY` (~2.000–2.800 kata + 5 prompt gambar + asset visual) dengan 100% lolos Evaluator SEO/GEO.
+
+## 📌 TL;DR — Sesi 2026-12-09 (1D Research Hardening + Worker Build Fix / Deploy)
+
+**Masalah:** (1) Step 1D research pipeline lambat/rapuh saat Firecrawl rate-limit/timeout (retry wait lama, query paralel duplikat) dan berisiko `AbortError`/state contamination. (2) `wrangler dev` / build gagal: `X [ERROR] Build failed ... Syntax error "a"` pada `worker-deploy/worker.js` (handler `/api/ddg-search`).
+
+**Root cause (build error):** escaping regex di `scripts/build-worker.js` salah saat generate worker — `[\s\S]` kehilangan backslash menjadi `[sS]` dan `\/` ter-unescape menjadi `/`, sehingga literal regex JS di output worker rusak.
+
+**Yang dikerjakan:**
+- Harden 1D research flow di `admin-ui.html`: fallback DuckDuckGo (endpoint worker `/api/ddg-search`, web/MCP path) + summarizer `pesat-flash` saat Firecrawl gagal; handling rate-limit Firecrawl agar tidak long-wait/duplikat paralel; harden timeout/retry 1D untuk kurangi latency/abort risk.
+- Fix `scripts/build-worker.js`: perbaiki escaping `linkRe`/`snippetRe` pada template `/api/ddg-search` (`[\\s\\S]` + `\\/`), lalu rebuild `worker-deploy/worker.js`.
+- Build + deploy worker, commit + push.
+
+**Verifikasi:**
+- `node ./scripts/build-worker.js` → build OK (`Worker built. Size: 456851`).
+- Regex hasil build tervalidasi (`linkRe`/`snippetRe` menghasilkan `[\s\S]` dan `</a>` yang benar).
+- Deploy Cloudflare OK: `jdp-pipeline-admin` modified `2026-12-09T13:19:24.572964Z`.
+
+**Git/Deploy:**
+- Commit `b310432` (`fix(pipeline): harden 1D research flow and repair worker build`) pushed ke `origin/main` (3 files: `admin-ui.html`, `scripts/build-worker.js`, `worker-deploy/worker.js`).
+- Cloudflare Worker deployed (production).
+
+---
 
 ## 📌 TL;DR — Sesi 2026-12-08 (Cost Test / Harness Policy Sync)
 
