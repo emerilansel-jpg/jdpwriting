@@ -4366,11 +4366,12 @@ async function triggerFirecrawlSearchManual() {
   }
   showToast('🔍 Mencari live web via Firecrawl...');
   try {
-    const [res1, res2] = await Promise.all([
-      searchFirecrawl(kw, 5),
-      searchFirecrawl(kw + ' research study statistics guidelines', 5)
-    ]);
-    const combined = [...(res1 || []), ...(res2 || [])];
+    const res1 = await searchFirecrawl(kw, 5);
+    let combined = [...(res1 || [])];
+    if (combined.length < 3) {
+      const res2 = await searchFirecrawl(kw + ' research study statistics guidelines', 5);
+      combined = combined.concat(res2 || []);
+    }
     const seen = new Set();
     const unique = [];
     for (const item of combined) {
@@ -4534,12 +4535,15 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
     if (!liveSearch) {
       try {
         const query1 = vars.keyword;
-        const query2 = vars.keyword + ' research study statistics guidelines';
-        const [res1, res2] = await Promise.all([
-          searchFirecrawl(query1, 5),
-          searchFirecrawl(query2, 5)
-        ]);
-        const combined = [...(res1 || []), ...(res2 || [])];
+        // Sequential (not parallel) to avoid Firecrawl per-IP rate limits on free tier.
+        const res1 = await searchFirecrawl(query1, 5);
+        let combined = [...(res1 || [])];
+        // Second query only when first result is thin — saves time and rate-limit budget.
+        if (combined.length < 3) {
+          const query2 = vars.keyword + ' research study statistics guidelines';
+          const res2 = await searchFirecrawl(query2, 5);
+          combined = combined.concat(res2 || []);
+        }
         const seenUrls = new Set();
         const uniqueSources = [];
         for (const item of combined) {
@@ -4812,9 +4816,9 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
 
         const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         const curStepId = (typeof targetStepId === 'string' && targetStepId) ? targetStepId : ((typeof currentStepIdx === 'number' && stepData[currentStepIdx]) ? stepData[currentStepIdx].id : '');
-        // ponytail: 1D2 outline QA reads trimmed 1D outline + rewrites — needs 150s.
-        const timeoutMs = (currentModel === 'pesat-x-jev' || ['1E','2C','1D'].includes(curStepId)) ? 90000 : (curStepId === '1D2' ? 150000 : 60000);
-        if (controller) timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        // ponytail: 1D2 outline QA reads trimmed 1D outline + rewrites — needs headroom, but cap to avoid long hangs.
+        const timeoutMs = (currentModel === 'pesat-x-jev' || ['1E','2C'].includes(curStepId)) ? 90000 : ((curStepId === '1D' || curStepId === '1D2') ? 120000 : 60000);
+        if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Request timeout ('+Math.round(timeoutMs/1000)+'s)', 'TimeoutError')), timeoutMs);
 
         const res = await fetch('https://api.pesatrouter.com/v1/chat/completions', {
           method: 'POST',
@@ -4869,10 +4873,19 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
         };
       } catch (err) {
         lastError = err;
-        console.warn(`callLLM attempt ${attempt} for ${currentModel} failed:`, err.message);
-        if (attempt < 3) {
-          const backoffMs = attempt === 1 ? 1500 : 4000;
+        const msg = (err && (err.name === 'AbortError' || err.name === 'TimeoutError'))
+          ? ('Request timeout/aborted (' + (err.message || err.name) + '). Coba lagi atau kecilkan input step ini.')
+          : (err && err.message ? err.message : String(err));
+        console.warn(`callLLM attempt ${attempt} for ${currentModel} failed:`, msg);
+        const isTimeout = !!(err && (err.name === 'AbortError' || err.name === 'TimeoutError'));
+        if (isTimeout) lastError = new Error(msg);
+        // Timeout/abort: one retry is enough (long prompts already consumed the budget).
+        const maxAttempts = isTimeout ? 2 : 3;
+        if (attempt < maxAttempts) {
+          const backoffMs = isTimeout ? 1000 : (attempt === 1 ? 1500 : 4000);
           await new Promise(r => setTimeout(r, backoffMs));
+        } else {
+          break;
         }
       } finally {
         if (timeoutId) clearTimeout(timeoutId);
@@ -5951,7 +5964,7 @@ async function generatePesatImage(promptText, options = {}) {
   }
 
   const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const timeoutId = setTimeout(() => { if (controller) controller.abort(); }, 90000);
+  const timeoutId = setTimeout(() => { if (controller) controller.abort(new DOMException('Pipeline request timeout', 'TimeoutError')); }, 120000);
 
   try {
     const res = await fetch('https://api.pesatrouter.com/v1/images/generations', {
@@ -6926,6 +6939,91 @@ function normalizeSearchResults(arr) {
   return out;
 }
 
+
+async function searchDuckDuckGoFallback(query, limit = 5) {
+  // Browser-safe fallback: ask our Worker proxy to scrape DuckDuckGo HTML results (no API key).
+  // Then summarize/normalize via pesat-flash so downstream steps get clean JSON evidence.
+  try {
+    const origin = (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : '';
+    const endpoint = (origin && origin !== 'null' && !origin.startsWith('file:'))
+      ? (origin + '/api/ddg-search?q=' + encodeURIComponent(query) + '&limit=' + encodeURIComponent(String(limit || 5)))
+      : '';
+    let results = [];
+    if (endpoint) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(new DOMException('DDG search timeout','TimeoutError')), 12000) : null;
+      try {
+        const res = await fetch(endpoint, { signal: controller ? controller.signal : undefined });
+        if (timeoutId) clearTimeout(timeoutId);
+        if (res.ok) {
+          const json = await res.json();
+          if (json && Array.isArray(json.results)) results = json.results;
+        }
+      } catch (e) {
+        if (timeoutId) clearTimeout(timeoutId);
+        console.warn('DDG worker proxy failed:', e);
+      }
+    }
+
+    // Secondary fallback: try direct fetch via allorigins-style public proxy is NOT used (unreliable/CORS).
+    // If we have no results, return null so pipeline can continue with model knowledge (graceful degrade).
+    if (!results.length) return null;
+
+    // Normalize shape to Firecrawl-like items
+    const normalized = results.slice(0, limit).map(r => ({
+      url: r.url || r.href || '',
+      title: r.title || '',
+      description: r.snippet || r.body || r.description || '',
+      markdown: ''
+    })).filter(r => r.url && r.title);
+
+    if (!normalized.length) return null;
+
+    // Summarize with pesat-flash for cleaner, compact evidence (best-effort).
+    try {
+      const keys = (typeof getKeys === 'function') ? getKeys() : {};
+      const pesatKey = ((keys && keys.pesat) ? String(keys.pesat) : '').trim();
+      if (pesatKey) {
+        const sys = 'You are a research summarizer. Extract factual, source-grounded findings. Return ONLY valid JSON.';
+        const usr = 'Keyword: ' + query + '
+
+DuckDuckGo search results (JSON):
+' + JSON.stringify(normalized).slice(0, 6000) + '
+
+Return JSON: {"query":"","key_findings":[{"finding":"","source_name":"","url":""}],"summary":""}. Keep it concise and factual. No markdown fences.';
+        const model = 'pesat-flash';
+        const body = { model, messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }], temperature: 0.2, max_tokens: 900 };
+        const controller2 = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tid2 = controller2 ? setTimeout(() => controller2.abort(new DOMException('DDG summarize timeout','TimeoutError')), 20000) : null;
+        const resp = await fetch('https://api.pesatrouter.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pesatKey },
+          body: JSON.stringify(body),
+          signal: controller2 ? controller2.signal : undefined
+        });
+        if (tid2) clearTimeout(tid2);
+        if (resp.ok) {
+          const j = await resp.json();
+          const content = j?.choices?.[0]?.message?.content || '';
+          // Attach summary into first item's markdown so existing prompt injection (which reads markdown/description) benefits.
+          if (content) {
+            normalized[0].markdown = (normalized[0].markdown ? normalized[0].markdown + '
+
+' : '') + 'DDG_SUMMARY_JSON:
+' + content;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('DDG pesat-flash summarization skipped:', e);
+    }
+
+    return normalized;
+  } catch (e) {
+    console.warn('searchDuckDuckGoFallback error:', e);
+    return null;
+  }
+}
 async function searchTavily(query, limit = 5) {
   const keys = getKeys();
   const apiKey = keys.tavily;
@@ -6933,7 +7031,7 @@ async function searchTavily(query, limit = 5) {
   let timeoutId = null;
   try {
     const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    if (controller) timeoutId = setTimeout(() => controller.abort(), 15000);
+    if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Search timeout (10s)', 'TimeoutError')), 10000);
     const res = await fetch('https://api.tavily.com/search', {
       method: 'POST',
       headers: {
@@ -6973,8 +7071,6 @@ async function searchFirecrawl(query, limit = 5) {
   const pool = (keys.firecrawlKeys && keys.firecrawlKeys.length)
     ? keys.firecrawlKeys
     : (keys.firecrawl ? [keys.firecrawl] : []);
-  if (!pool.length && !keys.tavily) return null;
-
   // 1) Coba tiap key Firecrawl yang belum hangus (auto-failover).
   // Retry-on-429: rate-limit per-IP (11 req/min free) BUKAN alasan fallback ke Tavily —
   // bila SEMUA key kena 429 (tanpa 402/401), tunggu retry_after lalu 1× retry sebelum Tavily.
@@ -6982,12 +7078,13 @@ async function searchFirecrawl(query, limit = 5) {
   let maxRetryAfter = 0;
   let retried = false;
   do {
+  if (!pool.length) break;
   for (const apiKey of pool) {
     if (dead[apiKey]) continue; // sedang menunggu reset plan
     let timeoutId = null;
     try {
       const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      if (controller) timeoutId = setTimeout(() => controller.abort(), 15000);
+      if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Search timeout (10s)', 'TimeoutError')), 10000);
       const res = await fetch('https://api.firecrawl.dev/v2/search', {
         method: 'POST',
         headers: {
@@ -7013,12 +7110,12 @@ async function searchFirecrawl(query, limit = 5) {
       }
       if (res.status === 429) {
         // Rate limit sesaat: coba key berikutnya TANPA menandai dead.
-        // Catat retry_after utk kemungkinan retry tunggal setelah loop.
+        // Catat retry_after untuk retry singkat (max 2s) agar pipeline tidak stall.
         sawRateLimit = true;
         try {
           const errJson = await res.json();
           const ra = Number(errJson && errJson.retry_after_seconds);
-          if (ra > 0) maxRetryAfter = Math.max(maxRetryAfter, Math.min(ra, 15));
+          if (ra > 0) maxRetryAfter = Math.max(maxRetryAfter, Math.min(ra, 2));
         } catch (e) {}
         continue;
       }
@@ -7054,13 +7151,13 @@ async function searchFirecrawl(query, limit = 5) {
   }
 
   // Semua key kena 429 (rate-limit per-IP, bukan kuota habis) & belum pernah retry
-  // -> tunggu retry_after lalu 1× retry, SEBELUM fallback Tavily.
+  // -> tunggu singkat (max 2s) lalu 1× retry, SEBELUM fallback Tavily/DDG.
   if (sawRateLimit && !retried) {
     retried = true;
-    const waitMs = Math.max(1000, (maxRetryAfter || 5) * 1000);
-    console.info('Firecrawl rate-limited (429), retry dalam', Math.round(waitMs/1000) + 's…');
+    const waitMs = Math.max(500, Math.min((maxRetryAfter || 1) * 1000, 2000));
+    console.info('Firecrawl rate-limited (429), retry singkat dalam', waitMs + 'ms…');
     await new Promise(r => setTimeout(r, waitMs));
-    continue; // -> while(retried)=true -> re-enter do -> retry loop
+    continue;
   }
   break;
   } while (retried);
@@ -7070,6 +7167,16 @@ async function searchFirecrawl(query, limit = 5) {
   if (tav && tav.length > 0) {
     console.info('Live web search served by Tavily fallback (all Firecrawl keys exhausted).');
     return tav;
+  }
+  // 3) Final fallback: DuckDuckGo (no API key) via Worker proxy + pesat-flash summarizer
+  try {
+    const ddg = await searchDuckDuckGoFallback(query, limit);
+    if (ddg && ddg.length > 0) {
+      console.info('Live web search served by DuckDuckGo fallback.');
+      return ddg;
+    }
+  } catch (e) {
+    console.warn('DuckDuckGo fallback failed:', e);
   }
   return null;
 }

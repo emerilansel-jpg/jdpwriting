@@ -1,6 +1,38 @@
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const cors = { 'content-type': 'application/json; charset=UTF-8', 'access-control-allow-origin': '*', 'cache-control': 'no-store' };
+    if (url.pathname === '/api/ddg-search') {
+      if (request.method === 'OPTIONS') { return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,OPTIONS', 'access-control-allow-headers': 'content-type' } }); }
+      const q = (url.searchParams.get('q') || '').trim();
+      const limit = Math.max(1, Math.min(parseInt(url.searchParams.get('limit') || '5', 10) || 5, 10));
+      if (!q) return new Response(JSON.stringify({ results: [] }), { headers: cors });
+      try {
+        const ddgUrl = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q);
+        const resp = await fetch(ddgUrl, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36', 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9' } });
+        const htmlText = await resp.text();
+        const results = [];
+        const linkRe = /<a[^>]*class=\"[^\"]*result__a[^\"]*\"[^>]*href=\"([^\"]+)\"[^>]*>([\s\S]*?)<\/a>/gi;
+        const snippetRe = /<a[^>]*class=\"[^\"]*result__snippet[^\"]*\"[^>]*>([\s\S]*?)<\/a>|<div[^>]*class=\"[^\"]*result__snippet[^\"]*\"[^>]*>([\s\S]*?)<\/div>/gi;
+        const links = [];
+        let m;
+        while ((m = linkRe.exec(htmlText)) !== null) {
+          let href = m[1] || '';
+          const uddg = href.match(/[?&]uddg=([^&]+)/);
+          if (uddg) { try { href = decodeURIComponent(uddg[1]); } catch {} }
+          if (href.startsWith('//')) href = 'https:' + href;
+          const title = m[2].replace(/<[^>]+>/g, '').replace(/&amp;/g,'&').replace(/&quot;/g,'\"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();
+          if (href.startsWith('http') && title) links.push({ url: href, title });
+        }
+        const snippets = [];
+        while ((m = snippetRe.exec(htmlText)) !== null) {
+          const raw = (m[1] || m[2] || '').replace(/<[^>]+>/g, '').replace(/&amp;/g,'&').replace(/&quot;/g,'\"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
+          snippets.push(raw);
+        }
+        for (let i = 0; i < links.length && results.length < limit; i++) { results.push({ url: links[i].url, title: links[i].title, snippet: snippets[i] || '', source: 'duckduckgo' }); }
+        return new Response(JSON.stringify({ results, query: q, source: 'duckduckgo' }), { headers: cors });
+      } catch (err) { return new Response(JSON.stringify({ results: [], error: String(err && err.message || err) }), { status: 200, headers: cors }); }
+    }
     return new Response(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -189,7 +221,7 @@ tailwind.config = {
         </span>
         <button id="wv-article-cost-badge" onclick="viewFullArticleBundle();switchBundleTab('scores');" class="px-3 py-1 bg-amber-950/70 hover:bg-amber-900 border border-amber-700/60 text-amber-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Klik untuk lihat rincian biaya USD per artikel (LLM + Firecrawl + Gambar)">
           <span>💵</span>
-          <span>Cost: \$0.0000 USD</span>
+          <span>Cost: $0.0000 USD</span>
         </button>
         <button onclick="openHistoryModal()" class="px-3 py-1 bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-700/60 text-indigo-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Lihat riwayat pembuatan artikel">
           <span>📜</span>
@@ -394,8 +426,8 @@ tailwind.config = {
       </div>
       <div onclick="viewFullArticleBundle();switchBundleTab('scores');" class="col-span-2 sm:col-span-1 bg-slate-950/60 border border-amber-700/40 hover:border-amber-500/70 rounded-lg p-3 text-center cursor-pointer transition" title="Klik untuk melihat rincian biaya USD per artikel">
         <span class="text-[11px] text-slate-400">Article Cost (USD)</span>
-        <p id="wv-total-cost-usd" class="text-lg font-bold text-amber-400 mt-0.5 font-mono">\$0.0000</p>
-        <p id="wv-total-cost-sub" class="text-[10px] text-slate-500 font-mono truncate mt-0.5">LLM \$0 · Search \$0 · Img \$0</p>
+        <p id="wv-total-cost-usd" class="text-lg font-bold text-amber-400 mt-0.5 font-mono">$0.0000</p>
+        <p id="wv-total-cost-sub" class="text-[10px] text-slate-500 font-mono truncate mt-0.5">LLM $0 · Search $0 · Img $0</p>
       </div>
     </div>
   </div>
@@ -476,7 +508,7 @@ tailwind.config = {
   <div class="p-3 border-t border-surface-border text-xs text-slate-500 space-y-1">
     <div class="flex justify-between"><span>Active</span><span id="stat-active" class="text-green-400">23</span></div>
     <div class="flex justify-between"><span>Steps cached</span><span id="stat-output-count" class="text-emerald-400">0</span></div>
-    <div class="flex justify-between"><span>Total cost/run</span><span id="stat-run-cost" class="text-amber-400 font-mono">\$0.0000</span></div>
+    <div class="flex justify-between"><span>Total cost/run</span><span id="stat-run-cost" class="text-amber-400 font-mono">$0.0000</span></div>
     <div class="flex justify-between"><span>Last SEO score</span><span class="text-yellow-400">92</span></div>
   </div>
 </aside>
@@ -1148,15 +1180,15 @@ tailwind.config = {
       </div>
       <div class="grid grid-cols-2 gap-3 pt-1">
         <div>
-          <label class="block text-xs text-amber-400 font-semibold mb-1">Firecrawl Rate (\$ / Search)</label>
+          <label class="block text-xs text-amber-400 font-semibold mb-1">Firecrawl Rate ($ / Search)</label>
           <input type="number" step="0.0005" min="0" id="price-firecrawl-search" class="w-full bg-surface-input border border-amber-500/50 rounded px-3 py-2 text-sm text-white font-mono" placeholder="0.005" value="0.005">
         </div>
         <div>
-          <label class="block text-xs text-amber-400 font-semibold mb-1">Image Gen Rate (\$ / Image)</label>
+          <label class="block text-xs text-amber-400 font-semibold mb-1">Image Gen Rate ($ / Image)</label>
           <input type="number" step="0.005" min="0" id="price-pesat-image" class="w-full bg-surface-input border border-amber-500/50 rounded px-3 py-2 text-sm text-white font-mono" placeholder="0.03" value="0.03">
         </div>
       </div>
-      <p class="text-[11px] text-slate-500 -mt-1">Rate LLM (USD/1K tok): lite \$0.0001/\$0.0002 · flash \$0.0002/\$0.0004 · x-jev \$0.0003/\$0.0006 · pro \$0.0010/\$0.0030.</p>
+      <p class="text-[11px] text-slate-500 -mt-1">Rate LLM (USD/1K tok): lite $0.0001/$0.0002 · flash $0.0002/$0.0004 · x-jev $0.0003/$0.0006 · pro $0.0010/$0.0030.</p>
       <div>
         <label class="block text-xs text-slate-400 mb-1">OpenAI API Key (Optional)</label>
         <input type="password" id="key-openai" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-white font-mono" placeholder="sk-...">
@@ -1545,7 +1577,7 @@ function syncInputsToWriter() {
 }
 
 function escapeRegex(str) {
-  return str.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\\$&');
+  return str.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&');
 }
 
 function inferBrandName(linksText) {
@@ -1553,8 +1585,8 @@ function inferBrandName(linksText) {
   const match = linksText.match(/https?:\\/\\/(?:www\\.)?([a-zA-Z0-9\\-]+)(?:\\.[a-zA-Z0-9\\.\\-]+)?/i);
   if (!match) return '';
   const domainPart = match[1];
-  if (/^knowngarden\$/i.test(domainPart)) return 'KnownGarden';
-  if (/^jetdigitalpro\$/i.test(domainPart)) return 'JetDigitalPro';
+  if (/^knowngarden$/i.test(domainPart)) return 'KnownGarden';
+  if (/^jetdigitalpro$/i.test(domainPart)) return 'JetDigitalPro';
   return domainPart.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join('');
 }
 
@@ -1601,7 +1633,7 @@ function injectMissingInternalLinks(text, rawLinks, brandName) {
   const brand = brandName || getActiveBrand();
 
   urls.forEach(url => {
-    const urlClean = url.replace(/\\/\$/, '');
+    const urlClean = url.replace(/\\/$/, '');
     if (result.includes('(' + url + ')') || result.includes('(' + urlClean + ')') || result.includes('(' + urlClean + '/)')) {
       return;
     }
@@ -1614,11 +1646,11 @@ function injectMissingInternalLinks(text, rawLinks, brandName) {
       } catch {
         pathname = url.replace(/^https?:\\/\\/[^\\/]+/i, '') || '';
       }
-      const slug = (pathname || '').replace(/^\\/+|\\/+\$/g, '');
+      const slug = (pathname || '').replace(/^\\/+|\\/+$/g, '');
       if (!slug) {
         const brandRegex = new RegExp('\\\\b(' + escapeRegex(brand) + ')\\\\b(?![^\\\\[]*\\\\])', 'i');
         if (brandRegex.test(result)) {
-          result = result.replace(brandRegex, '[\$1](' + url + ')');
+          result = result.replace(brandRegex, '[$1](' + url + ')');
         }
         return;
       }
@@ -1641,7 +1673,7 @@ function injectMissingInternalLinks(text, rawLinks, brandName) {
         let gerund = '';
         if (first.endsWith('e') && !first.endsWith('ee')) {
           gerund = first.slice(0, -1) + 'ing';
-        } else if (/[bcdfghjklmnpqrstvwxyz][aeiou][bcdfghjklmnprstvz]\$/.test(first)) {
+        } else if (/[bcdfghjklmnpqrstvwxyz][aeiou][bcdfghjklmnprstvz]$/.test(first)) {
           gerund = first + first.slice(-1) + 'ing';
         } else if (!first.endsWith('ing')) {
           gerund = first + 'ing';
@@ -1683,7 +1715,7 @@ function injectMissingInternalLinks(text, rawLinks, brandName) {
         const esc = escapeRegex(phrase);
         const regex = new RegExp('(?<!\\\\[)(?<!#+\\\\s*)\\\\b(' + esc + ')\\\\b(?![^\\\\[]*\\\\])(?![^\\\\(]*\\\\))', 'i');
         if (regex.test(result)) {
-          result = result.replace(regex, '[\$1](' + url + ')');
+          result = result.replace(regex, '[$1](' + url + ')');
           replaced = true;
           break;
         }
@@ -1704,13 +1736,13 @@ function safeParseJSON(str) {
   const clean = str.replace(/\`\`\`(?:json)?\\n?/gi, '').replace(/\`\`\`/g, '').trim();
   try { return JSON.parse(clean); } catch {}
   // Strip trailing commas before closing braces/brackets
-  const sanitized = clean.replace(/,\\s*([\\]}])/g, '\$1');
+  const sanitized = clean.replace(/,\\s*([\\]}])/g, '$1');
   try { return JSON.parse(sanitized); } catch {}
   try {
     const m = clean.match(/(\\{[\\s\\S]*\\}|\\[[\\s\\S]*\\])/);
     if (m) {
       try { return JSON.parse(m[0]); } catch {}
-      return JSON.parse(m[0].replace(/,\\s*([\\]}])/g, '\$1'));
+      return JSON.parse(m[0].replace(/,\\s*([\\]}])/g, '$1'));
     }
   } catch {}
   return null;
@@ -1777,7 +1809,7 @@ function getBestArticle() {
     if (typeof isRefusalLikeOutput === 'function' && isRefusalLikeOutput(s)) return true;
     return false;
   };
-  const isTruncated = (t) => t && (t.trim().endsWith('...') || t.trim().endsWith('…') || /\\b(the|a|an|and|of|to|in|for|with|that|which|is|are|on|at|by|as|from|or)\\s*\$/i.test(t.trim().slice(-30)));
+  const isTruncated = (t) => t && (t.trim().endsWith('...') || t.trim().endsWith('…') || /\\b(the|a|an|and|of|to|in|for|with|that|which|is|are|on|at|by|as|from|or)\\s*$/i.test(t.trim().slice(-30)));
   const ranked = articleCandidates
     .map(id => ({ id, text: stepOutputs[id] }))
     .filter(c => !isBad(c.text))
@@ -1946,9 +1978,9 @@ function setServicePricing({ firecrawlPerSearch, imagePerUnit } = {}) {
 
 function formatUSD(amount) {
   const n = Number(amount) || 0;
-  if (n <= 0) return '\$0.0000';
-  if (n < 0.0001) return '\$' + n.toFixed(6);
-  return '\$' + n.toFixed(4);
+  if (n <= 0) return '$0.0000';
+  if (n < 0.0001) return '$' + n.toFixed(6);
+  return '$' + n.toFixed(4);
 }
 
 function createEmptyCostTracker(keyword = '') {
@@ -2083,7 +2115,7 @@ function recordImageCost({ id = 'image', title = 'AI Image', size = '1792x1024',
   return usd;
 }
 
-function recordSystemStepCost(stepId, note = 'System (\$0.0000)') {
+function recordSystemStepCost(stepId, note = 'System ($0.0000)') {
   if (!stepId) return;
   const tracker = getCostTracker();
   const stepMeta = (typeof STEPS !== 'undefined' ? STEPS.find(s => s.id === stepId) : null);
@@ -2225,7 +2257,7 @@ function getArticleCostSummary(trackerOverride) {
         outputTokens: 0,
         totalTokens: 0,
         costUsd: 0,
-        note: sys.note || 'System (\$0.0000)'
+        note: sys.note || 'System ($0.0000)'
       });
     }
   };
@@ -2817,7 +2849,7 @@ function downloadHistoryArticleMd(id) {
     return;
   }
   const kw = item.keyword || 'article';
-  const cleanKw = kw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-\$)/g, '');
+  const cleanKw = kw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   const filename = \`\${cleanKw || 'article'}-bundle.md\`;
 
   const tracker = item.cost_tracker || (item.step_outputs && item.step_outputs._cost_tracker) || null;
@@ -3174,7 +3206,7 @@ function autoFillTestInputs(stepId, silent, force) {
       // Regex fallback if JSON parse failed or key name varied
       if (extracted === null) {
         if (variable === 'title') {
-          const tm = val.match(/"title"\\s*:\\s*"([^"]+)"/i) || val.match(/^#\\s+(.+)\$/m);
+          const tm = val.match(/"title"\\s*:\\s*"([^"]+)"/i) || val.match(/^#\\s+(.+)$/m);
           if (tm) extracted = tm[1].trim();
         } else if (variable === 'meta_description') {
           const mm = val.match(/"meta_description"\\s*:\\s*"([^"]+)"/i) || val.match(/"description"\\s*:\\s*"([^"]+)"/i);
@@ -3241,7 +3273,7 @@ function mergeFaqIntoArticle(article, faqOutput) {
   }
   if (!faqMd) return article;
 
-  const faqHeadingRegex = /\\n(#{2}\\s+(?:Frequently Asked Questions|FAQ|Common Questions|Frequently Asked)[^\\n]*)[\\s\\S]*?(?=\\n#{2}\\s+|\$)/i;
+  const faqHeadingRegex = /\\n(#{2}\\s+(?:Frequently Asked Questions|FAQ|Common Questions|Frequently Asked)[^\\n]*)[\\s\\S]*?(?=\\n#{2}\\s+|$)/i;
   if (faqHeadingRegex.test(article)) {
     return article.replace(faqHeadingRegex, '\\n\\n' + faqMd + '\\n\\n');
   }
@@ -3261,13 +3293,13 @@ function mergeConclusionIntoArticle(article, concOutput) {
   if (!article || !concOutput) return article;
   let cleanConc = concOutput;
   if (concOutput.includes('Task 1') || concOutput.includes('Task 2') || concOutput.includes('| Metric |')) {
-    const task1Match = concOutput.match(/(?:Task\\s*1[^\\n]*\\n+)?(#{2}\\s+[^\\n]+[\\s\\S]*?)(?=\\n+Task\\s*2|\\n+\\| Metric \\||\\n+---\\s*\$|\$)/i);
+    const task1Match = concOutput.match(/(?:Task\\s*1[^\\n]*\\n+)?(#{2}\\s+[^\\n]+[\\s\\S]*?)(?=\\n+Task\\s*2|\\n+\\| Metric \\||\\n+---\\s*$|$)/i);
     if (task1Match) {
       cleanConc = task1Match[1].trim();
     }
   }
 
-  cleanConc = cleanConc.replace(/^#{1,3}\\s+(?:(?:In\\s+)?Conclusion|Summary)\\s*\$/gim, '## Wrapping Up: Key Takeaways & Action Plan').trim();
+  cleanConc = cleanConc.replace(/^#{1,3}\\s+(?:(?:In\\s+)?Conclusion|Summary)\\s*$/gim, '## Wrapping Up: Key Takeaways & Action Plan').trim();
   if (!cleanConc.startsWith('## ')) {
     cleanConc = '## Wrapping Up: Key Takeaways & Action Plan\\n\\n' + cleanConc;
   }
@@ -3297,7 +3329,7 @@ function applyFactCheckFixes(article, parsed) {
     const fix = rep.fixed.trim();
     if (!orig || orig === fix) continue;
 
-    // Direct exact match (use function replacer to prevent \$1-\$9 expansion)
+    // Direct exact match (use function replacer to prevent $1-$9 expansion)
     if (fixedArticle.includes(orig)) {
       fixedArticle = fixedArticle.replace(orig, () => fix);
       appliedCount++;
@@ -3306,7 +3338,7 @@ function applyFactCheckFixes(article, parsed) {
 
     // Normalized whitespace match
     const cleanOrig = orig.replace(/\\s+/g, ' ');
-    const escaped = cleanOrig.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\\$&').replace(/ /g, '\\\\s+');
+    const escaped = cleanOrig.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&').replace(/ /g, '\\\\s+');
     const regexPattern = new RegExp(escaped, 'g');
     if (regexPattern.test(fixedArticle)) {
       fixedArticle = fixedArticle.replace(regexPattern, () => fix);
@@ -3357,15 +3389,15 @@ function deClutterExcessiveBolding(text) {
     if (/^\\s*>\\s*(?:—\\s*)?\\*\\*/.test(line)) {
       return line;
     }
-    const listMatch = line.match(/^(\\s*(?:[\\*\\-\\+]|\\d+\\.)\\s+\\*\\*[^*]+\\*\\*:\\s*)(.*)\$/);
+    const listMatch = line.match(/^(\\s*(?:[\\*\\-\\+]|\\d+\\.)\\s+\\*\\*[^*]+\\*\\*:\\s*)(.*)$/);
     if (listMatch) {
-      return listMatch[1] + listMatch[2].replace(/\\*\\*([^*]+)\\*\\*/g, '\$1');
+      return listMatch[1] + listMatch[2].replace(/\\*\\*([^*]+)\\*\\*/g, '$1');
     }
-    const pLeadMatch = line.match(/^(\\s*\\*\\*[^*]+\\*\\*:\\s*)(.*)\$/);
+    const pLeadMatch = line.match(/^(\\s*\\*\\*[^*]+\\*\\*:\\s*)(.*)$/);
     if (pLeadMatch) {
-      return pLeadMatch[1] + pLeadMatch[2].replace(/\\*\\*([^*]+)\\*\\*/g, '\$1');
+      return pLeadMatch[1] + pLeadMatch[2].replace(/\\*\\*([^*]+)\\*\\*/g, '$1');
     }
-    return line.replace(/\\*\\*([^*]+)\\*\\*/g, '\$1');
+    return line.replace(/\\*\\*([^*]+)\\*\\*/g, '$1');
   }).join('\\n');
 }
 
@@ -3427,12 +3459,12 @@ function extractAllExternalLinks(text, internalDomains = []) {
 }
 
 function ensureQuoteSourceLinks(text, extLinks = []) {
-  return text.replace(/^(>\\s*—\\s*\\*\\*[^*]+\\*\\*,\\s*)([^\\n]+)\$/gm, (full, lead, pubPart) => {
+  return text.replace(/^(>\\s*—\\s*\\*\\*[^*]+\\*\\*,\\s*)([^\\n]+)$/gm, (full, lead, pubPart) => {
     if (pubPart.includes('[')) return full;
-    const m = pubPart.match(/^\\*([^*]+)\\*\$/);
+    const m = pubPart.match(/^\\*([^*]+)\\*$/);
     if (!m) return full;
     const inner = m[1].trim();
-    const ym = inner.match(/^(.*?)(?:,\\s*(\\d{4}|\\w+\\s+\\d{1,2},\\s*\\d{4}))\$/);
+    const ym = inner.match(/^(.*?)(?:,\\s*(\\d{4}|\\w+\\s+\\d{1,2},\\s*\\d{4}))$/);
     const pubTitle = ym ? ym[1].trim() : inner;
     const dateStr = ym ? ym[2].trim() : '';
 
@@ -3479,11 +3511,11 @@ function formatWikipediaReferences(text, fcSources = []) {
 
   // Extract and strip any existing ## References section wherever it is in the text
   let existingRefUrls = [];
-  const refSectionMatch = text.match(/\\n+##\\s+References[\\s\\S]*?(?=\\n+##\\s+|\\n+---|\`\`\`json|\$)/i);
+  const refSectionMatch = text.match(/\\n+##\\s+References[\\s\\S]*?(?=\\n+##\\s+|\\n+---|\`\`\`json|$)/i);
   if (refSectionMatch) {
     const rawUrls = refSectionMatch[0].match(/https?:\\/\\/[^\\s\\)\\>\\"\\]]+/g) || [];
     rawUrls.forEach(u => {
-      const cu = u.replace(/[\\),.;:]+\$/, '');
+      const cu = u.replace(/[\\),.;:]+$/, '');
       if (!cu.includes('jetdigitalpro.com') && !cu.includes('knowngarden.com')) {
         existingRefUrls.push(cu);
       }
@@ -3491,7 +3523,7 @@ function formatWikipediaReferences(text, fcSources = []) {
   }
 
   // Strip existing references so we can append the authoritative active list at the absolute end
-  let cleanText = text.replace(/\\n+##\\s+References[\\s\\S]*?(?=\\n+##\\s+|\\n+---|\`\`\`json|\$)/i, '').trim();
+  let cleanText = text.replace(/\\n+##\\s+References[\\s\\S]*?(?=\\n+##\\s+|\\n+---|\`\`\`json|$)/i, '').trim();
 
   const seen = new Set();
   const refs = [];
@@ -3504,21 +3536,21 @@ function formatWikipediaReferences(text, fcSources = []) {
     const anchor = m[1].trim();
     const url = m[2].trim();
     if (url.includes('jetdigitalpro.com') || url.includes('knowngarden.com') || url.startsWith('/')) continue;
-    const cleanUrl = url.replace(/\\/+\$/, '');
+    const cleanUrl = url.replace(/\\/+$/, '');
     if (seen.has(cleanUrl)) continue;
     seen.add(cleanUrl);
 
-    let foundSrc = Array.isArray(fcSources) ? fcSources.find(s => s.url && s.url.replace(/\\/+\$/, '').toLowerCase() === cleanUrl.toLowerCase()) : null;
+    let foundSrc = Array.isArray(fcSources) ? fcSources.find(s => s.url && s.url.replace(/\\/+$/, '').toLowerCase() === cleanUrl.toLowerCase()) : null;
     let title = foundSrc ? foundSrc.title : anchor;
     try {
       if (title === anchor && anchor.length < 30) {
-        const slug = new URL(url).pathname.replace(/^\\/+|\\/+\$/g, '').split('/').pop() || '';
+        const slug = new URL(url).pathname.replace(/^\\/+|\\/+$/g, '').split('/').pop() || '';
         if (slug) {
           title = slug.replace(/[-_]+/g, ' ').replace(/\\b\\w/g, c => c.toUpperCase());
         }
       }
     } catch {}
-    title = title.replace(/\\s*[\\-\\|]\\s*(?:Wiz|Medium|Cloud Security Alliance|Unit 42|arXiv|Wikipedia|Google).*\$/i, '').trim();
+    title = title.replace(/\\s*[\\-\\|]\\s*(?:Wiz|Medium|Cloud Security Alliance|Unit 42|arXiv|Wikipedia|Google).*$/i, '').trim();
 
     let siteName = extractProperWebsiteName(url, foundSrc?.siteName || anchor);
     let author = '';
@@ -3529,7 +3561,7 @@ function formatWikipediaReferences(text, fcSources = []) {
     else if (url.includes('2024')) dateStr = '2024';
     else dateStr = 'publication date not specified';
 
-    const authorMatch = anchor.match(/^([A-Z][a-z]+)\\s+([A-Z][a-z]+)(?:\\s*\\(\\d{4}\\))?\$/);
+    const authorMatch = anchor.match(/^([A-Z][a-z]+)\\s+([A-Z][a-z]+)(?:\\s*\\(\\d{4}\\))?$/);
     if (authorMatch && !['Cloud Security', 'Wiz Research', 'Unit 42', 'Empirical Research'].includes(anchor)) {
       author = \`\${authorMatch[2]}, \${authorMatch[1]}. \`;
     }
@@ -3540,7 +3572,7 @@ function formatWikipediaReferences(text, fcSources = []) {
 
   // 2. Also incorporate any URLs from existing references that were not in body
   for (const extraUrl of existingRefUrls) {
-    const cleanUrl = extraUrl.replace(/\\/+\$/, '');
+    const cleanUrl = extraUrl.replace(/\\/+$/, '');
     if (!seen.has(cleanUrl)) {
       seen.add(cleanUrl);
       const siteName = extractProperWebsiteName(cleanUrl, 'Reference Source');
@@ -3572,14 +3604,14 @@ function sanitizeArticleContent(text) {
   text = text.replace(/^> \\*\\*(?:URL Slug|Meta Description|Primary Keyword):\\*\\*[\\s\\S]*?\\n---\\n+/gim, '');
 
   // Strip leading numbers from headings (e.g. "## 1. Title" -> "## Title", "### 2) Title" -> "### Title", "## Section 1: Title" -> "## Title")
-  text = text.replace(/^(#{1,6})\\s*(?:(?:Section|Step|Bagian)\\s+)?(?:\\d+\\.|\\d+\\)|\\d+\\s*[-–—]|\\d+\\:)\\s*/gim, '\$1 ');
+  text = text.replace(/^(#{1,6})\\s*(?:(?:Section|Step|Bagian)\\s+)?(?:\\d+\\.|\\d+\\)|\\d+\\s*[-–—]|\\d+\\:)\\s*/gim, '$1 ');
 
   // Convert any code blocks containing arrow diagrams into numbered lists
   text = text.replace(/\`\`\`(?:[a-zA-Z]*\\n)?([\\s\\S]*?)\`\`\`/g, (match, code) => {
     if ((code.includes('↓') || code.includes('->') || code.includes('-->') || code.includes('→')) && code.includes('[')) {
-      const items = code.split(/[↓→\\n]+|-->|->/).map(s => s.trim().replace(/^\\[\\s*|\\s*\\]\$/g, '').trim()).filter(Boolean);
+      const items = code.split(/[↓→\\n]+|-->|->/).map(s => s.trim().replace(/^\\[\\s*|\\s*\\]$/g, '').trim()).filter(Boolean);
       if (items.length > 1) {
-        return '\\n\\n' + items.map((item, idx) => \`\${idx + 1}. \${item.replace(/^([^:]+):/, '**\$1:**')}\`).join('\\n') + '\\n\\n';
+        return '\\n\\n' + items.map((item, idx) => \`\${idx + 1}. \${item.replace(/^([^:]+):/, '**$1:**')}\`).join('\\n') + '\\n\\n';
       }
     }
     return match;
@@ -3587,7 +3619,7 @@ function sanitizeArticleContent(text) {
 
   // Convert inline bracketed arrow chains: [ Box 1 ] ↓ [ Box 2 ]
   text = text.replace(/\\[\\s*([^\\]]+?)\\s*\\](?:\\s*(?:↓|->|-->|→)\\s*\\[\\s*([^\\]]+?)\\s*\\])+/g, (match) => {
-    const parts = match.split(/\\s*(?:↓|->|-->|→)\\s*/).map(p => p.trim().replace(/^\\[\\s*|\\s*\\]\$/g, '').trim()).filter(Boolean);
+    const parts = match.split(/\\s*(?:↓|->|-->|→)\\s*/).map(p => p.trim().replace(/^\\[\\s*|\\s*\\]$/g, '').trim()).filter(Boolean);
     if (parts.length > 1) {
       return '\\n\\n' + parts.map((part, idx) => \`\${idx + 1}. \${part}\`).join('\\n') + '\\n\\n';
     }
@@ -3595,10 +3627,10 @@ function sanitizeArticleContent(text) {
   });
 
   // Clean orphan downward arrows
-  text = text.replace(/^\\s*↓\\s*\$/gm, '');
+  text = text.replace(/^\\s*↓\\s*$/gm, '');
 
   // Brand integrity: enforce activeBrand (PascalCase, no spaces), fix typos
-  const _esc = (typeof escapeRegex === 'function') ? escapeRegex : (s => s.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\\$&'));
+  const _esc = (typeof escapeRegex === 'function') ? escapeRegex : (s => s.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&'));
   const activeBrand = (typeof getActiveBrand === 'function') ? getActiveBrand() : 'JetDigitalPro';
   text = text.replace(/\\[\\s*jet\\s+digital\\s+pro\\s*\\]/gi, '[JetDigitalPro]');
   text = text.replace(/\\bjet\\s+digital\\s+pro\\b/gi, 'JetDigitalPro');
@@ -3606,7 +3638,7 @@ function sanitizeArticleContent(text) {
   text = text.replace(/\\bjet\\s+digitalpro\\b/gi, 'JetDigitalPro');
   text = text.replace(/\\bJet\\s+Digital\\s+Pro\\b/g, 'JetDigitalPro');
 
-  const brandSpaced = activeBrand.replace(/([A-Z])/g, ' \$1').trim();
+  const brandSpaced = activeBrand.replace(/([A-Z])/g, ' $1').trim();
   if (brandSpaced.toLowerCase() !== activeBrand.toLowerCase()) {
     const brandPattern = new RegExp(\`\\\\b\${_esc(brandSpaced)}\\\\b\`, 'gi');
     text = text.replace(brandPattern, activeBrand);
@@ -3632,50 +3664,50 @@ function sanitizeArticleContent(text) {
 
   // Strip meta referral / conversational framing around internal & external links
   text = text.replace(/check\\s+this\\s+guide\\s+on\\s+\\[(?:how\\s+to\\s+save\\s+a\\s+dying\\s+jade\\s+plant|saving\\s+a\\s+dying\\s+jade\\s+plant)\\]\\(([^)]+)\\)\\s+to\\s+trim\\s+away\\s+dead\\s+roots\\.?/gi,
-    '[saving a dying jade plant](\$1) requires trimming away dead roots.');
+    '[saving a dying jade plant]($1) requires trimming away dead roots.');
   text = text.replace(/understanding\\s+feeding\\s+needs\\s+during\\s+\\[jade\\s+plant\\s+propagation\\]\\(([^)]+)\\)\\s+keeps\\s+stems\\s+healthy:?/gi,
-    'Successful [jade plant propagation](\$1) requires withholding nutrients until stems establish active roots:');
+    'Successful [jade plant propagation]($1) requires withholding nutrients until stems establish active roots:');
   text = text.replace(/as\\s+with\\s+\\[propagating\\s+a\\s+philodendron\\]\\(([^)]+)\\)\\s+or\\s+other\\s+houseplants,\\s*baby\\s+roots\\s+burn\\s+easily/gi,
-    'Just as in [propagating a philodendron](\$1), delicate young root hairs burn easily');
+    'Just as in [propagating a philodendron]($1), delicate young root hairs burn easily');
 
   // General referral cleaner for any link
-  text = text.replace(/(?:check(?:\\s+out)?|see|review|read|explore)(?:\\s+(?:this|our|the|a))?\\s+(?:comprehensive\\s+|detailed\\s+|handy\\s+)?(?:guide|resource|article|post|tutorial|tips)?\\s*(?:on|about|for|to)?\\s*(\\[[^\\]]+\\]\\([^\\)]+\\))/gi, '\$1');
-  text = text.replace(/(?:resources?|guides?|articles?|tutorials?)\\s+(?:on|about|for)\\s+(\\[[^\\]]+\\]\\([^\\)]+\\))/gi, '\$1');
+  text = text.replace(/(?:check(?:\\s+out)?|see|review|read|explore)(?:\\s+(?:this|our|the|a))?\\s+(?:comprehensive\\s+|detailed\\s+|handy\\s+)?(?:guide|resource|article|post|tutorial|tips)?\\s*(?:on|about|for|to)?\\s*(\\[[^\\]]+\\]\\([^\\)]+\\))/gi, '$1');
+  text = text.replace(/(?:resources?|guides?|articles?|tutorials?)\\s+(?:on|about|for)\\s+(\\[[^\\]]+\\]\\([^\\)]+\\))/gi, '$1');
   text = text.replace(/as\\s+(?:emphasized|noted|detailed|explained|discussed)\\s+(?:in|on|at)\\s+(?:this|our)\\s+(?:guide|article|resource),?\\s*/gi, '');
-  text = text.replace(/for\\s+(?:more\\s+)?(?:details|information|tips),?\\s*(?:check\\s+out|see|refer\\s+to)?\\s*(\\[[^\\]]+\\]\\([^\\)]+\\))/gi, '\$1');
-  text = text.replace(/if\\s+you(?:'re|\\s+are)\\s+(?:also\\s+)?(?:interested\\s+in|looking\\s+for)[^,.]*,\\s*(?:see|check\\s+out)?\\s*(\\[[^\\]]+\\]\\([^\\)]+\\))/gi, '\$1');
+  text = text.replace(/for\\s+(?:more\\s+)?(?:details|information|tips),?\\s*(?:check\\s+out|see|refer\\s+to)?\\s*(\\[[^\\]]+\\]\\([^\\)]+\\))/gi, '$1');
+  text = text.replace(/if\\s+you(?:'re|\\s+are)\\s+(?:also\\s+)?(?:interested\\s+in|looking\\s+for)[^,.]*,\\s*(?:see|check\\s+out)?\\s*(\\[[^\\]]+\\]\\([^\\)]+\\))/gi, '$1');
 
   // Strip clunky anchor prefixes like [how to save X] -> [saving X]
   text = text.replace(/\\[how\\s+to\\s+save\\s+a\\s+dying\\s+jade\\s+plant\\]/gi, '[saving a dying jade plant]');
 
   // URL integrity: strip known bot-blocked/commercial domains — remove link, keep anchor text
   // Matches both root domains (gartner.com) and deep paths (gartner.com/en/newsroom/...)
-  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?gartner\\.com[^\\)]*\\)/gi, '\$1');
-  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?forbes\\.com[^\\)]*\\)/gi, '\$1');
-  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?bloomberg\\.com[^\\)]*\\)/gi, '\$1');
-  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?wsj\\.com[^\\)]*\\)/gi, '\$1');
-  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?businessinsider\\.com[^\\)]*\\)/gi, '\$1');
-  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?bifma\\.org[^\\)]*\\)/gi, '\$1');
-  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?nngroup\\.com[^\\)]*\\)/gi, '\$1');
-  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?nih\\.gov\\/?\\)/gi, '\$1');
+  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?gartner\\.com[^\\)]*\\)/gi, '$1');
+  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?forbes\\.com[^\\)]*\\)/gi, '$1');
+  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?bloomberg\\.com[^\\)]*\\)/gi, '$1');
+  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?wsj\\.com[^\\)]*\\)/gi, '$1');
+  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?businessinsider\\.com[^\\)]*\\)/gi, '$1');
+  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?bifma\\.org[^\\)]*\\)/gi, '$1');
+  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?nngroup\\.com[^\\)]*\\)/gi, '$1');
+  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?nih\\.gov\\/?\\)/gi, '$1');
   // Bot-blocked .edu extensions — replace root-only links with known-live alternative
   text = text.replace(/\\]\\(https?:\\/\\/extension\\.umn\\.edu\\)/gi, '](https://hgic.clemson.edu)');
 
   // Clean trailing punctuation inside markdown link URLs: [Anchor](https://domain.com/path,) -> [Anchor](https://domain.com/path),
-  text = text.replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s\\)]+?)([,.;:]+)\\)/g, '[\$1](\$2)\$3');
+  text = text.replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s\\)]+?)([,.;:]+)\\)/g, '[$1]($2)$3');
 
   // Fix broken Wikipedia parenthetical URLs: wiki/Foo_(bar -> wiki/Foo_%28bar%29
   // Robust paren encoding: handles full markdown links, truncated parens, and missing closing parens
-  text = text.replace(/(https:\\/\\/en\\.wikipedia\\.org\\/wiki\\/[A-Za-z0-9_%\\-]+)\\(([A-Za-z0-9_%\\-]+)(?:\\)|(?=[^\\w\\)]|\$))/g, '\$1%28\$2%29');
+  text = text.replace(/(https:\\/\\/en\\.wikipedia\\.org\\/wiki\\/[A-Za-z0-9_%\\-]+)\\(([A-Za-z0-9_%\\-]+)(?:\\)|(?=[^\\w\\)]|$))/g, '$1%28$2%29');
 
   // Strip generic/paywalled journal index links and catalog pages that frequently 403 or redirect
-  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?tandfonline\\.com\\/loi[^\\)]*\\)/gi, '\$1');
-  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?academic\\.oup\\.com\\/[a-zA-Z0-9_\\-]+[^\\)]*\\)/gi, '\$1');
-  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?frontiersin\\.org\\/journals[^\\)]*\\)/gi, '\$1');
-  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/cals\\.cornell\\.edu\\/extension[^\\)]*\\)/gi, '\$1');
+  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?tandfonline\\.com\\/loi[^\\)]*\\)/gi, '$1');
+  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?academic\\.oup\\.com\\/[a-zA-Z0-9_\\-]+[^\\)]*\\)/gi, '$1');
+  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/(?:www\\.)?frontiersin\\.org\\/journals[^\\)]*\\)/gi, '$1');
+  text = text.replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/cals\\.cornell\\.edu\\/extension[^\\)]*\\)/gi, '$1');
 
   // Transform generic/raw conclusion headings into engaging contextual headings
-  text = text.replace(/^(#{1,3})\\s+(?:(?:In\\s+)?Conclusion|Summary)\\s*\$/gim, '\$1 Wrapping Up: Key Takeaways & Long-Term Care Plan');
+  text = text.replace(/^(#{1,3})\\s+(?:(?:In\\s+)?Conclusion|Summary)\\s*$/gim, '$1 Wrapping Up: Key Takeaways & Long-Term Care Plan');
 
   // Strict External Link Capping & Deduplication (Max 3-5 distinct external links total across article)
   let internalDomains = ['knowngarden.com', 'jetdigitalpro.com', 'localhost'];
@@ -3702,7 +3734,7 @@ function sanitizeArticleContent(text) {
 
   // Zero-Hallucination Guard: If user provided NO internal links, strip any hallucinated brand / self internal links to plain anchor text
   if (!hasUserInternalLinks) {
-    text = text.replace(/\\[([^\\]]+)\\]\\((?:https?:\\/\\/(?:[^\\/\\s\\)]*\\.)?(?:jetdigitalpro\\.com|knowngarden\\.com|localhost|[^\\/\\s\\)]*brand[^\\/\\s\\)]*)\\/[^\\s\\)]*|\\/[a-zA-Z0-9\\-_]+)\\)/gi, '\$1');
+    text = text.replace(/\\[([^\\]]+)\\]\\((?:https?:\\/\\/(?:[^\\/\\s\\)]*\\.)?(?:jetdigitalpro\\.com|knowngarden\\.com|localhost|[^\\/\\s\\)]*brand[^\\/\\s\\)]*)\\/[^\\s\\)]*|\\/[a-zA-Z0-9\\-_]+)\\)/gi, '$1');
   }
 
   const seenExtUrls = new Set();
@@ -3711,11 +3743,11 @@ function sanitizeArticleContent(text) {
     // Check if internal domain or company brand link
     const isInternal = url.startsWith('/') ||
                        internalDomains.some(d => url.toLowerCase().includes(d.toLowerCase())) ||
-                       new RegExp(\`^\${_esc(activeBrand)}\$\`, 'i').test(anchor.trim()) ||
+                       new RegExp(\`^\${_esc(activeBrand)}$\`, 'i').test(anchor.trim()) ||
                        /\\/internal|\\/article|\\/post|\\/guide|\\/blog/i.test(url);
     if (isInternal) return fullMatch;
 
-    const normUrl = url.replace(/\\/+\$/, '').toLowerCase();
+    const normUrl = url.replace(/\\/+$/, '').toLowerCase();
     if (seenExtUrls.has(normUrl)) {
       return anchor; // Deduplicate: keep anchor text, strip duplicate link
     }
@@ -3746,14 +3778,14 @@ function sanitizeArticleContent(text) {
   });
 
   // Clean blockquotes starting with "According to" or repetitive phrases into authentic quote structure
-  text = text.replace(/^>\\s*(?:According to|Data from|Research published by)\\s+([^,\\n]+),\\s*(.+)\$/gim, (m, src, quoteText) => {
-    let cleanQuote = quoteText.trim().replace(/^["“]|["”]\$/g, '');
+  text = text.replace(/^>\\s*(?:According to|Data from|Research published by)\\s+([^,\\n]+),\\s*(.+)$/gim, (m, src, quoteText) => {
+    let cleanQuote = quoteText.trim().replace(/^["“]|["”]$/g, '');
     return \`> "\${cleanQuote}"\\n> — **\${src.trim()}**\`;
   });
 
   // Smooth out overused sentence-initial conjunctions (And / But)
   text = text.replace(/([.!?]\\s+)And\\s+([a-z0-9])/gm, (m, p1, p2) => p1 + p2.toUpperCase());
-  text = text.replace(/([.!?]\\s+)And\\s+([A-Z])/gm, '\$1\$2');
+  text = text.replace(/([.!?]\\s+)And\\s+([A-Z])/gm, '$1$2');
 
   // Anti-Excessive Bolding: Clean inline bold spam in running prose while preserving list lead-ins, tables, and quote attributions
   text = deClutterExcessiveBolding(text);
@@ -4369,11 +4401,12 @@ async function triggerFirecrawlSearchManual() {
   }
   showToast('🔍 Mencari live web via Firecrawl...');
   try {
-    const [res1, res2] = await Promise.all([
-      searchFirecrawl(kw, 5),
-      searchFirecrawl(kw + ' research study statistics guidelines', 5)
-    ]);
-    const combined = [...(res1 || []), ...(res2 || [])];
+    const res1 = await searchFirecrawl(kw, 5);
+    let combined = [...(res1 || [])];
+    if (combined.length < 3) {
+      const res2 = await searchFirecrawl(kw + ' research study statistics guidelines', 5);
+      combined = combined.concat(res2 || []);
+    }
     const seen = new Set();
     const unique = [];
     for (const item of combined) {
@@ -4537,12 +4570,15 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
     if (!liveSearch) {
       try {
         const query1 = vars.keyword;
-        const query2 = vars.keyword + ' research study statistics guidelines';
-        const [res1, res2] = await Promise.all([
-          searchFirecrawl(query1, 5),
-          searchFirecrawl(query2, 5)
-        ]);
-        const combined = [...(res1 || []), ...(res2 || [])];
+        // Sequential (not parallel) to avoid Firecrawl per-IP rate limits on free tier.
+        const res1 = await searchFirecrawl(query1, 5);
+        let combined = [...(res1 || [])];
+        // Second query only when first result is thin — saves time and rate-limit budget.
+        if (combined.length < 3) {
+          const query2 = vars.keyword + ' research study statistics guidelines';
+          const res2 = await searchFirecrawl(query2, 5);
+          combined = combined.concat(res2 || []);
+        }
         const seenUrls = new Set();
         const uniqueSources = [];
         for (const item of combined) {
@@ -4642,7 +4678,7 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
 
   // Clean dirty title, meta_description, slug if they contain JSON brackets
   if (vars.title && (vars.title.includes('{') || vars.title.includes('"title"'))) {
-    const tm = vars.title.match(/"title"\\s*:\\s*"([^"]+)"/i) || vars.title.match(/^#\\s+(.+)\$/m);
+    const tm = vars.title.match(/"title"\\s*:\\s*"([^"]+)"/i) || vars.title.match(/^#\\s+(.+)$/m);
     if (tm) vars.title = tm[1].trim();
     else if (vars.keyword) vars.title = vars.keyword.charAt(0).toUpperCase() + vars.keyword.slice(1);
   }
@@ -4654,22 +4690,22 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
   if (vars.slug && (vars.slug.includes('{') || vars.slug.includes('"') || vars.slug.length > 80)) {
     const sm = vars.slug.match(/"slug"\\s*:\\s*"([^"]+)"/i) || vars.slug.match(/"url_slug"\\s*:\\s*"([^"]+)"/i);
     if (sm) vars.slug = sm[1].trim();
-    else if (vars.keyword) vars.slug = vars.keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-\$/g, '');
+    else if (vars.keyword) vars.slug = vars.keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
 
   // Robust fallback resolution for metadata and links
   if (!vars.title && vars.article) {
-    const m = vars.article.match(/^#\\s+(.+)\$/m);
+    const m = vars.article.match(/^#\\s+(.+)$/m);
     if (m) vars.title = m[1].trim();
     else if (vars.keyword) vars.title = vars.keyword.charAt(0).toUpperCase() + vars.keyword.slice(1);
   }
   if (!vars.meta_description && vars.article) {
-    const m = vars.article.match(/Meta description:\\s*(.+)\$/m);
+    const m = vars.article.match(/Meta description:\\s*(.+)$/m);
     if (m) vars.meta_description = m[1].trim();
     else if (vars.keyword) vars.meta_description = \`Comprehensive guide to \${vars.keyword} with expert strategies and actionable insights.\`;
   }
   if (!vars.slug && vars.keyword) {
-    vars.slug = vars.keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-\$/g, '');
+    vars.slug = vars.keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
   if (!vars.internal_links) {
     vars.internal_links = '';
@@ -4757,7 +4793,7 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
   const provider = getProvider(model);
 
   if (provider === 'system') {
-    if (targetStepId) recordSystemStepCost(targetStepId, 'System API (\$0.0000)');
+    if (targetStepId) recordSystemStepCost(targetStepId, 'System API ($0.0000)');
     return { output: '[System step — no LLM call]\\\\nThis step uses WordPress REST API or Google Search Console API.\\\\nNo test available.', inputTokens: 0, outputTokens: 0, totalTokens: 0, model: model, configuredModel: model, costUsd: 0 };
   }
 
@@ -4815,9 +4851,9 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
 
         const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         const curStepId = (typeof targetStepId === 'string' && targetStepId) ? targetStepId : ((typeof currentStepIdx === 'number' && stepData[currentStepIdx]) ? stepData[currentStepIdx].id : '');
-        // ponytail: 1D2 outline QA reads trimmed 1D outline + rewrites — needs 150s.
-        const timeoutMs = (currentModel === 'pesat-x-jev' || ['1E','2C','1D'].includes(curStepId)) ? 90000 : (curStepId === '1D2' ? 150000 : 60000);
-        if (controller) timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        // ponytail: 1D2 outline QA reads trimmed 1D outline + rewrites — needs headroom, but cap to avoid long hangs.
+        const timeoutMs = (currentModel === 'pesat-x-jev' || ['1E','2C'].includes(curStepId)) ? 90000 : ((curStepId === '1D' || curStepId === '1D2') ? 120000 : 60000);
+        if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Request timeout ('+Math.round(timeoutMs/1000)+'s)', 'TimeoutError')), timeoutMs);
 
         const res = await fetch('https://api.pesatrouter.com/v1/chat/completions', {
           method: 'POST',
@@ -4872,10 +4908,19 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
         };
       } catch (err) {
         lastError = err;
-        console.warn(\`callLLM attempt \${attempt} for \${currentModel} failed:\`, err.message);
-        if (attempt < 3) {
-          const backoffMs = attempt === 1 ? 1500 : 4000;
+        const msg = (err && (err.name === 'AbortError' || err.name === 'TimeoutError'))
+          ? ('Request timeout/aborted (' + (err.message || err.name) + '). Coba lagi atau kecilkan input step ini.')
+          : (err && err.message ? err.message : String(err));
+        console.warn(\`callLLM attempt \${attempt} for \${currentModel} failed:\`, msg);
+        const isTimeout = !!(err && (err.name === 'AbortError' || err.name === 'TimeoutError'));
+        if (isTimeout) lastError = new Error(msg);
+        // Timeout/abort: one retry is enough (long prompts already consumed the budget).
+        const maxAttempts = isTimeout ? 2 : 3;
+        if (attempt < maxAttempts) {
+          const backoffMs = isTimeout ? 1000 : (attempt === 1 ? 1500 : 4000);
           await new Promise(r => setTimeout(r, backoffMs));
+        } else {
+          break;
         }
       } finally {
         if (timeoutId) clearTimeout(timeoutId);
@@ -5159,7 +5204,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
   }
 
   const cleanTitle = title || (keyword ? (keyword.charAt(0).toUpperCase() + keyword.slice(1)) : 'Optimized Article');
-  const cleanSlug = (slug || (keyword ? keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-\$/g, '') : 'article')).replace(/^\\//, '');
+  const cleanSlug = (slug || (keyword ? keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'article')).replace(/^\\//, '');
 
   let bundle = '# ' + cleanTitle + '\\n\\n';
   bundle += \`*By \${activeBrandName} Editorial Team | Independently Fact-Checked by Subject Specialists | Updated 2026*\\n\\n\`;
@@ -5249,7 +5294,7 @@ function buildFullArticleBundle() {
   }
 
   if (!title) title = keyword ? (keyword.charAt(0).toUpperCase() + keyword.slice(1)) : 'Optimized Article';
-  if (!slug) slug = keyword ? keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-\$/g, '') : 'article';
+  if (!slug) slug = keyword ? keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'article';
 
   return buildArticleBundleMarkdown({
     title,
@@ -5328,17 +5373,17 @@ function renderMarkdownHTML(md) {
   });
 
   // Strip leading numbers from headings (e.g. "## 1. Title" -> "## Title")
-  html = html.replace(/^###\\s*(?:(?:Section|Step|Bagian)\\s+)?(?:\\d+\\.|\\d+\\)|\\d+\\s*[-–—]|\\d+\\:)?\\s*(.*\$)/gim, '<h3 class="text-lg font-bold text-slate-100 mt-6 mb-2.5">\$1</h3>');
-  html = html.replace(/^##\\s*(?:(?:Section|Step|Bagian)\\s+)?(?:\\d+\\.|\\d+\\)|\\d+\\s*[-–—]|\\d+\\:)?\\s*(.*\$)/gim, '<h2 class="text-xl font-bold text-white mt-8 mb-3.5 border-b border-surface-border/60 pb-2 flex items-center gap-2">\$1</h2>');
-  html = html.replace(/^#\\s*(?:(?:Section|Step|Bagian)\\s+)?(?:\\d+\\.|\\d+\\)|\\d+\\s*[-–—]|\\d+\\:)?\\s*(.*\$)/gim, '<h1 class="text-2xl font-black text-white mb-4 leading-snug">\$1</h1>');
+  html = html.replace(/^###\\s*(?:(?:Section|Step|Bagian)\\s+)?(?:\\d+\\.|\\d+\\)|\\d+\\s*[-–—]|\\d+\\:)?\\s*(.*$)/gim, '<h3 class="text-lg font-bold text-slate-100 mt-6 mb-2.5">$1</h3>');
+  html = html.replace(/^##\\s*(?:(?:Section|Step|Bagian)\\s+)?(?:\\d+\\.|\\d+\\)|\\d+\\s*[-–—]|\\d+\\:)?\\s*(.*$)/gim, '<h2 class="text-xl font-bold text-white mt-8 mb-3.5 border-b border-surface-border/60 pb-2 flex items-center gap-2">$1</h2>');
+  html = html.replace(/^#\\s*(?:(?:Section|Step|Bagian)\\s+)?(?:\\d+\\.|\\d+\\)|\\d+\\s*[-–—]|\\d+\\:)?\\s*(.*$)/gim, '<h1 class="text-2xl font-black text-white mb-4 leading-snug">$1</h1>');
 
-  html = html.replace(/^\\&gt; (.*\$)/gim, '<blockquote class="border-l-4 border-blue-500 bg-blue-950/20 pl-4 py-2 my-3 text-sm text-blue-200 italic rounded-r">\$1</blockquote>');
+  html = html.replace(/^\\&gt; (.*$)/gim, '<blockquote class="border-l-4 border-blue-500 bg-blue-950/20 pl-4 py-2 my-3 text-sm text-blue-200 italic rounded-r">$1</blockquote>');
   
-  html = html.replace(/\\*\\*(.*?)\\*\\*/gim, '<strong class="font-bold text-white">\$1</strong>');
-  html = html.replace(/\\*(.*?)\\*/gim, '<em class="italic text-slate-300">\$1</em>');
+  html = html.replace(/\\*\\*(.*?)\\*\\*/gim, '<strong class="font-bold text-white">$1</strong>');
+  html = html.replace(/\\*(.*?)\\*/gim, '<em class="italic text-slate-300">$1</em>');
   
   html = html.replace(/((?:\\|.*\\|\\r?\\n)+)/g, function(tableBlock) {
-    const lines = tableBlock.trim().split('\\n').filter(l => !l.match(/^\\|?\\s*[-:]+[-| :]*\$/));
+    const lines = tableBlock.trim().split('\\n').filter(l => !l.match(/^\\|?\\s*[-:]+[-| :]*$/));
     if (lines.length === 0) return '';
     let tableHtml = '<div class="overflow-x-auto my-5 rounded-xl border border-surface-border shadow-sm"><table class="w-full text-xs text-left text-slate-300">';
     lines.forEach((line, idx) => {
@@ -5354,10 +5399,10 @@ function renderMarkdownHTML(md) {
     return tableHtml;
   });
 
-  html = html.replace(/^\\- (.*\$)/gim, '<li class="ml-4 list-disc text-sm text-slate-300 my-1 leading-relaxed">\$1</li>');
-  html = html.replace(/^([0-9]+)(?:\\.|\\\\\\.)\\s+(.*\$)/gim, '<li class="ml-4 list-decimal text-sm text-slate-300 my-1 leading-relaxed">\$2</li>');
+  html = html.replace(/^\\- (.*$)/gim, '<li class="ml-4 list-disc text-sm text-slate-300 my-1 leading-relaxed">$1</li>');
+  html = html.replace(/^([0-9]+)(?:\\.|\\\\\\.)\\s+(.*$)/gim, '<li class="ml-4 list-decimal text-sm text-slate-300 my-1 leading-relaxed">$2</li>');
 
-  html = html.replace(/\\[(.*?)\\]\\((.*?)\\)/gim, '<a href="\$2" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-medium underline decoration-blue-500/50">\$1</a>');
+  html = html.replace(/\\[(.*?)\\]\\((.*?)\\)/gim, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-medium underline decoration-blue-500/50">$1</a>');
 
   html = html.replace(/\\n\\n/g, '</p><p class="text-sm text-slate-300 leading-relaxed my-3.5">');
   return '<div class="prose prose-invert max-w-none text-slate-200"><p class="text-sm text-slate-300 leading-relaxed my-3.5">' + html + '</p></div>';
@@ -5404,7 +5449,7 @@ function renderVisualDeck(imagePrompts, infographicPrompt, altTexts) {
   const infoRaw = extractPromptText(infographicPrompt).trim();
   const infoAlt = extractAltText(altTexts.infographic_alt || altTexts.infographic);
   let infoContext = null;
-  const ctxMatch = infoRaw.match(/CONTEXT READ\\s*[:=\\-]\\s*([\\s\\S]*?)(?=(?:FINAL IMAGE PROMPT|NEGATIVE PROMPT|\$))/i);
+  const ctxMatch = infoRaw.match(/CONTEXT READ\\s*[:=\\-]\\s*([\\s\\S]*?)(?=(?:FINAL IMAGE PROMPT|NEGATIVE PROMPT|$))/i);
   if (ctxMatch) {
     infoContext = ctxMatch[1].trim().split('\\n').map(l => l.replace(/^[-*•]\\s*/, '').trim()).filter(Boolean);
   }
@@ -5614,7 +5659,7 @@ function viewFullArticleBundle() {
       }
     }
     if (!title) title = keyword ? (keyword.charAt(0).toUpperCase() + keyword.slice(1)) : 'Optimized Article';
-    if (!slug) slug = keyword ? keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-\$/g, '') : 'article';
+    if (!slug) slug = keyword ? keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'article';
 
     let cleanArt = bestArticle.replace(/^#\\s+[^\\n]+\\n+/, '').replace(/^Meta description:\\s*[^\\n]+\\n+/i, '');
     cleanArt = cleanArt.replace(/^\\*By[^\\n]+\\*\\n+/gim, '');
@@ -5877,7 +5922,7 @@ function getArticleSlug() {
   }
   if (!slug) {
     const kw = (document.getElementById('ti-keyword')?.value || document.getElementById('wv-keyword')?.value || 'article').trim();
-    slug = kw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-\$/g, '') || 'article';
+    slug = kw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'article';
   }
   return String(slug).replace(/^\\//, '');
 }
@@ -5890,7 +5935,7 @@ function cleanImagePromptForApi(promptText) {
   text = text.replace(/\`\`\`[\\s\\S]*?\`\`\`/g, (m) => m.replace(/\`\`\`[a-z]*\\n?/gi, '').replace(/\`\`\`/g, ''));
 
   // Extract FINAL IMAGE PROMPT if present
-  const finalMatch = text.match(/FINAL IMAGE PROMPT\\s*[:=\\-]\\s*([\\s\\S]*?)(?=(?:NEGATIVE PROMPT|NEGATIVE-SPACE NOTE|CONTEXT READ|\$))/i);
+  const finalMatch = text.match(/FINAL IMAGE PROMPT\\s*[:=\\-]\\s*([\\s\\S]*?)(?=(?:NEGATIVE PROMPT|NEGATIVE-SPACE NOTE|CONTEXT READ|$))/i);
   if (finalMatch && finalMatch[1].trim().length > 20) {
     text = finalMatch[1].trim();
   }
@@ -5899,7 +5944,7 @@ function cleanImagePromptForApi(promptText) {
   text = text.replace(/^(?:here is|this is|prompt|visual prompt|image prompt)\\s*[:=\\-]\\s*/i, '');
   text = text.replace(/\\*\\*(?:Layout|Visual Hierarchy|Data Points|Headline|Prompt|Final Image Prompt)[:\\s]*\\*\\*/gi, '');
   text = text.replace(/^#+\\s+[^\\n]+/gm, '');
-  text = text.replace(/^["'\`]|["'\`]\$/g, '');
+  text = text.replace(/^["'\`]|["'\`]$/g, '');
   text = text.replace(/\\s+/g, ' ').trim();
   if (text.length > 750) {
     text = text.slice(0, 747) + '...';
@@ -5954,7 +5999,7 @@ async function generatePesatImage(promptText, options = {}) {
   }
 
   const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const timeoutId = setTimeout(() => { if (controller) controller.abort(); }, 90000);
+  const timeoutId = setTimeout(() => { if (controller) controller.abort(new DOMException('Pipeline request timeout', 'TimeoutError')); }, 120000);
 
   try {
     const res = await fetch('https://api.pesatrouter.com/v1/images/generations', {
@@ -6003,7 +6048,7 @@ function cleanInfographicPromptForImage(raw) {
   text = text.replace(/\`\`\`[\\s\\S]*?\`\`\`/g, (m) => m.replace(/\`\`\`[a-z]*\\n?/gi, '').replace(/\`\`\`/g, ''));
 
   // Extract FINAL IMAGE PROMPT if present
-  const finalMatch = text.match(/FINAL IMAGE PROMPT\\s*[:=\\-]\\s*([\\s\\S]*?)(?=(?:NEGATIVE PROMPT|NEGATIVE-SPACE NOTE|CONTEXT READ|\$))/i);
+  const finalMatch = text.match(/FINAL IMAGE PROMPT\\s*[:=\\-]\\s*([\\s\\S]*?)(?=(?:NEGATIVE PROMPT|NEGATIVE-SPACE NOTE|CONTEXT READ|$))/i);
   if (finalMatch && finalMatch[1].trim().length > 20) {
     text = finalMatch[1].trim();
   }
@@ -6012,7 +6057,7 @@ function cleanInfographicPromptForImage(raw) {
   text = text.replace(/^(?:here is|this is|infographic prompt|prompt)\\s*[:=\\-]\\s*/i, '');
   text = text.replace(/\\*\\*(?:Layout|Visual Hierarchy|Data Points|Headline|Prompt|Final Image Prompt)[:\\s]*\\*\\*/gi, '');
   text = text.replace(/^#+\\s+[^\\n]+/gm, '');
-  text = text.replace(/^["'\`]|["'\`]\$/g, '');
+  text = text.replace(/^["'\`]|["'\`]$/g, '');
   text = text.replace(/\\s+/g, ' ').trim();
 
   // Enforce single continuous vertical 9:16 poster orientation prefix if missing
@@ -6634,7 +6679,7 @@ function getFirecrawlSourcesList() {
       sources = blocks.map(b => {
         const titleMatch = b.match(/Title:\\s*([^\\n]+)/i);
         const urlMatch = b.match(/URL:\\s*(https?:\\/\\/[^\\s\\n]+)/i);
-        const descMatch = b.match(/Summary:\\s*([\\s\\S]*?)(?=(?:\\[Source|\\n\\n|\$))/i);
+        const descMatch = b.match(/Summary:\\s*([\\s\\S]*?)(?=(?:\\[Source|\\n\\n|$))/i);
         return {
           title: titleMatch ? titleMatch[1].trim() : 'Live Source',
           url: urlMatch ? urlMatch[1].trim() : '',
@@ -6929,6 +6974,91 @@ function normalizeSearchResults(arr) {
   return out;
 }
 
+
+async function searchDuckDuckGoFallback(query, limit = 5) {
+  // Browser-safe fallback: ask our Worker proxy to scrape DuckDuckGo HTML results (no API key).
+  // Then summarize/normalize via pesat-flash so downstream steps get clean JSON evidence.
+  try {
+    const origin = (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : '';
+    const endpoint = (origin && origin !== 'null' && !origin.startsWith('file:'))
+      ? (origin + '/api/ddg-search?q=' + encodeURIComponent(query) + '&limit=' + encodeURIComponent(String(limit || 5)))
+      : '';
+    let results = [];
+    if (endpoint) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(new DOMException('DDG search timeout','TimeoutError')), 12000) : null;
+      try {
+        const res = await fetch(endpoint, { signal: controller ? controller.signal : undefined });
+        if (timeoutId) clearTimeout(timeoutId);
+        if (res.ok) {
+          const json = await res.json();
+          if (json && Array.isArray(json.results)) results = json.results;
+        }
+      } catch (e) {
+        if (timeoutId) clearTimeout(timeoutId);
+        console.warn('DDG worker proxy failed:', e);
+      }
+    }
+
+    // Secondary fallback: try direct fetch via allorigins-style public proxy is NOT used (unreliable/CORS).
+    // If we have no results, return null so pipeline can continue with model knowledge (graceful degrade).
+    if (!results.length) return null;
+
+    // Normalize shape to Firecrawl-like items
+    const normalized = results.slice(0, limit).map(r => ({
+      url: r.url || r.href || '',
+      title: r.title || '',
+      description: r.snippet || r.body || r.description || '',
+      markdown: ''
+    })).filter(r => r.url && r.title);
+
+    if (!normalized.length) return null;
+
+    // Summarize with pesat-flash for cleaner, compact evidence (best-effort).
+    try {
+      const keys = (typeof getKeys === 'function') ? getKeys() : {};
+      const pesatKey = ((keys && keys.pesat) ? String(keys.pesat) : '').trim();
+      if (pesatKey) {
+        const sys = 'You are a research summarizer. Extract factual, source-grounded findings. Return ONLY valid JSON.';
+        const usr = 'Keyword: ' + query + '
+
+DuckDuckGo search results (JSON):
+' + JSON.stringify(normalized).slice(0, 6000) + '
+
+Return JSON: {"query":"","key_findings":[{"finding":"","source_name":"","url":""}],"summary":""}. Keep it concise and factual. No markdown fences.';
+        const model = 'pesat-flash';
+        const body = { model, messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }], temperature: 0.2, max_tokens: 900 };
+        const controller2 = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tid2 = controller2 ? setTimeout(() => controller2.abort(new DOMException('DDG summarize timeout','TimeoutError')), 20000) : null;
+        const resp = await fetch('https://api.pesatrouter.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pesatKey },
+          body: JSON.stringify(body),
+          signal: controller2 ? controller2.signal : undefined
+        });
+        if (tid2) clearTimeout(tid2);
+        if (resp.ok) {
+          const j = await resp.json();
+          const content = j?.choices?.[0]?.message?.content || '';
+          // Attach summary into first item's markdown so existing prompt injection (which reads markdown/description) benefits.
+          if (content) {
+            normalized[0].markdown = (normalized[0].markdown ? normalized[0].markdown + '
+
+' : '') + 'DDG_SUMMARY_JSON:
+' + content;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('DDG pesat-flash summarization skipped:', e);
+    }
+
+    return normalized;
+  } catch (e) {
+    console.warn('searchDuckDuckGoFallback error:', e);
+    return null;
+  }
+}
 async function searchTavily(query, limit = 5) {
   const keys = getKeys();
   const apiKey = keys.tavily;
@@ -6936,7 +7066,7 @@ async function searchTavily(query, limit = 5) {
   let timeoutId = null;
   try {
     const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    if (controller) timeoutId = setTimeout(() => controller.abort(), 15000);
+    if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Search timeout (10s)', 'TimeoutError')), 10000);
     const res = await fetch('https://api.tavily.com/search', {
       method: 'POST',
       headers: {
@@ -6950,7 +7080,7 @@ async function searchTavily(query, limit = 5) {
     const json = await res.json();
     const list = normalizeSearchResults(json && json.results);
     if (list.length > 0) {
-      // Tavily free tier = \$0 (rate terpisah bila diatur; default 0)
+      // Tavily free tier = $0 (rate terpisah bila diatur; default 0)
       recordFirecrawlCost({
         query,
         limit,
@@ -6976,8 +7106,6 @@ async function searchFirecrawl(query, limit = 5) {
   const pool = (keys.firecrawlKeys && keys.firecrawlKeys.length)
     ? keys.firecrawlKeys
     : (keys.firecrawl ? [keys.firecrawl] : []);
-  if (!pool.length && !keys.tavily) return null;
-
   // 1) Coba tiap key Firecrawl yang belum hangus (auto-failover).
   // Retry-on-429: rate-limit per-IP (11 req/min free) BUKAN alasan fallback ke Tavily —
   // bila SEMUA key kena 429 (tanpa 402/401), tunggu retry_after lalu 1× retry sebelum Tavily.
@@ -6985,12 +7113,13 @@ async function searchFirecrawl(query, limit = 5) {
   let maxRetryAfter = 0;
   let retried = false;
   do {
+  if (!pool.length) break;
   for (const apiKey of pool) {
     if (dead[apiKey]) continue; // sedang menunggu reset plan
     let timeoutId = null;
     try {
       const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      if (controller) timeoutId = setTimeout(() => controller.abort(), 15000);
+      if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Search timeout (10s)', 'TimeoutError')), 10000);
       const res = await fetch('https://api.firecrawl.dev/v2/search', {
         method: 'POST',
         headers: {
@@ -7016,12 +7145,12 @@ async function searchFirecrawl(query, limit = 5) {
       }
       if (res.status === 429) {
         // Rate limit sesaat: coba key berikutnya TANPA menandai dead.
-        // Catat retry_after utk kemungkinan retry tunggal setelah loop.
+        // Catat retry_after untuk retry singkat (max 2s) agar pipeline tidak stall.
         sawRateLimit = true;
         try {
           const errJson = await res.json();
           const ra = Number(errJson && errJson.retry_after_seconds);
-          if (ra > 0) maxRetryAfter = Math.max(maxRetryAfter, Math.min(ra, 15));
+          if (ra > 0) maxRetryAfter = Math.max(maxRetryAfter, Math.min(ra, 2));
         } catch (e) {}
         continue;
       }
@@ -7057,13 +7186,13 @@ async function searchFirecrawl(query, limit = 5) {
   }
 
   // Semua key kena 429 (rate-limit per-IP, bukan kuota habis) & belum pernah retry
-  // -> tunggu retry_after lalu 1× retry, SEBELUM fallback Tavily.
+  // -> tunggu singkat (max 2s) lalu 1× retry, SEBELUM fallback Tavily/DDG.
   if (sawRateLimit && !retried) {
     retried = true;
-    const waitMs = Math.max(1000, (maxRetryAfter || 5) * 1000);
-    console.info('Firecrawl rate-limited (429), retry dalam', Math.round(waitMs/1000) + 's…');
+    const waitMs = Math.max(500, Math.min((maxRetryAfter || 1) * 1000, 2000));
+    console.info('Firecrawl rate-limited (429), retry singkat dalam', waitMs + 'ms…');
     await new Promise(r => setTimeout(r, waitMs));
-    continue; // -> while(retried)=true -> re-enter do -> retry loop
+    continue;
   }
   break;
   } while (retried);
@@ -7073,6 +7202,16 @@ async function searchFirecrawl(query, limit = 5) {
   if (tav && tav.length > 0) {
     console.info('Live web search served by Tavily fallback (all Firecrawl keys exhausted).');
     return tav;
+  }
+  // 3) Final fallback: DuckDuckGo (no API key) via Worker proxy + pesat-flash summarizer
+  try {
+    const ddg = await searchDuckDuckGoFallback(query, limit);
+    if (ddg && ddg.length > 0) {
+      console.info('Live web search served by DuckDuckGo fallback.');
+      return ddg;
+    }
+  } catch (e) {
+    console.warn('DuckDuckGo fallback failed:', e);
   }
   return null;
 }
@@ -7164,11 +7303,6 @@ init();
 </script>
 </body>
 </html>
-`, {
-      headers: {
-        'content-type': 'text/html;charset=UTF-8',
-        'cache-control': 'no-cache'
-      }
-    });
+`, { headers: { 'content-type': 'text/html;charset=UTF-8', 'cache-control': 'no-cache' } });
   }
 };

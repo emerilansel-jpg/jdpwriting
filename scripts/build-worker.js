@@ -1,11 +1,10 @@
+#!/usr/bin/env node
 // Build worker.js from admin-ui.html
 // Internal search keys (Firecrawl/Tavily) di-inject dari .env sebagai JSON ke placeholder
-// __INTERNAL_SEARCH_KEYS__ — TIDAK pernah masuk ke admin-ui.html (tetap kompatibel utk dev lokal).
 const fs = require('fs');
 
 const html = fs.readFileSync('admin-ui.html', 'utf8');
 
-// ── Load internal search keys from .env ──────────────────────────────────────
 function loadEnv() {
   const out = {};
   try {
@@ -23,38 +22,67 @@ const internalKeys = {
   tavily: (env.TAVILY_INTERNAL_KEY || '').trim()
 };
 
-// ── Inject default object → key JSON ─────────────────────────────────────────
-const DEFAULT_OBJ = `const INTERNAL_SEARCH_KEYS = { firecrawl: [], tavily: '' };`;
+const DEFAULT_OBJ = "const INTERNAL_SEARCH_KEYS = { firecrawl: [], tavily: '' };";
 if (!html.includes(DEFAULT_OBJ)) {
   console.error('ERROR: default object marker not found in admin-ui.html');
-  console.error('Expected:', DEFAULT_OBJ);
   process.exit(1);
 }
-// JSON aman utk template literal: escape backslash, backtick, ${ .
-// String JSON sendiri sudah escape backslash & quote; tambahan utk template-literal ctx.
-let inject = `const INTERNAL_SEARCH_KEYS = ${JSON.stringify(internalKeys)};`;
-inject = inject.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
-const htmlInjected = html.replace(DEFAULT_OBJ, inject);
+const inject = "const INTERNAL_SEARCH_KEYS = " + JSON.stringify(internalKeys) + ";";
+const BT = String.fromCharCode(96);
+const BS = String.fromCharCode(92);
+const DOLLAR_OPEN = '$' + '{';
+function escTpl(s) {
+  return String(s)
+    .split(BS).join(BS + BS)
+    .split(BT).join(BS + BT)
+    .split(DOLLAR_OPEN).join(BS + '$' + '{');
+}
+const injected = html.replace(DEFAULT_OBJ, escTpl(inject));
+console.log('Internal keys injected (firecrawl:', internalKeys.firecrawl.length + ', tavily:', (internalKeys.tavily ? 1 : 0) + ')');
 
-console.log(`Internal keys: firecrawl=${internalKeys.firecrawl.length}, tavily=${internalKeys.tavily ? 1 : 0}`);
+const escaped = escTpl(injected);
 
-// ── Escape for template literal embedding ────────────────────────────────────
-let escaped = htmlInjected;
-escaped = escaped.replace(/\\/g, '\\\\');
-escaped = escaped.replace(/`/g, '\\`');
-escaped = escaped.replace(/\$/g, '\\$');
-
-const worker = 'export default {\n' +
-  '  async fetch(request, env, ctx) {\n' +
-  '    const url = new URL(request.url);\n' +
-  '    return new Response(`' + escaped + '`, {\n' +
-  '      headers: {\n' +
-  "        'content-type': 'text/html;charset=UTF-8',\n" +
-  "        'cache-control': 'no-cache'\n" +
-  '      }\n' +
-  '    });\n' +
-  '  }\n' +
-  '};\n';
+const worker = [
+  "export default {",
+  "  async fetch(request, env, ctx) {",
+  "    const url = new URL(request.url);",
+  "    const cors = { 'content-type': 'application/json; charset=UTF-8', 'access-control-allow-origin': '*', 'cache-control': 'no-store' };",
+  "    if (url.pathname === '/api/ddg-search') {",
+  "      if (request.method === 'OPTIONS') { return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,OPTIONS', 'access-control-allow-headers': 'content-type' } }); }",
+  "      const q = (url.searchParams.get('q') || '').trim();",
+  "      const limit = Math.max(1, Math.min(parseInt(url.searchParams.get('limit') || '5', 10) || 5, 10));",
+  "      if (!q) return new Response(JSON.stringify({ results: [] }), { headers: cors });",
+  "      try {",
+  "        const ddgUrl = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q);",
+  "        const resp = await fetch(ddgUrl, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36', 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9' } });",
+  "        const htmlText = await resp.text();",
+  "        const results = [];",
+  "        const linkRe = /<a[^>]*class=\\\"[^\\\"]*result__a[^\\\"]*\\\"[^>]*href=\\\"([^\\\"]+)\\\"[^>]*>([\\s\\S]*?)<\\/a>/gi;",
+  "        const snippetRe = /<a[^>]*class=\\\"[^\\\"]*result__snippet[^\\\"]*\\\"[^>]*>([\\s\\S]*?)<\\/a>|<div[^>]*class=\\\"[^\\\"]*result__snippet[^\\\"]*\\\"[^>]*>([\\s\\S]*?)<\\/div>/gi;",
+  "        const links = [];",
+  "        let m;",
+  "        while ((m = linkRe.exec(htmlText)) !== null) {",
+  "          let href = m[1] || '';",
+  "          const uddg = href.match(/[?&]uddg=([^&]+)/);",
+  "          if (uddg) { try { href = decodeURIComponent(uddg[1]); } catch {} }",
+  "          if (href.startsWith('//')) href = 'https:' + href;",
+  "          const title = m[2].replace(/<[^>]+>/g, '').replace(/&amp;/g,'&').replace(/&quot;/g,'\\\"').replace(/&#39;/g,\"'\").replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();",
+  "          if (href.startsWith('http') && title) links.push({ url: href, title });",
+  "        }",
+  "        const snippets = [];",
+  "        while ((m = snippetRe.exec(htmlText)) !== null) {",
+  "          const raw = (m[1] || m[2] || '').replace(/<[^>]+>/g, '').replace(/&amp;/g,'&').replace(/&quot;/g,'\\\"').replace(/&#39;/g,\"'\").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\\s+/g,' ').trim();",
+  "          snippets.push(raw);",
+  "        }",
+  "        for (let i = 0; i < links.length && results.length < limit; i++) { results.push({ url: links[i].url, title: links[i].title, snippet: snippets[i] || '', source: 'duckduckgo' }); }",
+  "        return new Response(JSON.stringify({ results, query: q, source: 'duckduckgo' }), { headers: cors });",
+  "      } catch (err) { return new Response(JSON.stringify({ results: [], error: String(err && err.message || err) }), { status: 200, headers: cors }); }",
+  "    }",
+  "    return new Response(" + BT + escaped + BT + ", { headers: { 'content-type': 'text/html;charset=UTF-8', 'cache-control': 'no-cache' } });",
+  "  }",
+  "};",
+  ""
+].join("\n");
 
 fs.writeFileSync('worker-deploy/worker.js', worker, 'utf8');
 console.log('Worker built. Size:', fs.statSync('worker-deploy/worker.js').size);
