@@ -55,7 +55,7 @@ node scripts/deploy-worker.js
 **Deploy live (2026-12-11, dijalankan setelah konfirmasi user):**
 - Cloudflare Worker `jdp-pipeline-admin` deployed 2× (09:03Z & 09:10Z) dan terverifikasi menyajikan UI/endpoint mimo + n8nId baru dari sync.
 - n8n: `deploy-all-to-n8n.js` → 24 workflow diimpor, credential `mimo-api-key` dibuat; perlu 3 perbaikan lanjutan: (1) `fix-sheet-name-mode.js` (template kurang `documentId` Google Sheets), (2) credential `google-sheets-jdp` ditambahkan ke node sheets Step 5A/6A, (3) activate semua → **24/24 ACTIVE**; spot-check 21/21 LLM workflow memakai endpoint `api.xiaomimimo.com`.
-- **BLOCKED — sync PROMPTS sheet:** OAuth credential `google-sheets-jdp` revoked/expired (error: "needs to be reconnected"). `populate-prompts-direct.js` gagal. Menunggu user reconnect credential di n8n UI, lalu jalankan ulang script-nya. Sementara sheet masih berisi row lama (model `pesat-flash`) — aman untuk call karena mapping n8n tetap menerjemahkan `pesat-flash` → wire `mimo-v2.6-flash`, tapi teks prompt (humanizer rules) belum masuk ke sheet.
+- **Sync PROMPTS sheet (resolved 09:29Z):** OAuth `google-sheets-jdp` sempat revoked/expired (penyebab sama dengan insiden 2026-12-06; kemungkinan OAuth app Google masih status Testing → refresh token 7 hari). User reconnect via UI n8n, lalu `populate-prompts-direct.js` sukses: `PROMPTS!A2:J25`, 24 rows, 240 cells. Verifikasi baca-balik: model semua `mimo-flash` + 2J `mimo-jev`, 0 row pesat sisa, humanizer rules (2B/2C/2D/2F) terkonfirmasi di kolom userPrompt.
 
 ---
 ## 📌 TL;DR — Sesi 2026-12-09 (1D Research Hardening + Worker Build Fix / Deploy)
