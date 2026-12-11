@@ -72,7 +72,7 @@ const input = inputItem.json || {};
 const cfg = {
   step_id: '${step.id}',
   step_name: ${JSON.stringify(step.name)},
-  model: '${step.model}',
+  model: '${({ 'mimo-flash': 'mimo-v2.6-flash', 'mimo-jev': 'mimo-v2.6-pro' }[step.model] || step.model)}',
   temperature: ${step.temp},
   max_tokens: ${step.maxTokens},
   output_format: '${step.outputFormat}',

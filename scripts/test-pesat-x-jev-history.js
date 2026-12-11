@@ -13,19 +13,19 @@ assert.doesNotThrow(() => {
 }, 'admin-ui.html script must compile without syntax errors');
 console.log('1. Script Syntax Compilation: ✅ PASS');
 
-// 2. Model isolation: pesat-x-jev solely on Step 2J (actual admin-ui policy)
-assert(html.includes("id:'2J', name:'Quality + Fact Check Analysis', phase:1, model:'pesat-x-jev'"), 'Step 2J must be configured with model pesat-x-jev');
-assert(html.includes('<option value="pesat-x-jev">pesat-x-jev (Fact-Check & Fix)</option>'), 'Dropdown cfg-model must include pesat-x-jev option');
+// 2. Model isolation: mimo-jev solely on Step 2J (actual admin-ui policy)
+assert(html.includes("id:'2J', name:'Quality + Fact Check Analysis', phase:1, model:'mimo-jev'"), 'Step 2J must be configured with model mimo-jev');
+assert(html.includes('<option value="mimo-jev">mimo-jev (MiMo-V2.6-Pro · Fact-Check & Fix)</option>'), 'Dropdown cfg-model must include mimo-jev option');
 
-// Verify no other step uses pesat-x-jev
+// Verify no other step uses mimo-jev
 const stepModelMatches = scriptMatch.match(/id:'([0-9][A-Z])'[^}]+model:'([^']+)'/g) || [];
 let otherStepUsingXJev = false;
 for (const m of stepModelMatches) {
-  if (m.includes("model:'pesat-x-jev'") && !m.includes("id:'2J'")) {
+  if (m.includes("model:'mimo-jev'") && !m.includes("id:'2J'")) {
     otherStepUsingXJev = true;
   }
 }
-assert(!otherStepUsingXJev, 'No step other than 2J should use pesat-x-jev (solely for fact check/fix)');
+assert(!otherStepUsingXJev, 'No step other than 2J should use mimo-jev (solely for fact check/fix)');
 console.log('2. Model Isolation (Solely Step 2J Fact Check/Fix): ✅ PASS');
 
 // 3. UI elements existence

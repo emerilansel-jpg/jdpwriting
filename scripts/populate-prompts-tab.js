@@ -15,7 +15,13 @@ const context = {
   setTimeout: () => {},
   clearTimeout: () => {},
   localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
-  document: { getElementById: () => ({ classList: { add: ()=>{}, remove: ()=>{} }, style: { setProperty: ()=>{} } }), querySelectorAll: () => [], querySelector: () => null }
+  document: {
+    getElementById: () => ({ classList: { add: ()=>{}, remove: ()=>{}, toggle: ()=>{} }, style: { setProperty: ()=>{} }, value: '', textContent: '', innerHTML: '', title: '', className: '' }),
+    querySelectorAll: () => [],
+    querySelector: () => ({ classList: { add: ()=>{}, remove: ()=>{} } }),
+    body: { appendChild() {}, removeChild() {} },
+    createElement: () => ({ href: '', click() {} })
+  }
 };
 vm.createContext(context);
 vm.runInContext(mainScript + '\n;globalThis.__STEPS = STEPS;', context);
@@ -27,7 +33,7 @@ console.log(`Extracted ${steps.length} steps from admin-ui.html`);
 const rows = steps.map(s => ({
   step_id: s.id,
   step_name: s.name,
-  model: s.model || 'pesat-flash',
+  model: s.model || 'mimo-flash',
   temperature: s.temp,
   max_tokens: s.maxTokens,
   output_format: s.outputFormat,

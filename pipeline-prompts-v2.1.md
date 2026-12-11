@@ -3,6 +3,7 @@
 > Complete reference for all 24 steps in the autonomous research-to-publish pipeline.
 > Last updated: June 2026
 > **Version 2.1** — Granular Phase 2 (EEAT/HCU/EAV + Quality/Fact Check + SEO/GEO Evaluator) + Consolidated Phase 3 (Image Prompts + Infographic + Alt Text)
+> **Model policy (2026-12-11):** text steps run on `mimo-flash` (MiMo-V2.6-Flash, api.xiaomimimo.com); Step 2J fact-check runs on `mimo-jev` (MiMo-V2.6-Pro) with a 4,000-token budget and fallback to `mimo-flash`, then `pesat-flash`. Steps 2B/2C/2D/2F carry humanizer structural rules (no not-X-but-Y, no one-line closers, no staged openers, no forced triads, no em dashes, no inflated significance).
 
 ---
 
@@ -310,7 +311,7 @@ Article:
 
 ### 2C Originality Rewrite
 
-**Model:** `pesat-flash` | **Output:** Markdown | **Temp:** 0.7 | **Max Tokens:** 5000
+**Model:** `mimo-flash` | **Output:** Markdown | **Temp:** 0.7 | **Max Tokens:** 5000
 
 **System Prompt:**
 ```
@@ -331,7 +332,7 @@ Article:
 
 ### 2D Fluff Check
 
-**Model:** `pesat-flash` | **Output:** Markdown | **Temp:** 0.3 | **Max Tokens:** 4000
+**Model:** `mimo-flash` | **Output:** Markdown | **Temp:** 0.3 | **Max Tokens:** 4000
 
 **System Prompt:**
 ```
@@ -373,7 +374,7 @@ Return JSON: [{"question":"","answer":"","schema_type":"FAQPage"}]
 
 ### 2F Conclusion Optimizer
 
-**Model:** `pesat-flash` | **Output:** Markdown | **Temp:** 0.6 | **Max Tokens:** 400
+**Model:** `mimo-flash` | **Output:** Markdown | **Temp:** 0.6 | **Max Tokens:** 400
 
 **System Prompt:**
 ```
@@ -416,7 +417,7 @@ Article:
 
 ### 2H Find & Embed Quotes
 
-**Model:** `pesat-flash` | **Output:** Markdown | **Temp:** 0.3 | **Max Tokens:** 4500
+**Model:** `mimo-flash` | **Output:** Markdown | **Temp:** 0.3 | **Max Tokens:** 4500
 
 **System Prompt:**
 ```
@@ -527,7 +528,7 @@ Return JSON with:
 
 ### 2J Quality + Fact Check Analysis
 
-**Model:** `pesat-x-jev` (Specialized Fact-Check & Fix) | **Output:** JSON | **Temp:** 0.2 | **Max Tokens:** 3000 | **Testing Token Budget:** 4000/run (Fallback: `pesat-flash`)
+**Model:** `mimo-jev` (Specialized Fact-Check & Fix) | **Output:** JSON | **Temp:** 0.2 | **Max Tokens:** 3000 | **Testing Token Budget:** 4000/run (Fallback: `mimo-flash`)
 
 **System Prompt:**
 ```
@@ -893,7 +894,7 @@ Return JSON:
 
 ### 4A Internal Linking
 
-**Model:** `pesat-flash` | **Output:** Markdown | **Temp:** 0.3 | **Max Tokens:** 4500
+**Model:** `mimo-flash` | **Output:** Markdown | **Temp:** 0.3 | **Max Tokens:** 4500
 
 **System Prompt:**
 ```
@@ -920,7 +921,7 @@ You are an expert Content Editor and SEO Strategist. Insert provided internal li
 
 	### 4B External Linking
 
-	**Model:** `pesat-flash` | **Output:** Markdown | **Temp:** 0.3 | **Max Tokens:** 4500
+	**Model:** `mimo-flash` | **Output:** Markdown | **Temp:** 0.3 | **Max Tokens:** 4500
 
 	**System Prompt:**
 	```

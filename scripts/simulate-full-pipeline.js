@@ -23,23 +23,20 @@ vm.runInContext(mainScript + '\n;globalThis.__STEPS = STEPS; globalThis.__upstre
 const STEPS = context.__STEPS;
 const upstreamMap = context.__upstreamMap;
 const PESAT_API_KEY = 'sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb';
+const MIMO_API_KEY = 'sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2';
 
 async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, _retry = 0) {
-  let targetModel = model;
-  if (model.includes('deepseek') || model.includes('gpt-4o') || model.includes('claude') || model.includes('gemini')) {
-    if (model.includes('mini') || model.includes('haiku') || model.includes('lite')) {
-      targetModel = 'pesat-flash';
-    } else {
-      targetModel = 'pesat-flash';
-    }
-  } else if (!targetModel.startsWith('pesat-')) {
-    targetModel = 'pesat-flash';
-  } else if (targetModel === 'pesat-pro') {
-    targetModel = 'pesat-flash';
+  // Policy: mimo-flash (mimo-v2.6-flash) default; mimo-jev (mimo-v2.6-pro) for 2J; others blocked → mimo-flash.
+  let targetModel = 'mimo-flash';
+  if (model === 'mimo-jev' || model === 'pesat-x-jev') {
+    targetModel = 'mimo-jev';
+  } else if (typeof model === 'string' && (model === 'pesat-pro' || model.endsWith('-pro') || model.endsWith('-ultraspeed'))) {
+    targetModel = 'mimo-flash';
   }
+  const wireModel = targetModel === 'mimo-jev' ? 'mimo-v2.6-pro' : 'mimo-v2.6-flash';
 
   const payload = JSON.stringify({
-    model: targetModel,
+    model: wireModel,
     temperature: temp,
     max_tokens: maxTokens,
     messages: [
@@ -50,11 +47,11 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, _retry 
 
   return new Promise((resolve, reject) => {
     const req = https.request({
-      hostname: 'api.pesatrouter.com',
+      hostname: 'api.xiaomimimo.com',
       path: '/v1/chat/completions',
       method: 'POST',
       headers: {
-        'Authorization': 'Bearer ' + PESAT_API_KEY,
+        'Authorization': 'Bearer ' + MIMO_API_KEY,
         'Content-Type': 'application/json'
       }
     }, res => {

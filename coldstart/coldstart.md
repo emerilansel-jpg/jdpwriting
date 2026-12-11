@@ -1,7 +1,7 @@
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
-> Status: **Production Ready** · Last Updated: **2026-12-09**
+> Status: **Production Ready** · Last Updated: **2026-12-11**
 
 ---
 
@@ -36,6 +36,28 @@ node scripts/deploy-worker.js
 
 ---
 
+## 📌 TL;DR — Sesi 2026-12-11 (Migrate LLM ke Xiaomi MiMo + Humanizer Rewrite Rules)
+
+**Masalah:** Pipeline masih 100% terikat PesatRouter (`pesat-flash`/`pesat-x-jev`). User ingin model writing dipindah ke Xiaomi MiMo (`mimo-v2.6-flash`), Step 2J fact-check ke model MiMo lebih kuat (`mimo-jev`), dan rules rewrite/optimasi di-improve dengan pola dari skill humanizer.
+
+**Yang dikerjakan:**
+- **Policy model baru** di `admin-ui.html`: semua step teks → `mimo-flash` (wire `mimo-v2.6-flash`), Step 2J → `mimo-jev` (wire `mimo-v2.6-pro`) dengan budget limiter 4.000 tok tetap; rantai fallback `mimo-jev → mimo-flash → pesat-flash`; endpoint `api.xiaomimimo.com/v1` (auth Bearer, OpenAI-compatible); key `jdp_key_mimo` (default embedded) + input baru di Settings; SRP `PRICING` mimo (flash $0.00014/$0.00028, jev $0.000435/$0.00087 per 1K tok — flash lebih murah dari pesat-flash); alias legacy `pesat-flash`/`pesat-x-jev` tetap resolve ke target mimo; provider/badge `mimo` ditambahkan.
+- **Humanizer rules** ditambahkan ke prompt 2B/2C/2D/2F: no not-X-but-Y, no one-line closers, no staged openers, no deep-sayings, no arguing-with-no-one, no forced triads, no repeated sentence openers, no em/en dashes, no shallow -ing riders, no inflated significance, no chatbot residue.
+- **Bug fix pre-existing:** string multi-baris (newline mentah di dalam kutip tunggal) pada blok DDG summarizer `admin-ui.html` membuat seluruh script utama gagal parse sejak commit `b310432` — di-escape ke `
+`.
+- **n8n path:** `generic-llm-step.json` → llm_url mimo + credential `mimo-api-key` + mapping alias→wire name (`mimo-flash`→`mimo-v2.6-flash`, `mimo-jev`→`mimo-v2.6-pro`; API mimo menolak alias); regenerate 22 template; `deploy-all-to-n8n.js` membuat credential mimo; patch `import-n8n-workflows`, `update-all-pipeline-n8n`, `deploy-bulletproof-pipeline`, `update-1e-prompt`, `force-pesat-lite`, `simulate-full-pipeline`, `populate-prompts-tab`.
+- **Test harness diselaraskan:** `test-cost-usd-breakdown` (7/7, math $0.136248), `test-pesat-x-jev-history` (8/8), `test-speed-quality-qa` (12/12, termasuk fix assertion timeout yang sudah basi), `qa-pipeline-tool` (9/9), writer-mode, universal-fact-check, fact-check-autofix, quote-accuracy, smart-links-quotes — semua PASS; `e2e-qa-one-article` policy + urutan argumen callLLM diperbaiki.
+
+**Verifikasi:**
+- Live smoke `_audit/smoke-mimo-callllm.js`: mimo-flash, mimo-jev (wire pro), alias legacy `pesat-x-jev`, mapping external model — ALL PASS dengan cost tercatat.
+- `node --check` semua script yang diubah OK; embedded HTML di `worker-deploy/worker.js` parse OK (`_audit/verify-worker-embedded.js`); build worker size 462386.
+
+**Deploy live (2026-12-11, dijalankan setelah konfirmasi user):**
+- Cloudflare Worker `jdp-pipeline-admin` deployed 2× (09:03Z & 09:10Z) dan terverifikasi menyajikan UI/endpoint mimo + n8nId baru dari sync.
+- n8n: `deploy-all-to-n8n.js` → 24 workflow diimpor, credential `mimo-api-key` dibuat; perlu 3 perbaikan lanjutan: (1) `fix-sheet-name-mode.js` (template kurang `documentId` Google Sheets), (2) credential `google-sheets-jdp` ditambahkan ke node sheets Step 5A/6A, (3) activate semua → **24/24 ACTIVE**; spot-check 21/21 LLM workflow memakai endpoint `api.xiaomimimo.com`.
+- **BLOCKED — sync PROMPTS sheet:** OAuth credential `google-sheets-jdp` revoked/expired (error: "needs to be reconnected"). `populate-prompts-direct.js` gagal. Menunggu user reconnect credential di n8n UI, lalu jalankan ulang script-nya. Sementara sheet masih berisi row lama (model `pesat-flash`) — aman untuk call karena mapping n8n tetap menerjemahkan `pesat-flash` → wire `mimo-v2.6-flash`, tapi teks prompt (humanizer rules) belum masuk ke sheet.
+
+---
 ## 📌 TL;DR — Sesi 2026-12-09 (1D Research Hardening + Worker Build Fix / Deploy)
 
 **Masalah:** (1) Step 1D research pipeline lambat/rapuh saat Firecrawl rate-limit/timeout (retry wait lama, query paralel duplikat) dan berisiko `AbortError`/state contamination. (2) `wrangler dev` / build gagal: `X [ERROR] Build failed ... Syntax error "a"` pada `worker-deploy/worker.js` (handler `/api/ddg-search`).

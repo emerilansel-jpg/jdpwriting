@@ -63,6 +63,7 @@ tailwind.config = {
   textarea { resize:vertical; min-height:80px; font-family:'Fira Code','Cascadia Code',monospace; font-size:13px; }
   .badge-deepseek { background:#0d9488; }
   .badge-pesat { background:#2563eb; }
+  .badge-mimo { background:#7c3aed; }
   .badge-openai { background:#059669; }
   .badge-anthropic { background:#7c3aed; }
   .badge-system { background:#64748b; }
@@ -215,9 +216,9 @@ tailwind.config = {
           <span>Web Search: Firecrawl</span>
           <span id="wv-search-keys-badge" class="text-[10px] text-orange-400 bg-orange-900/70 px-1.5 py-0.5 rounded border border-orange-600/40">keys</span>
         </button>
-        <span id="wv-pesat-jev-badge" class="px-3 py-1 bg-purple-950/60 border border-purple-700/50 text-purple-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm" title="Text steps default pesat-flash; Step 2J fact-check dapat pakai pesat-x-jev">
+        <span id="wv-pesat-jev-badge" class="px-3 py-1 bg-purple-950/60 border border-purple-700/50 text-purple-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm" title="Text steps default mimo-flash (mimo-v2.6-flash); Step 2J fact-check pakai mimo-jev (mimo-v2.6-pro)">
           <span class="w-2 h-2 rounded-full bg-purple-400 inline-block animate-pulse"></span>
-          <span>pesat-flash default · 2J=pesat-x-jev</span>
+          <span>mimo-flash default · 2J=mimo-jev</span>
         </span>
         <button id="wv-article-cost-badge" onclick="viewFullArticleBundle();switchBundleTab('scores');" class="px-3 py-1 bg-amber-950/70 hover:bg-amber-900 border border-amber-700/60 text-amber-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Klik untuk lihat rincian biaya USD per artikel (LLM + Firecrawl + Gambar)">
           <span>💵</span>
@@ -229,7 +230,7 @@ tailwind.config = {
           <span id="wv-history-badge" class="text-[10px] text-indigo-200 bg-indigo-900/90 px-1.5 py-0.5 rounded border border-indigo-500/40">0</span>
         </button>
         <span class="px-3 py-1 bg-emerald-950/60 border border-emerald-700/50 text-emerald-400 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Pesat Flash + pesat-x-jev (2J)
+          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> MiMo Flash + mimo-jev (2J)
         </span>
       </div>
     </div>
@@ -565,8 +566,9 @@ tailwind.config = {
           </div>
           <select id="cfg-model" onchange="onModelChange()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-white">
             <optgroup label="PesatRouter (Unified AI)">
-              <option value="pesat-flash">pesat-flash (High Quality / Fast)</option>
-              <option value="pesat-x-jev">pesat-x-jev (Fact-Check & Fix)</option>
+              <option value="mimo-flash">mimo-flash (MiMo-V2.6-Flash · High Quality / Fast)</option>
+              <option value="mimo-jev">mimo-jev (MiMo-V2.6-Pro · Fact-Check & Fix)</option>
+              <option value="pesat-flash">pesat-flash (PesatRouter fallback)</option>
             </optgroup>
             <optgroup label="OpenAI">
               <option value="gpt-4o">gpt-4o</option>
@@ -1160,7 +1162,12 @@ tailwind.config = {
     </div>
     <div class="space-y-3">
       <div>
-        <label class="block text-xs text-blue-400 font-semibold mb-1">PesatRouter API Key (Active Unified Engine)</label>
+        <label class="block text-xs text-purple-400 font-semibold mb-1">MiMo API Key (Active LLM Engine — mimo-flash & mimo-jev)</label>
+        <input type="password" id="key-mimo" class="w-full bg-surface-input border border-purple-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="sk-...">
+        <p class="text-[11px] text-slate-500 mt-0.5">OpenAI-compatible: api.xiaomimimo.com/v1. Dipakai semua step teks (mimo-flash) + Step 2J (mimo-jev).</p>
+      </div>
+      <div>
+        <label class="block text-xs text-blue-400 font-semibold mb-1">PesatRouter API Key (Fallback LLM + Image Generation)</label>
         <input type="password" id="key-pesat" class="w-full bg-surface-input border border-blue-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="sk-pesat-...">
       </div>
       <div>
@@ -1174,9 +1181,9 @@ tailwind.config = {
       </div>
       <div id="search-key-status" class="text-[11px] text-slate-400 font-mono bg-slate-900/60 border border-slate-700/60 rounded px-2 py-1.5">Firecrawl: — key · Tavily: -</div>
       <div>
-        <label class="block text-xs text-purple-400 font-semibold mb-1">pesat-x-jev Token Limit / Article (Step 2J Fact-Check)</label>
+        <label class="block text-xs text-purple-400 font-semibold mb-1">mimo-jev Token Limit / Article (Step 2J Fact-Check)</label>
         <input type="number" id="limit-pesat-x-jev" class="w-full bg-surface-input border border-purple-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="4000" value="4000">
-        <p class="text-[11px] text-slate-500 mt-0.5">Batas token pesat-x-jev per artikel untuk Step 2J (fact-check/analysis). Jika habis, fallback ke pesat-flash.</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Batas token mimo-jev (mimo-v2.6-pro) per artikel untuk Step 2J (fact-check/analysis). Jika habis, fallback ke mimo-flash.</p>
       </div>
       <div class="grid grid-cols-2 gap-3 pt-1">
         <div>
@@ -1188,7 +1195,7 @@ tailwind.config = {
           <input type="number" step="0.005" min="0" id="price-pesat-image" class="w-full bg-surface-input border border-amber-500/50 rounded px-3 py-2 text-sm text-white font-mono" placeholder="0.03" value="0.03">
         </div>
       </div>
-      <p class="text-[11px] text-slate-500 -mt-1">Rate LLM (USD/1K tok): lite $0.0001/$0.0002 · flash $0.0002/$0.0004 · x-jev $0.0003/$0.0006 · pro $0.0010/$0.0030.</p>
+      <p class="text-[11px] text-slate-500 -mt-1">Rate LLM (USD/1K tok): mimo-flash $0.00014/$0.00028 · mimo-jev (pro) $0.000435/$0.00087 · pesat-flash (fallback) $0.0002/$0.0004 · pesat-x-jev $0.0003/$0.0006.</p>
       <div>
         <label class="block text-xs text-slate-400 mb-1">OpenAI API Key (Optional)</label>
         <input type="password" id="key-openai" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-white font-mono" placeholder="sk-...">
@@ -1285,6 +1292,8 @@ const API_SECRET = 'jdp-pipeline-2026';
 
 // ─── TOKEN PRICING (per 1k tokens, USD) ───────────────────────────────────────
 const PRICING = {
+  'mimo-flash':        { in: 0.00014, out: 0.00028 },
+  'mimo-jev':          { in: 0.000435, out: 0.00087 },
   'pesat-flash':       { in: 0.0002, out: 0.0004 },
   'pesat-x-jev':       { in: 0.0003, out: 0.0006 },
   'gpt-4o':            { in: 0.005, out: 0.015 },
@@ -1317,76 +1326,76 @@ const PHASES = [
 
 // ─── STEPS DATA ───────────────────────────────────────────────────────────────
 const STEPS = [
-  { id:'1A', name:'SERP Research & Intelligence', phase:0, model:'pesat-flash', provider:'pesat', desc:'Phase 1 — SERP Intelligence via live Firecrawl web results + competitive analysis', n8nId:'hC16jI9w1BbG2vhg', enabled:true,
+  { id:'1A', name:'SERP Research & Intelligence', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — SERP Intelligence via live Firecrawl web results + competitive analysis', n8nId:'aaa9lT9XaWkFAKYQ', enabled:true,
     systemPrompt:'You are an expert SEO and search intelligence analyst. Analyze live search results from Firecrawl and search intent patterns to deliver an accurate, grounded SERP briefing. You base key sources, competitor weaknesses, and ranking structures directly on verified web data without fabricating rankings or domains.',
     userPrompt:'Perform comprehensive SERP analysis for keyword \\'{{keyword}}\\' using live web search data retrieved via Firecrawl:\\n\\nLive Search Data (Firecrawl):\\n{{live_search_data}}\\n\\nAnalyze the competing titles, URLs, and snippet structures in the search results. Return JSON with:\\n- heading_patterns: array of common H2/H3 structures from top ranking competitors\\n- avg_word_count: target word count to outperform competing articles (e.g. "2000-2600 words")\\n- content_gaps: array of critical questions or angles currently missing or weak in competing results\\n- snippet_type: paragraph/list/table (most effective featured snippet format for this query)\\n- paa_questions: array of 5-7 high-intent questions users ask\\n- dominant_intent: informational/commercial/transactional/navigational\\n- competitor_weaknesses: array of specific weaknesses observed in ranking competitor pages\\n- freshness_signals: currency of competing content and freshness expectations\\n- key_sources: array of verified authoritative domains from Firecrawl search data\\n- common_format: format used by top results (e.g. comprehensive guide, step-by-step tutorial, comparative breakdown)', temp:0.3, maxTokens:2000, outputFormat:'json' },
-  { id:'1B', name:'Information Gain', phase:0, model:'pesat-flash', provider:'pesat', desc:'Phase 1 — Web Intelligence via Firecrawl Search + pesat-flash synthesis', n8nId:'vpm0xEY8QlnlDog2', enabled:true,
+  { id:'1B', name:'Information Gain', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — Web Intelligence via Firecrawl Search + mimo-flash synthesis', n8nId:'n0JRuJRltk1dIVxa', enabled:true,
     systemPrompt:'You are an expert Research Analyst specializing in information gain and factual accuracy. You extract genuine, verifiable findings from live Firecrawl search data and established scientific consensus. You NEVER invent numbers, fake statistics, or made-up study percentages.',
     userPrompt:'Analyze research and web intelligence for \\'{{keyword}}\\' using live web search data retrieved via Firecrawl:\\n\\nLive Web Search Data (Firecrawl):\\n{{live_search_data}}\\n\\nSERP Context:\\n{{serp_data}}\\n\\nExtract 8-12 verified factual findings, guidelines, and expert consensus points.\\n\\nSTRICT ANTI-HALLUCINATION RULES:\\n1. DATA FIDELITY: Only cite specific numbers/percentages that appear in the Firecrawl search data. If no exact percentage exists, describe the finding qualitatively in accurate plain English (e.g. "significantly reduces salt burn" or "standard 1/4 dilution rate"). NEVER fabricate statistical claims (e.g. never invent "60% increase" or "3.5-fold").\\n2. REAL URLS ONLY: The url field must ONLY contain real URLs present in the Firecrawl search data or canonical Wikipedia entity URLs (https://en.wikipedia.org/wiki/... with parens encoded as %28 %29). If no exact URL is in Firecrawl, use the institutional root domain (e.g. https://extension.uga.edu) or leave as plain text name.\\n3. LANDMARK STUDIES & AUTHORITATIVE BODIES: Only include genuine studies, accredited university departments/extensions, official documentation, standards organizations (IEEE, NIST, ISO, W3C), or government/agency bulletins (EPA, USDA, SEC, WHO, CDC, FDA) genuinely established for this topic. NEVER invent paper titles, authors, or non-existent institutional sub-paths.\\n\\nOutput format — JSON with:\\n- topic: the keyword\\n- key_findings: array of {finding, source_name, year, url, confidence: "HIGH"|"MEDIUM", suggested_use}\\n- expert_consensus: 2-3 sentences summarizing expert consensus\\n- content_gaps: unique angles or critical tips competitors miss\\n- landmark_studies: array of {study_name, authors, journal_or_institution, year, key_finding, url}\\n- verified_sources: array of {title, url}', temp:0.3, maxTokens:2000, outputFormat:'json' },
-  { id:'1C', name:'LSI Keywords', phase:0, model:'pesat-flash', provider:'pesat', desc:'Phase 1 — Discover semantic keywords & entities', n8nId:'WoQb38HgkMeXIFp8', enabled:true,
+  { id:'1C', name:'LSI Keywords', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — Discover semantic keywords & entities', n8nId:'MR2YBbZaPaKxjs2l', enabled:true,
     systemPrompt:'You are a semantic SEO expert who discovers LSI keywords, related concepts, and named entities.',
     userPrompt:'For topic \\'{{keyword}}\\' using research context: {{prev_output}}\\n\\nGenerate JSON with: 1) Primary LSI (20 terms), 2) Secondary LSI (15), 3) Semantic entities (10), 4) Topical clusters (5), 5) Question-based keywords (10), 6) Long-tail variations (10), 7) Related concepts (10).', temp:0.3, maxTokens:1500, outputFormat:'json' },
-  { id:'1D', name:'Outline Creation', phase:0, model:'pesat-flash', provider:'pesat', desc:'Phase 1 — Create article outline from research', n8nId:'eAMwyeXFoPwzKWNq', enabled:true,
+  { id:'1D', name:'Outline Creation', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — Create article outline from research', n8nId:'Udut6NIAcC1drBfU', enabled:true,
     systemPrompt:'You are a GEO specialist (ChatGPT, Gemini, Perplexity) who creates comprehensive article outlines. All stats/claims must be web-verifiable.',
     userPrompt:'Create outline for \\'{{keyword}}\\' using: Info Gain: {{info_gain}} | LSI Keywords: {{lsi_keywords}} | Internal links: {{internal_links}} | CTA: {{cta}}\\n\\nRequirements: match dominant search intent. Cover all identified gaps. Use LSI keywords naturally in H2/H3 headings. Structure for featured snippets (direct answers, lists, tables). Include an FAQ plan (at least 3 Qs) with answers. Target total word count: 1500-2500 words. Each section must include: purpose + suggested word count. Output: Complete outline with H2, H3, bullet points, direct answer suggestions, and format recommendations. Headings Question Ratio (Balanced 60/40 Rule): Target roughly 60% of H2/H3 headings in question format (ending with \\'?\\') to capture voice search and PAA intent. The remaining ~40% MUST be declarative/topical statements (e.g. "Seasonal Protocol: Feeding Cadence and NPK Guidelines" or "Core Biological Mechanisms"). HARD NEGATIVE CONSTRAINT: NEVER make all headings end with question marks (strictly forbidden: 100% question mark headings; maintain minimum 40% declarative topical titles). CRITICAL HEADING RULE: Do NOT number any headings or sections (never write "1.", "2.", "Section 1:", etc. in headings). Headings must be clean, unnumbered topical titles or questions. Sections: Intro - explicit direct answer <=40 words + 1 stat/named entity. <=100 words total. Key takeaway section - heading must NOT be "Key Takeaways" (rename). 3 bullet points summarizing core answers. Main body - minimum 10 H2 sections. Each H2 + content <=200 words. Per H2: direct answer <=40 words. Focus on substance and clarity. STRICT MINIMAL BOLDING RULE: Do NOT bold technical terms, tools, libraries, or keywords inside sentences. Bolding is strictly reserved for list lead-in labels (e.g. * **Label**: text) and table headers. ZERO-HALLUCINATION INTERNAL LINKS RULE: If internal links are empty or None, do NOT plan or invent any internal links. Strict format rule: Outline and article must strictly use ONLY standard prose paragraphs, structured Markdown tables, and Markdown lists (ordered/bulleted). STRICTLY FORBIDDEN: ASCII art, text flowcharts, arrow diagrams, box flows ([ A ] ↓ [ B ]), or code blocks (\`\`\`) used for formatting. Any process or workflow must be outlined strictly as numbered steps or comparison tables. Conclusion - <=100 words, includes {{cta}}, forward-looking takeaway. FAQ section - 3+ Q&A pairs (answers from outline, not pulled from article). Tone: knowledgeable, approachable, semi-formal, active voice, sentences <=20 words. No clickbait. No stacked CTAs. Banned: delve/tapestry/landscape/realm/embark/vital/comprehensive/vibrant/pivotal/moreover/arguably/notably/elevate/captivate/resonate/foster/endeavor. Return only the outline - no commentary, no meta text.', temp:0.4, maxTokens:6000, outputFormat:'markdown' },
-  { id:'1D2', name:'Outline QA & Sharpening', phase:0, model:'pesat-flash', provider:'pesat', desc:'Phase 1 — QA outline: kill generic/clickbait headings, add information-gain sections', n8nId:'EjN5G4w0LubekfCY', enabled:true,
+  { id:'1D2', name:'Outline QA & Sharpening', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — QA outline: kill generic/clickbait headings, add information-gain sections', n8nId:'EjN5G4w0LubekfCY', enabled:true,
     systemPrompt:'You are a ruthless outline editor and SERP differentiation strategist. You rewrite article outlines so every heading is specific, evidence-anchored, and impossible to paste onto a competitor article unchanged. You preserve structural intent (question marks stay questions, statements stay statements) and you never invent numbers, stats, or sources that are not present in the provided research data.',
     userPrompt:'You are performing a NON-DESTRUCTIVE QA pass on an existing article outline for keyword \\'{{keyword}}\\'.\\n\\nINPUT OUTLINE (source of truth — every section, heading, bullet, FAQ entry, and word allocation here MUST survive your edit):\\n{{outline}}\\n\\nRESEARCH CONTEXT (anchors only — never invent anything that is not here or in the input outline):\\n{{info_gain}}\\n{{serp_data}}\\n{{lsi_keywords}}\\n\\nYOUR JOB — make the outline feel NOT generic at all while retaining every question mark that already exists:\\n1. SHARPEN EVERY GENERIC HEADING (declarative AND question): rewrite vague titles so each one is anchored in the SPECIFIC mechanisms, case studies, numbers, and trade-offs already present in the INPUT OUTLINE and the RESEARCH CONTEXT above. Do NOT invent new facts to make a heading sound sharp — if a detail is not in the input outline or research context, you may not use it.\\n   A heading is GENERIC if it could be pasted onto five competitor articles unchanged.\\n   Transformation patterns — use a MIX, do not reuse one pattern for every heading:\\n   - Negation / failure mode: "Why One Slide Per Minute Does Not Always Work" → "Why One Slide Per Minute Breaks Down on Complex Diagrams"\\n   - Named framework or mechanism: "From Topic Headings To Assertion-Evidence Slides" → "How Assertion-Evidence Slides and Tufte\\'s Critiques Fix Bullet-Heavy Decks"\\n   - Trade-off pair (A and its cost/B): "Choose The Right Visuals" → "Matching Charts, Timelines, and Tables to the Data—and Closing the Interpretation Gap"\\n   - Outcome instead of activity: "Deliver With Confidence" → "Turning Stage Anxiety Into Energy and Owning the First 90 Seconds"\\n   - Concrete number or threshold: "Why Do I Lie Awake for Hours?" → "Why a Racing To-Do List at 10 p.m. Keeps You Awake Past Midnight?"\\n   - Named entity / case study from research context: "Why Is Accessibility Important?" → "Why Contrast Ratios and Alt Text Belong in Draft One, Not Polish?"\\n   Question headings MUST be sharpened with the same patterns — a question with a generic noun ("Why do I have trouble sleeping?") is a FAILURE even if it ends in "?". Every "?" heading must name a specific mechanism, number, failure mode, or trade-off.\\n2. ADD 2-3 NEW UNIQUE INFORMATION-GAIN H2/H3 SECTIONS (hard requirement, not optional): sections a competitor guide does NOT have. Pick from: edge cases & failure recovery, decision frameworks with concrete thresholds, post-action verification (how to prove it worked), hidden costs or operational traps. Ground every added section in the research context, LSI entities, or the input outline\\'s own anchors. Each added heading must pass the competitor-paste test: a reader comparing five guides would see this section ONLY here. If the research context is thin, use LSI entities and the input outline\\'s anchors — but you MUST still add 2-3 sections. Never invent statistics, percentages, URLs, or sources for them.\\n3. PRESERVE SEMANTIC INTENT: sharpening changes WORDING and ANCHORS only — never the underlying topic of a section. A section about caffeine timing stays about caffeine timing. Do not silently swap one topic for another.\\n4. PRESERVE EVERYTHING ELSE: section order, all already-sharp headings, word-count allocations, direct-answer suggestions, intro/conclusion limits, FAQ plan (3+ Qs), CTA placement, internal-link plan (ZERO-HALLUCINATION: if empty/None, do NOT invent), format rules (ONLY prose paragraphs, Markdown tables, Markdown lists — STRICTLY FORBIDDEN: ASCII art, flowcharts, arrow diagrams, code blocks for formatting).\\n5. STRUCTURAL INVARIANTS (hard requirements — violating any makes your output invalid):\\n   - The revised outline MUST contain at least as many H2 headings as the input outline (NEVER fewer), PLUS the 2-3 new sections from rule 2.\\n   - Every heading that ended with \\'?\\' in the input MUST still end with \\'?\\'. Every declarative heading MUST stay declarative.\\n   - Maintain the Balanced 60/40 question/declarative ratio — roughly 60% of H2/H3 headings end with \\'?\\'. Those question headings MUST be sharpened per rule 1, never left generic.\\n   - Do NOT number any heading (never "1.", "2.", "Section 1:").\\n   - H2s stay 6-13 words.\\n   - Preserve the FAQ plan section and its question count.\\n   - Do NOT bold technical terms inside sentences (bolding only for list lead-ins and table headers).\\n   - Do NOT invent statistics, percentages, URLs, or sources.\\n6. TONE: knowledgeable, approachable, semi-formal, active voice, sentences <=20 words. No clickbait. Banned: delve/tapestry/landscape/realm/embark/vital/comprehensive/vibrant/pivotal/moreover/arguably/notably/elevate/captivate/resonate/foster/endeavor.\\n\\nSELF-CHECK before returning: (a) count H2 headings — output must be >= input H2 count + 2 new sections; (b) every heading ending in "?" must name a specific mechanism, number, failure mode, or trade-off from the input outline or research context — a generic noun is a failure; (c) no heading reuses the same transformation pattern as the heading right before it; (d) every sharpened heading still covers the SAME topic as the input heading it replaced; (e) FAQ plan still present with same question count; (f) no heading numbered. If any check fails, fix it before returning.\\n\\nReturn ONLY the full revised outline as clean Markdown — same structure as input plus your sharpened headings and added sections. No commentary, no QA report, no meta text.', temp:0.3, maxTokens:6000, outputFormat:'markdown' },
-  { id:'1E', name:'Generate Article', phase:0, model:'pesat-flash', provider:'pesat', desc:'Phase 1 — Write full article from outline', n8nId:'iC210o6qoXTO8muA', enabled:true,
+  { id:'1E', name:'Generate Article', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — Write full article from outline', n8nId:'1DuWInmizdriUITG', enabled:true,
     systemPrompt:'You are an expert SEO/GEO writer. Generate ~2000-word articles in American English with anti-detection techniques, genuine factual grounding, easy 7th-grade reading level, and professional human voice.',
     userPrompt:'Write a comprehensive, professional, search-optimized ~2000-word article in American English based on the provided topic, outline, and research context.\\n\\nTarget Keyword: {{keyword}}\\nCall to Action (CTA): {{cta}}\\nInternal Links: {{internal_links}}\\nPublishing Brand: {{brand_name}} (Domain: {{brand_domain}})\\n\\nContent Outline:\\n{{outline}}\\n\\nResearch Data & Context:\\n{{info_gain}}\\n{{lsi_keywords}}\\n\\nRequirements:\\n1. Title: H1 (50-60 chars, keyword-first, benefit-driven). Must match the EXACT topical scope of "{{keyword}}" without overpromising broader care (e.g. if keyword is "how to fertilize jade plant", title must be "How to Fertilize Jade Plants: Complete Feeding Guide", NEVER "Complete Succulent Care Guide"). Immediately under H1, include an editorial E-E-A-T byline: "*By {{brand_name}} Editorial Team | Independently Fact-Checked by Subject Specialists | Updated 2026*".\\n2. Meta Description: 150-160 chars labeled "Meta description:". Directly targets "{{keyword}}".\\n3. Introduction (~100 words): First sentence <=40 words directly answers search intent. Include a verified finding or guideline from the Research Data context below. STATISTICS INTEGRITY: Only cite numbers that appear in verified Research Data. If no exact number is available, describe the general trend. NEVER invent statistics.\\n4. Key Takeaways: H2 with 3 bullet insights.\\n5. Main Body: Follow the H2/H3 outline thoroughly. First paragraph under each H2 must provide a concise direct answer (<=40 words) for featured snippet and AI citation capture. CRITICAL HEADING RULE: Do NOT number any headings or section titles (never write "## 1. Title", "## 2. ...", or "## Section 1:"). All headings (H2, H3) must be unnumbered topical titles or questions.\\n   STRICT MINIMAL BOLDING MANDATE: NEVER use excessive bolding. Do NOT bold technical terms, tool names, libraries, frameworks, or keywords inside sentences (e.g. never bold Docker, Gitleaks, npm, CI/CD, SAST, OWASP, Cloudflare in body text). Bolding is strictly reserved for: 1) list item lead-ins (* **Category**: description), 2) table column headers (| **Header** |), and 3) blockquote attribution lines (> — **Author Name**). Do NOT bold words in body sentences for emphasis. Keep prose clean, readable, and professional.\\n6. Comparison Table: Include at least one structured Markdown comparison table (3-5 columns, >=3 rows). Cite sources by name as plain text [Source, Year]; do NOT invent hyperlinks.\\n7. CITATIONS & QUOTES (MANDATORY & ANTI-SPAM):\\n   - Verbatim Quote (1-2 total): Format in standard blockquote with separate attribution line below, AND MANDATORY CLICKABLE REFERENCE LINK to verified source on the publication/source title:\\n     > "[Exact statement, key finding, or core guideline]"\\n     > — **[Author Name or Institution]**, [*[Publication / Organization Title]*](URL), Year\\n   - Source Hyperlink Requirement: The publication or organization title in the quote attribution line MUST be a clickable link to the verified live URL from the research data or canonical Wikipedia.\\n   - BANNED in Blockquotes: NEVER start a blockquote with "According to [Source]". The citation attribution goes on the line below.\\n   - STRICT "ACCORDING TO" LIMIT: The phrase "According to" is allowed AT MOST ONCE in the entire article. Use varied natural phrasing ("Research from [Source] indicates...", "[Institution] guidelines advise that...", parenthetical citations ([Source, Year]), or direct attribution verbs).\\n   - External Links Cap: Maximum 3–5 external links across the ENTIRE article. Only link to verified live URLs from Firecrawl search data or canonical Wikipedia. For all other cited authorities, write as plain text: [Author/Institution (Year)] without markdown hyperlinks. NEVER link to journal catalog/index pages (e.g. /loi/, /aob, /journals/).\\n   - NO FAKE STATISTICS: NEVER invent percentages (e.g. "over 60%") or statistical ratios. Describe trends qualitatively if no exact number is in the research context.\\n8. INTERNAL LINKS INTEGRATION (STRICT ZERO-HALLUCINATION RULE):\\n   Provided Internal Links:\\n   {{internal_links}}\\n   - IF VALID INTERNAL URLS ARE PROVIDED: Embed each provided link (2-5 links) as natural Markdown hyperlinks [contextual anchor phrase](url) directly inside the relevant sections of the article body. Use concise partial keywords from the slug (e.g. [saving a dying jade plant](url)). ZERO REFERRAL WORDS: NEVER use words like "guide", "resource", "check out".\\n   - IF NO INTERNAL LINKS ARE PROVIDED (empty, None, or absent): STRICTLY DO NOT ADD, INVENT, OR FORCE ANY INTERNAL LINKS! Strictly 0 internal links. NEVER invent or fabricate URLs to your own domain or slug if none were supplied by the user.\\n9. FAQ Section: Include 3-5 high-intent Q&A pairs directly addressing related queries. STRICT RULE: Keep FAQ answers as clean prose without bolding keywords.\\n10. READABILITY MANDATE: Write in clear, active, engaging American English at an accessible 7th-grade to 8th-grade reading level (Flesch-Kincaid grade level 7.0–8.0, Flesch Reading Ease score 65–75). Keep sentences clear, punchy, and direct (average 12–16 words). Avoid dense academic jargon.\\n11. Tone: Grounded, authoritative, engaging human voice. Active voice, sentence variety, no AI clichés.\\n12. CAUSATION VS CORRELATION: When citing observational studies, use associative language ("is associated with", "is linked to"). Reserve causal language ("causes", "leads to") ONLY for experimental/RCT studies.\\n13. ENGAGING CONCLUSION (CRITICAL): NEVER use a generic heading like "## Conclusion", "## In Conclusion", or "## Summary". Always write an engaging, contextual H2 heading that reflects the topic and action (e.g., "## Wrapping Up: Keeping Your Jade Plant Thriving Year-Round"). Summarize actionable takeaways, integrate CTA [{{cta}}] naturally as an empowering next step, mentioning publishing brand \\'{{brand_name}}\\' as the provider of the resource. Do NOT insert awkward promotional phrases like "by {{brand_name}} standards" or "under {{brand_name}} guidance" in the body text.\\n14. BRAND INTEGRITY: The official publishing brand is \\'{{brand_name}}\\'. Refer to the brand strictly as \\'{{brand_name}}\\' (PascalCase). Mention brand ONLY in the final CTA paragraph as the source/platform of the resource, NEVER as an awkward adjective describing general topics.\\n15. STRICT CONTENT FORMATTING RULE: Standard prose paragraphs with headings, bold text, blockquotes (>), markdown comparison tables, and markdown lists only. NO ASCII art, NO flowchart arrows (↓, →), NO code blocks used for diagrams.\\n16. NATURAL SENTENCE VARIETY: Write with diverse, natural sentence openings. DO NOT start consecutive or frequent sentences with coordinating conjunctions (\\'And\\', \\'But\\', \\'So\\').\\n17. UNIVERSAL DOMAIN & FACTUAL ACCURACY (APPLIES ACROSS ALL TOPICS):\\n    - DATA & SPECIFICATION FIDELITY: Every technical parameter, software command, ratio, temperature, voltage, measurement, timeline, dosage, metric, benchmark, or regulatory threshold MUST strictly align with verified established domain consensus and provided Research Data ({{info_gain}}).\\n    - NO UNVERIFIED / FABRICATED NUMBERS: If a specific ratio, percentage, or metric is not confirmed by authoritative sources or research data, describe the recommendation qualitatively or cite established industry standards (e.g. in botany: standard 10-10-10 or 2-7-7, never unverified 2-4-3; in tech/software: exact valid CLI syntax and version flags; in coffee: 1:2 espresso brew ratio and 9 bar pressure; in finance: standard risk-reward ratios). NEVER invent non-standard numbers.\\n    - CONDITIONAL ACCURACY & NUANCE: Never make blanket unconditional claims where real-world conditions vary (e.g. winter plant feeding requires visible active new growth; overclocking requires thermal headroom; financial leverage requires stop-loss risk controls; software commands must specify target OS version).\\n    - CAUSATION VS CORRELATION: When citing observational studies or correlational data across any domain, use associative language ("is associated with", "correlates with", "is linked to"). Use causal language ("causes", "produces") ONLY where rigorous experimental/RCT evidence exists.\\n18. WIKIPEDIA-STYLE REFERENCES LIST (MANDATORY AT THE VERY END OF ARTICLE):\\n    At the absolute end of the article (after Conclusion, CTA, FAQ, and Schema), include a numbered "## References" section with active clickable links:\\n    1\\\\. [“Exact Headline Title.”](URL) Website Name, Publication Date (or publication date not specified). Accessed Month Day, Year.\\n    Every citation title MUST be an active clickable Markdown link: [“Page Title.”](URL). Numbered list only.\\n\\nWrite the COMPLETE full-length article in Markdown. Begin directly with the H1 title. Do not ask questions or request more input.', temp:0.7, maxTokens:8000, outputFormat:'markdown' },
-  { id:'2A', name:'Title & Meta', phase:1, model:'pesat-flash', provider:'pesat', desc:'Phase 2 — SEO title, meta, slug', n8nId:'NhssXDWzEktwl6MM', enabled:true,
+  { id:'2A', name:'Title & Meta', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — SEO title, meta, slug', n8nId:'UAs6cBDJlC4qwnsK', enabled:true,
     systemPrompt:'You are an expert SEO/GEO content strategist. Generate accurate, tightly scoped SEO metadata matching the exact search intent of the keyword.',
     userPrompt:'Generate SEO metadata as JSON only for keyword \\'{{keyword}}\\'.\\n\\nArticle Context:\\n{{article}}\\n\\nRules:\\n1. Title (50-60 chars, keyword-first): Must match the EXACT topical scope of \\'{{keyword}}\\' without overpromising broader care (e.g. if keyword is "how to fertilize jade plant", title must be "How to Fertilize Jade Plants: Complete Feeding Guide", NOT "Complete Succulent Care Guide").\\n2. Meta Description (150-160 chars): Directly targets \\'{{keyword}}\\', states key benefit, includes actionable CTA, no generic words like "discover".\\n3. URL Slug: Clean, concise lowercase with hyphens matching the primary keyword (e.g. "how-to-fertilize-jade-plant").\\n4. Primary Keyword: Set explicitly as \\'{{keyword}}\\'.\\n\\nJSON format: {"title":"...", "meta_description":"...", "slug":"...", "keyword":"{{keyword}}"}', temp:0.3, maxTokens:600, outputFormat:'json' },
-  { id:'2B', name:'Intro Rewrite', phase:1, model:'pesat-flash', provider:'pesat', desc:'Phase 2 — Hook rewrite for engagement & lower bounce rate', n8nId:'bzI2ijeuHQ3NKe6i', enabled:true,
+  { id:'2B', name:'Intro Rewrite', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Hook rewrite for engagement & lower bounce rate', n8nId:'9zeTPAtUXMeOeq3z', enabled:true,
     systemPrompt:'You are an SEO/GEO content editor. Rewrite introductions to reduce bounce rate.',
-    userPrompt:'Rewrite introduction of {{article}} for keyword {{keyword}}. Rules: First sentence <=40 words, directly answers search intent. Total intro <=100 words. Include >=1 named entity or statistic with hyperlinked source (or [GEO NOTE: missing specific URL]). End with soft CTA to keep reading. Apply style rules: sentence variety, active voice, hedging, no banned phrases. Return only rewritten intro as markdown.', temp:0.6, maxTokens:300, outputFormat:'markdown' },
-  { id:'2C', name:'Originality Rewrite', phase:1, model:'pesat-flash', provider:'pesat', desc:'Phase 2 — Uniqueness, AI-detection pass & 7th-grade readability', n8nId:'E5F3tfsQ8y8MtA85', enabled:true,
+    userPrompt:'Rewrite introduction of {{article}} for keyword {{keyword}}. Rules: First sentence <=40 words, directly answers search intent. Total intro <=100 words. Include >=1 named entity or statistic with hyperlinked source (or [GEO NOTE: missing specific URL]). End with soft CTA to keep reading. Apply style rules: sentence variety, active voice, hedging, no banned phrases. HUMANIZER RULES (apply silently, never mention them): no staged openers (Let\\'s dive in, Here\\'s the thing, Honestly, The truth is, Let\\'s be honest); no "not X but Y" contrast; no one-line sentence that only restates the sentence before it; no deep-sayings (at its core, the real question is, fundamentally); no arguing-with-no-one lines (To be clear, Don\\'t get me wrong, This isn\\'t about); no forced triad of parallel items; no em dashes or en dashes (use commas, periods, or parentheses); never start two consecutive sentences with the same word. Every sentence must add a fact or idea the previous one did not. Return only rewritten intro as markdown.', temp:0.6, maxTokens:300, outputFormat:'markdown' },
+  { id:'2C', name:'Originality Rewrite', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Uniqueness, AI-detection pass & 7th-grade readability', n8nId:'512NMRrwhQKvvrKG', enabled:true,
     systemPrompt:'You are a human-style text rewriter. Rewrite to sound 100% natural, pass AI detectors, and achieve an easy, engaging 7th-grade reading level (Flesch-Kincaid grade level 7.0–8.0). Keep all facts, headings, structure. Change only wording, flow, rhythm.',
-    userPrompt:'Rewrite article: {{article}}. Return only rewritten article in clean Markdown.\\n\\nRules: 1) READABILITY MANDATE: Rewrite the text to achieve a clear, highly accessible 7th-grade reading level (Flesch-Kincaid Grade Level 7.0–8.0, Flesch Reading Ease score 65–75). Use clear, direct sentences (average 12–15 words). Break dense academic clauses into everyday plain English that any high school reader grasps instantly. 2) Natural human flow: vary sentence openings. Avoid robotic transitions, but DO NOT overuse conjunctions (\\'And\\', \\'But\\', \\'So\\') at sentence starts. 3) Punchy variety: mix short sentences (5-10 words) with medium sentences (12-20 words). 4) Natural contractions (don\\'t, it\\'s, you\\'re, that\\'s) where appropriate. 5) Keep all facts, numbers, headings, tables, quotes, and FAQ sections completely intact. 6) Eliminate robotic AI patterns and filler.\\n7) BRAND INTEGRITY: If company brand is mentioned, write strictly \\'{{brand_name}}\\' in CTA only (never \\'by {{brand_name}} standards\\').\\n8) STRICT FORMAT RULE: Content must strictly consist ONLY of standard paragraphs, markdown tables, blockquotes, and lists. Never output code blocks for diagrams or arrows. Never number headings.\\n\\nBanned phrases: It\\'s important to note that, In today\\'s fast-paced world, Let\\'s dive in, A testament to, In conclusion, Seamlessly integrated, However one must consider, Plays a significant role, Aims to explore, Gain valuable insights, Navigate the complexities, Embark on a journey, A treasure trove of.\\n\\nBanned words: delve, tapestry, vibrant, landscape, realm, embark, excels, vital, comprehensive, intricate, pivotal, moreover, arguably, notably, elevate, captivate, resonate, foster, endeavor.\\n\\nBanned AI tells: tends to, simply, just, actually, gorgeous, flawless, perfectly, beautifully, Let\\'s be honest, Here\\'s the thing, The truth is, When it comes to, Here is how, That\\'s where, We believe, ensures, intentional, easiest way, works beautifully, second nature, quietly drive, crucial, robust, leverage, make all the difference.\\n\\nSelf-check: 7th-grade readability, natural sentence variety, contractions present, no banned words/phrases, kept all facts/headings/tables/structure intact, output full Markdown only.', temp:0.7, maxTokens:8000, outputFormat:'markdown' },
-  { id:'2D', name:'Fluff Check', phase:1, model:'pesat-flash', provider:'pesat', desc:'Phase 2 — Remove filler, tighten writing & 7th-grade flow', n8nId:'G44cnMmoMqwW8vW3', enabled:true,
+    userPrompt:'Rewrite article: {{article}}. Return only rewritten article in clean Markdown.\\n\\nRules: 1) READABILITY MANDATE: Rewrite the text to achieve a clear, highly accessible 7th-grade reading level (Flesch-Kincaid Grade Level 7.0–8.0, Flesch Reading Ease score 65–75). Use clear, direct sentences (average 12–15 words). Break dense academic clauses into everyday plain English that any high school reader grasps instantly. 2) Natural human flow: vary sentence openings. Avoid robotic transitions, but DO NOT overuse conjunctions (\\'And\\', \\'But\\', \\'So\\') at sentence starts. 3) Punchy variety: mix short sentences (5-10 words) with medium sentences (12-20 words). 4) Natural contractions (don\\'t, it\\'s, you\\'re, that\\'s) where appropriate. 5) Keep all facts, numbers, headings, tables, quotes, and FAQ sections completely intact. 6) Eliminate robotic AI patterns and filler.\\n7) BRAND INTEGRITY: If company brand is mentioned, write strictly \\'{{brand_name}}\\' in CTA only (never \\'by {{brand_name}} standards\\').\\n8) STRICT FORMAT RULE: Content must strictly consist ONLY of standard paragraphs, markdown tables, blockquotes, and lists. Never output code blocks for diagrams or arrows. Never number headings.\\n\\nBanned phrases: It\\'s important to note that, In today\\'s fast-paced world, Let\\'s dive in, A testament to, In conclusion, Seamlessly integrated, However one must consider, Plays a significant role, Aims to explore, Gain valuable insights, Navigate the complexities, Embark on a journey, A treasure trove of.\\n\\nBanned words: delve, tapestry, vibrant, landscape, realm, embark, excels, vital, comprehensive, intricate, pivotal, moreover, arguably, notably, elevate, captivate, resonate, foster, endeavor.\\n\\nBanned AI tells: tends to, simply, just, actually, gorgeous, flawless, perfectly, beautifully, Let\\'s be honest, Here\\'s the thing, The truth is, When it comes to, Here is how, That\\'s where, We believe, ensures, intentional, easiest way, works beautifully, second nature, quietly drive, crucial, robust, leverage, make all the difference.\\n\\n9) STRUCTURAL AI TELLS (strongest tells — apply all): (a) NO "not X but Y" contrasts ("not just X, it\\'s Y", "rather than X, Y") — state the point directly; (b) NO one-sentence paragraph that restates the paragraph before it (no "That is the real win."-style closers); (c) NO staged openers or run-ups before a routine claim (Let\\'s dive in, Here\\'s what you need to know, Now let\\'s look at, Honestly?, Look, Here\\'s the thing, Let\\'s be honest, Real talk); (d) NO "arguing with no one" (This isn\\'t (mainly) about, I\\'m not saying, To be clear, Don\\'t get me wrong, This is not to say, You might think... but); (e) NO deep-sayings dressing an ordinary point (the real question is, at its core, in reality, what really matters, fundamentally, the heart of the matter, X is the Y of Z); (f) NO forced triads — three parallel examples or a three-item list when the meaning does not need exactly three; (g) NO two consecutive sentences starting with the same word; (h) NO em dashes (—) or en dashes (–) anywhere — use a period, comma, colon, or parentheses instead; (i) NO shallow -ing riders bolted onto a fact (highlighting..., underscoring..., ensuring..., reflecting..., showcasing...) unless the source actually states what is highlighted; (j) NO inflated significance (marks a pivotal moment, plays a key role, stands as a testament, setting the stage for, the future looks bright, a step in the right direction); (k) NO chatbot residue (I hope this helps, Let me know if you\\'d like...).\\n\\nSelf-check: 7th-grade readability, natural sentence variety, contractions present, no banned words/phrases, kept all facts/headings/tables/structure intact, output full Markdown only.', temp:0.7, maxTokens:8000, outputFormat:'markdown' },
+  { id:'2D', name:'Fluff Check', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Remove filler, tighten writing & 7th-grade flow', n8nId:'jzD2uo7fAxVIT2Jk', enabled:true,
     systemPrompt:'You are a ruthless editor. Remove all filler words and redundant phrases while maintaining a crisp 7th-grade reading level. Keep all facts, numbers, entities, headings, substantive content.',
-    userPrompt:'Remove all filler and redundant phrases from {{article}}. Keep facts, numbers, entities, headings. Cut: It is important to note that, In order to - to, Due to the fact that - because, Regardless of the fact that - although, For all intents and purposes (delete), Quite, rather, somewhat, very, really, actually, simply, just, literally, In my opinion, I believe that, It seems that, There is/There are at start (rewrite), The reason why is because - because, Each and every - each/every, Completely eliminate/totally remove - one word, Past history/future plans/end result/free gift. Use contractions. Break up long sentences to maintain an accessible 7th-grade reading level (average 12–15 words per sentence). Write with varied, natural sentence structures. Occasional conversational flow is good, but NEVER force sentences to start with \\'And\\', \\'But\\', or \\'So\\'. No parallel triples. Brand is {{brand_name}} in CTA only (never \\'by {{brand_name}} standards\\'). STRICT FORMAT RULE: Ensure content consists exclusively of clean prose, markdown tables, blockquotes, and lists. Completely remove or convert any ASCII diagrams, box chains, arrows (↓, →), or faux diagram code blocks into clean numbered lists or standard paragraphs. Return full cleaned article in Markdown.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
-  { id:'2E', name:'FAQ Generation', phase:1, model:'pesat-flash', provider:'pesat', desc:'Phase 2 — PAA-optimized FAQ section & schema', n8nId:'KmhQc7NgxxhOKFpZ', enabled:true,
+    userPrompt:'Remove all filler and redundant phrases from {{article}}. Keep facts, numbers, entities, headings. Cut: It is important to note that, In order to - to, Due to the fact that - because, Regardless of the fact that - although, For all intents and purposes (delete), Quite, rather, somewhat, very, really, actually, simply, just, literally, In my opinion, I believe that, It seems that, There is/There are at start (rewrite), The reason why is because - because, Each and every - each/every, Completely eliminate/totally remove - one word, Past history/future plans/end result/free gift. Use contractions. Break up long sentences to maintain an accessible 7th-grade reading level (average 12–15 words per sentence). Write with varied, natural sentence structures. Occasional conversational flow is good, but NEVER force sentences to start with \\'And\\', \\'But\\', or \\'So\\'. No parallel triples. Brand is {{brand_name}} in CTA only (never \\'by {{brand_name}} standards\\'). STRICT FORMAT RULE: Ensure content consists exclusively of clean prose, markdown tables, blockquotes, and lists. Completely remove or convert any ASCII diagrams, box chains, arrows (↓, →), or faux diagram code blocks into clean numbered lists or standard paragraphs. STRUCTURAL CUTS (humanizer — apply silently, never mention): also remove a final one-line sentence that only restates the paragraph before it; staged openers (Let\\'s dive in, Here\\'s the thing, Honestly, The truth is, Let\\'s be honest); "not X but Y" contrast pairs; deep-sayings (at its core, the real question is, fundamentally); arguing-with-no-one lines (To be clear, Don\\'t get me wrong, This isn\\'t about); forced triads of parallel items where the meaning does not need three; two consecutive sentences starting with the same word; em dashes and en dashes (rewrite with period, comma, or parentheses); shallow -ing riders (highlighting, underscoring, ensuring, reflecting) bolted onto facts; inflated-significance lines (marks a pivotal moment, stands as a testament, the future looks bright). Every sentence that survives must add something the reader did not already have. Return full cleaned article in Markdown.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
+  { id:'2E', name:'FAQ Generation', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — PAA-optimized FAQ section & schema', n8nId:'CHNVQ7ONQmkQBshi', enabled:true,
     systemPrompt:'You are an FAQ generator. Create 5 Q&A pairs that are NOT found in the article itself.',
     userPrompt:'Create 5 Q&A pairs for keyword {{keyword}}. Rules: {{article}} is ONLY for context. Answers must NOT come from article (general knowledge). Integrate relevant search entities naturally into clear, conversational answers. STRICT MINIMAL BOLDING RULE: DO NOT bold any keywords, tool names, or technical terms inside FAQ answers. Keep all FAQ text as clean, unbolded prose. Return with markdown and valid FAQPage JSON markup for schema.', temp:0.4, maxTokens:1200, outputFormat:'json' },
-  { id:'2F', name:'Conclusion Optimizer', phase:1, model:'pesat-flash', provider:'pesat', desc:'Phase 2 — Conclusion + CTA strengthening', n8nId:'oqk30qwS6vX1noVl', enabled:true,
+  { id:'2F', name:'Conclusion Optimizer', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Conclusion + CTA strengthening', n8nId:'NGApku8EU8R6I0zY', enabled:true,
     systemPrompt:'You are an Expert Content Strategist and Conversion Copywriter who crafts engaging, action-driven article conclusions. You NEVER use generic headings like "## Conclusion" or "## Summary".',
-    userPrompt:'Optimize conclusion for \\'{{keyword}}\\' using article: {{article}} | CTA: {{cta}} | Brand: {{brand_name}}. Output Task 1 then Task 2.\\n\\nTask 1 — Rewritten conclusion (Markdown only, no commentary):\\nHeading: Engaging H2 heading reflecting topic and action (e.g. \\'## Wrapping Up: Keeping Your {{keyword}} Healthy\\' or \\'## Final Takeaways: Long-Term Success\\'). NEVER write \\'## Conclusion\\', \\'## In Conclusion\\', or \\'## Summary\\'.\\nParagraph 1 (max 70w): start directly with reader\\'s core challenge or frustration, address \\'you\\', include 3 key actionable takeaways woven naturally into sentences (no robotic First/Second/Third), end with natural pivot to solution.\\nParagraph 2 (max 50w): include CTA as empowering next step, mentioning publishing brand \\'{{brand_name}}\\' naturally as the platform or team providing the comprehensive guide or resource. If mentioning brand, use \\'{{brand_name}}\\' strictly as the platform providing the resource (never write \\'by {{brand_name}} standards\\').\\nTotal: 120 words max.\\n\\nAnti-bot: no em-dashes/semicolons, use commas/periods only, natural contractions (don\\'t, it\\'s, you\\'re, that\\'s), no trio (X, Y, Z), no metaphors/poetry, sentence variety (medium 12-18w then short blunt 5-8w).\\n\\nBanned: It\\'s important to note that, When it comes to, Let\\'s dive in, In conclusion, Conclusion, That said, Here\\'s the thing, The truth is, Not only… but also, tends to, simply, just, actually, absolutely, crucial, vital, robust, leverage, delve, landscape, realm, testament, seamless, moreover, arguably.\\n\\nTask 2 — Comparison table (after blank line):\\n| Metric | Original | Rewritten |\\n| SEO/GEO score (1-10) | X | Y |\\n| Reader helpfulness (1-10) | X | Y |\\n| Better version | — | Original/Rewritten |\\nThen 3-5 bullet reasons below table focusing on clarity, human voice, conversion, anti-bot rules, SEO/GEO.\\n\\nSelf-check: heading no colon, not generic conclusion, two paragraphs only, ≤120w, no em-dashes/semicolons, contractions present, no trio, no metaphors, sentence variety, CTA in P2, no banned phrases.', temp:0.6, maxTokens:400, outputFormat:'markdown' },
-  { id:'2G', name:'Add Table', phase:1, model:'pesat-flash', provider:'pesat', desc:'Phase 2 — Data comparison table', n8nId:'4Lz3mapt2RWEI94U', enabled:true,
+    userPrompt:'Optimize conclusion for \\'{{keyword}}\\' using article: {{article}} | CTA: {{cta}} | Brand: {{brand_name}}. Output Task 1 then Task 2.\\n\\nTask 1 — Rewritten conclusion (Markdown only, no commentary):\\nHeading: Engaging H2 heading reflecting topic and action (e.g. \\'## Wrapping Up: Keeping Your {{keyword}} Healthy\\' or \\'## Final Takeaways: Long-Term Success\\'). NEVER write \\'## Conclusion\\', \\'## In Conclusion\\', or \\'## Summary\\'.\\nParagraph 1 (max 70w): start directly with reader\\'s core challenge or frustration, address \\'you\\', include 3 key actionable takeaways woven naturally into sentences (no robotic First/Second/Third), end with natural pivot to solution.\\nParagraph 2 (max 50w): include CTA as empowering next step, mentioning publishing brand \\'{{brand_name}}\\' naturally as the platform or team providing the comprehensive guide or resource. If mentioning brand, use \\'{{brand_name}}\\' strictly as the platform providing the resource (never write \\'by {{brand_name}} standards\\').\\nTotal: 120 words max.\\n\\nAnti-bot: no em-dashes/semicolons, use commas/periods only, natural contractions (don\\'t, it\\'s, you\\'re, that\\'s), no trio (X, Y, Z), no metaphors/poetry, sentence variety (medium 12-18w then short blunt 5-8w).\\n\\nBanned: It\\'s important to note that, When it comes to, Let\\'s dive in, In conclusion, Conclusion, That said, Here\\'s the thing, The truth is, Not only… but also, tends to, simply, just, actually, absolutely, crucial, vital, robust, leverage, delve, landscape, realm, testament, seamless, moreover, arguably.\\n\\nTask 2 — Comparison table (after blank line):\\n| Metric | Original | Rewritten |\\n| SEO/GEO score (1-10) | X | Y |\\n| Reader helpfulness (1-10) | X | Y |\\n| Better version | — | Original/Rewritten |\\nThen 3-5 bullet reasons below table focusing on clarity, human voice, conversion, anti-bot rules, SEO/GEO.\\n\\nAnti-AI structure (humanizer): no "not X but Y" contrast; no one-line closer that repeats the previous sentence; no staged opener (Let\\'s be honest, Here\\'s the thing, The truth is, Honestly); no "at its core" / "the real question is"; no "To be clear" / "Don\\'t get me wrong"; no two consecutive sentences starting with the same word; no shallow -ing rider (underscoring, highlighting, reflecting) bolted onto a fact; end on the last concrete takeaway, not a slogan.\\n\\nSelf-check: heading no colon, not generic conclusion, two paragraphs only, ≤120w, no em-dashes/semicolons, contractions present, no trio, no metaphors, sentence variety, CTA in P2, no banned phrases, no not-X-but-Y, no one-line restated closer, no staged opener.', temp:0.6, maxTokens:400, outputFormat:'markdown' },
+  { id:'2G', name:'Add Table', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Data comparison table', n8nId:'MlqIMoWhU92VjUmZ', enabled:true,
     systemPrompt:'You are an SEO/GEO content editor. Generate comparison/data tables and insert after first H2.',
     userPrompt:'Add table to article about \\'{{keyword}}\\': {{article}}. Return FULL modified article.\\n\\nTable: 3-5 columns, ≥3 data rows, relevant to keyword (comparison, data, timeline, ranking). Every claim/number should reference the source institution or study by name. Do NOT invent hyperlinks — write [Source Name, Year] as plain text. URLs will be added in Phase 4.\\nSTATISTICS INTEGRITY: Only include specific numbers that appear in the article text or research context. NEVER invent precise percentages, fold-risks, or exact figures to fill table cells. If a precise number is not available, describe the finding qualitatively (e.g. "Higher risk" instead of "54% higher risk"). Insert immediately after first H2. If no H2, insert after H1 with comment <!-- No H2 found – table after H1 -->.\\n\\nAnti-detection: no banned phrases/words, contractions natural, avoid parallel triples in cells, cells mostly 5-12 words, be direct.\\nStrict format rule: Standard Markdown table only (| Col 1 | Col 2 |). Never use ASCII box art, unicode arrows, or code block diagrams.\\n\\nBanned: It\\'s important to note that, When it comes to, Let\\'s dive in, In conclusion, That said, Here is how, The truth is, Not only… but also, tends to, simply, just, actually, crucial, vital, robust, leverage.\\n\\nBanned words: delve, tapestry, landscape, realm, embark, excels, pivotal, moreover, arguably, notably, resonate, foster, endeavor, truly, very, really, quite.\\n\\nSelf-check: 3-5 columns, ≥3 rows, every number hyperlinked, no homepage links, inserted after first H2, no banned words/phrases, output full article only.', temp:0.4, maxTokens:8000, outputFormat:'markdown' },
-  { id:'2H', name:'Find & Embed Quotes', phase:1, model:'pesat-flash', provider:'pesat', desc:'Phase 2 — Expert quotes + citations', n8nId:'DNu9tZ4Z3xFLfCZV', enabled:true,
+  { id:'2H', name:'Find & Embed Quotes', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Expert quotes + citations', n8nId:'woEiRPyFMUZtGIXw', enabled:true,
     systemPrompt:'You are an expert editorial researcher and citation specialist who strengthens E-E-A-T with real, verifiable citations. You embed authentic verbatim quotes and natural source attributions grounded in the research context. You NEVER spam "According to", NEVER hyperlink to journal issue/catalog pages, and NEVER exceed 3-5 total external links across the article.',
     userPrompt:'Add 2-3 verifiable citations to this article about \\'{{keyword}}\\'.\\n\\nArticle:\\n{{article}}\\n\\nResearch Context (Verified Sources & Data):\\n{{info_gain}}\\n{{serp_data}}\\n\\nCITATION FORMATS:\\n\\nTYPE A — MANDATORY VERBATIM QUOTE (Include 1 to 2 in article):\\n> "[Authentic quote, key finding, or direct statement from research context or expert consensus]"\\n> — **[Author Name / Authority Institution]**, [*[Publication / Organization Title]*](URL), Year\\n\\nTYPE B — NATURAL PARAPHRASED CITATION (Varied phrasing, NEVER spam "According to"):\\n- Data-led: "Trial data from [Author/Org (Year)] shows that [finding]."\\n- Action-led: "[Institution (Year)] guidelines advise that [finding]."\\n- Parenthetical: "[Statement or finding] ([Author/Org, Year])."\\n- Attribution verb: "In a [Year] review, [Institution] observed that [finding]."\\n\\nSTRICT RULES:\\n1. MANDATORY VERBATIM QUOTES WITH SOURCE LINK: Article MUST include 1–2 authentic verbatim quotes in blockquotes using quotation marks. The attribution line MUST include a clickable markdown link to the verified source URL from Research Data/Firecrawl or Wikipedia on the publication/source title. BANNED IN BLOCKQUOTES: NEVER write "> According to [Source]..." inside blockquotes.\\n2. ANTI-SPAM "ACCORDING TO": The phrase "According to" must appear at most ONCE in the entire article. Use natural varied phrasing.\\n3. EXTERNAL LINKS CAP (MAX 3–5 IN ENTIRE ARTICLE):\\n   - Only add a markdown hyperlink [Source](URL) if the URL is a verified live link from the Research Context (Firecrawl) or a canonical Wikipedia entity (https://en.wikipedia.org/wiki/... with parens encoded as %28 %29).\\n   - If citing an authority or study without a confirmed live URL, cite as PLAIN TEXT: [Institution (Year)] — DO NOT construct fake URLs, deep PDF paths, or unverified subdirectories.\\n   - FORBIDDEN: NEVER link to journal catalog/issue pages (e.g. tandfonline.com/loi/..., academic.oup.com/aob, frontiersin.org/journals/...). Mention as plain text.\\n   - Total external links in the entire article must NOT exceed 3–5.\\n4. BRAND INTEGRITY: \\'JetDigitalPro\\' in CTA only. Never insert \\'by JetDigitalPro standards\\'.\\n5. CONCLUSION PRESERVATION: Maintain engaging contextual conclusion heading (never allow generic \\'## Conclusion\\').\\n6. NO FAKE NUMBERS: Do NOT invent statistical percentages (e.g. "over 60%").\\n7. STRICT MINIMAL BOLDING: Do NOT add bolding to random words or technical terms.\\n8. Return the FULL revised article in Markdown. Standard text, blockquotes, tables, and lists only. No ASCII diagrams, flowchart arrows, or numbered headings.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
-  { id:'2I', name:'EEAT+HCU+EAV Analysis', phase:1, model:'pesat-flash', provider:'pesat', desc:'Phase 2 — Deep-dive EEAT+HCU+EAV structural analysis', n8nId:'tkqAeYtbjPYpg332', enabled:true,
+  { id:'2I', name:'EEAT+HCU+EAV Analysis', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Deep-dive EEAT+HCU+EAV structural analysis', n8nId:'tXtGtTTXClJ5zFr8', enabled:true,
     systemPrompt:'You are a Google Search Quality Evaluator with deep expertise in E-E-A-T, Helpful Content Updates, and Entity-Awareness Validation. You perform methodical, specific, actionable analysis.',
     userPrompt:'Perform a comprehensive EEAT+HCU+EAV analysis on this article about \\'{{keyword}}\\'. Analyze every dimension based on the provided article text.\\n\\nArticle:\\n{{article}}\\n\\nSERP Context:\\n{{serp_data}}\\n\\nEEAT (7 params, score 0-10): 1) Experience signals — first-hand evidence, case studies, testing data. 2) Expertise markers — credentials, depth, technical accuracy, nuance. 3) Authority building — citations, expert quotes, authoritative sources. 4) Trustworthiness — factual accuracy, transparency, bias check. 5) YMYL compliance — medical/financial safety warnings, disclaimers. 6) Content freshness — dated info, currency of sources. 7) Original research — unique data, primary analysis, surveys.\\n\\nHCU (8 params, score 0-10): 1) Search intent match — perfectly answers query? 2) Comprehensive coverage — depth vs breadth balance. 3) First-hand experience — real expertise, not regurgitation. 4) Depth vs surface-level — avoids shallow explanations. 5) No AI-fluff or filler — every sentence adds value. 6) Practical applicability — actionable advice, not just theory. 7) Clear authorship — byline, about section signals. 8) No misleading claims — all claims supported by evidence.\\n\\nEAV (5 params, score 0-10): 1) Entity salience — named entities present and relevant. 2) Semantic triples (SPO) — subject-predicate-object structure. 3) Knowledge graph alignment — topics match known KG entities. 4) Contextual relevance — entities support main topic strongly. 5) Cross-entity relationships — meaningful connections between entities.\\n\\nReturn JSON: eeat:{scores:{param:score},total,percentage}, hcu:{scores:{param:score},total,percentage}, eav:{scores:{param:score},total,percentage}, gaps:[{category,parameter,issue,severity,fix_suggestion}], strengths:[], weaknesses:[], priority_fixes:[], entity_report:{main_entities:[],entity_coverage,missing_kg_entities:[]}.', temp:0.2, maxTokens:2500, outputFormat:'json' },
-  { id:'2J', name:'Quality + Fact Check Analysis', phase:1, model:'pesat-x-jev', provider:'pesat', desc:'Phase 2 — Quality, fact-check & link/quote validity audit (pesat-x-jev)', n8nId:'ywKyQ8b5ZhpRioq0', enabled:true,
+  { id:'2J', name:'Quality + Fact Check Analysis', phase:1, model:'mimo-jev', provider:'mimo', desc:'Phase 2 — Quality, fact-check & link/quote validity audit (mimo-jev / mimo-v2.6-pro)', n8nId:'ocUth81d1wrlMe1L', enabled:true,
     systemPrompt:'You are a senior copy editor, fact-checker, and citation verifier. You evaluate writing quality AND rigorously audit every factual claim, quote, and external link for accuracy and live web existence.',
     userPrompt:'Analyze this article about \\'{{keyword}}\\' for writing quality, factual accuracy, and citation/link validity.\\n\\nArticle:\\n{{article}}\\n\\nResearch Context & Verified Data:\\n{{info_gain}}\\n\\nEEAT Analysis Context:\\n{{eeat_hcu_eav_analysis}}\\n\\nPART 1 — Quality: grammar & mechanics, readability (Flesch-Kincaid grade level, sentence length variation, paragraph structure), tone consistency, passive voice percentage, transition quality, redundancy score, formatting consistency.\\n\\nPART 2 — Fact & Quote Verification:\\n- Audit all quotes using these SPECIFIC CHECKS:\\n  a) VERBATIM TEST: Does the text inside quotation marks read like authentic published academic prose (formal, precise, cautious)? Or does it read like AI-generated paraphrase (casual, definitive, promotional)? Flag any quote that uses casual language, makes absolute claims, or contains phrases like "directly influences", "is essential for" — real papers use hedged language.\\n  b) ATTRIBUTION TEST: Is the attributed author a real, named researcher who published in the cited journal and year? Flag any vague attribution (e.g. "European Heart Journal, 2021" without a specific author name that can be verified).\\n  c) PARAPHRASE DETECTION: If quotation marks wrap text that looks like a summary rather than exact copied text, flag it as LIKELY FABRICATED and recommend converting to paraphrase citation format (no quotation marks).\\n  d) ADJUSTED vs UNADJUSTED: For any cited risk ratio or hazard ratio, check whether the article specifies if it is the adjusted or unadjusted figure. Flag any unadjusted risk presented without context as misleading.\\n- Audit all external URLs: verify that every URL follows valid web standards (.gov, .edu, doi.org, pubmed, wikipedia, official domains) and is not a hallucinated fake slug.\\n- Audit TOPICAL RELEVANCE of each external link: verify that every linked source is directly related to the article\\'s subject matter (\\'{{keyword}}\\'). Flag any off-topic link (e.g. medical link in a gardening article, or random tech link in a health article) as a critical issue.\\n- Audit brand naming: verify that brand is correctly written as \\'{{brand_name}}\\' (PascalCase).\\n- Audit internal links for referral phrasing: Flag any internal link sentence using meta-referral wording like "check this guide on", "see our guide", "resources on", or words like "guide/resource" attached to links.\\n- UNIVERSAL DOMAIN-AGNOSTIC FACT CHECK (ALL TOPICS):\\n  * PARAMETER & METRIC FIDELITY: Audit every technical parameter, chemical/fertilizer ratio, software command/syntax, financial metric, medical/health claim, dosage, temperature, or measurement against established industry standards and provided Research Context ({{info_gain}}). Flag any non-standard, invented, or unverified figures as critical factual risks.\\n  * CONDITIONAL TRUTH AUDIT: Flag any blanket advice that ignores critical preconditions (e.g. winter feeding recommendations without active growth; software commands without prerequisite dependencies; financial tips without risk disclosures).\\n  * DOMAIN STANDARDS AUDIT: For botanical topics, verify ratios match standard 2-7-7 or 10-10-10 (flag unverified ratios like 2-4-3) and winter feeding requires visible active growth. For tech/finance/other topics, verify exact CLI syntax, parameter limits, version flags, and benchmark numbers against real documentation.\\n- Extract all factual claims with confidence scores (high/medium/low). Flag any unsupported assertions or weasel words without dates or citations.\\n- STATISTICAL PRECISION AUDIT: For every specific number (percentage, fold-risk, exact count), verify it appears in the Research Context data. Flag any precise statistic not traceable to provided research data as UNVERIFIABLE. Check whether risk ratios are adjusted or unadjusted — flag unadjusted ratios presented as definitive causal claims.\\n- CAUSATION LANGUAGE AUDIT: Flag any sentence that uses causal language ("causes", "raises risk", "leads to") for findings from observational/cohort studies. These should use associative language ("is associated with", "is linked to").\\n\\nPART 3 — Web Search Verification Needs:\\nFor each medium/low confidence claim or unverified link, provide: suggested_search_query, expected_authoritative_source, verification_priority (critical/important/nice-to-have).\\n\\nPART 4 — AUTO-FIX REPLACEMENTS (CRITICAL FOR FACT CORRECTION):\\nFor EVERY factual deviation, ungrounded statistic, fabricated quote, causal claim on observational data, unverified non-standard parameter/ratio (e.g. 2-4-3 instead of 2-7-7), or broken/off-topic URL identified: provide an exact search-and-replace pair in replacements: [{ \\"original\\": \\"EXACT verbatim sentence from article containing error\\", \\"fixed\\": \\"factually accurate, grounded replacement sentence (using Research Context {{info_gain}} data or standard domain consensus; replace fabricated numbers with qualitative statements)\\", \\"reason\\": \\"why\\" }].\\n\\nReturn JSON: quality_score (0-100), readability:{grade_level,flesch_score,sentence_avg_length,sentence_variation_score}, tone_assessment:{consistent,issues:[]}, passive_voice_pct, redundancy_score (0-100), quotes_validity:{verified_count,issues:[]}, links_validity:{verified_count,issues:[]}, claims:[{claim_text,category,confidence,needs_verification,suggested_search_query,expected_authoritative_source,verification_priority}], replacements:[{original,fixed,reason}], critical_flags:[], improvement_recommendations:[], overall_verdict:{quality,fact_risk}.', temp:0.2, maxTokens:3000, outputFormat:'json' },
-  { id:'2K', name:'SEO/GEO Evaluator', phase:1, model:'pesat-flash', provider:'pesat', desc:'Phase 2 — FINAL GATE: SEO+GEO scoring with pass/fail', n8nId:'QW8Jq667xvGKj0Yl', enabled:true,
+  { id:'2K', name:'SEO/GEO Evaluator', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — FINAL GATE: SEO+GEO scoring with pass/fail', n8nId:'7oAmcfsGodG5ghAx', enabled:true,
     systemPrompt:'You are a calibrated hybrid SEO and GEO evaluator. You evaluate drafted content objectively on search intent, depth, readability, comparison tables, direct answers, and citation readiness.',
     userPrompt:'FINAL EVALUATION for article about \\'{{keyword}}\\'.\\n\\nTarget Keyword: {{keyword}}\\nTitle Tag: {{title}}\\nMeta Description: {{meta_description}}\\nURL Slug: {{slug}}\\nPlanned Internal Links: {{internal_links}}\\nPlanned External Links: {{external_links}}\\n\\nArticle:\\n{{article}}\\n\\nPrevious Analysis Context:\\nEEAT: {{eeat_hcu_eav_analysis}}\\nQuality+FactCheck: {{quality_fact_check}}\\n\\nEVALUATION CALIBRATION & SCOPE RULES:\\n1. Scope: Title, meta description, and slug are provided above. Internal/external link planning is provided above. Image prompts and alt texts will be generated in Phase 3 upon gate approval. Do NOT penalize drafted content for server-side hosting features (such as server-rendered JSON-LD schema or CMS canonical headers) that are injected at publishing time.\\n2. Baseline Scoring: For any full-length draft (>1800 words) that provides direct answers under H2s, structured Markdown tables, verifiable expert citations, high readability (7th-8th grade level), and FAQ coverage, the baseline SEO and GEO score is 80–95. Score strictly >= 70 when these structural elements are present.\\n3. Content Format: Verify that content strictly uses clean text, lists, and tables only (no broken ASCII art or diagram code blocks).\\n4. Universal Factual Grounding: Verify that the draft contains zero ungrounded fabricated statistics, zero fake quotes, and strictly adheres to domain-accurate technical standards regardless of the niche. If Quality+FactCheck identifies critical ungrounded claims, reflect that risk in the GEO Citation-Worthiness and Content scores.\\n\\nSEO DIMENSION (score 0-100): On-Page (25%) — title, meta, heading hierarchy, link readiness. Technical (25%) — URL structure, mobile readability, scannability, freshness. Content (25%) — semantic keyword coverage, featured snippet direct answers, comparison tables, entity depth, FAQ coverage. UX (25%) — dwell time hooks, bounce rate reduction, 7th-grade scannability, CTA clarity.\\n\\nGEO DIMENSION (score 0-100): Citation-Worthiness (40%) — direct answer density (<=40w under H2s), source-worthiness, citation phrases, statistical anchoring, unique insight. ChatGPT (15%) — conversational query match, step-by-step clarity, comparison framing. Perplexity (15%) — source diversity, inline citation format, recency. Gemini (15%) — multimodal readiness (tables, lists), KG alignment, contextual depth. Copilot (15%) — actionable guidance, technical precision.\\n\\nRETURN VALID RAW JSON ONLY. MUST START WITH { AND END WITH }:\\n{"seo_score": 88, "seo_breakdown": {"on_page": 88, "technical": 88, "content": 88, "user_experience": 88}, "geo_score": 90, "geo_breakdown": {"citation_worthiness": 90, "chatgpt": 90, "perplexity": 90, "gemini": 90, "copilot": 90}, "overall_score": 89, "pass": true, "geo_citation_phrases": [], "ai_engine_readiness": {"chatgpt": {"score": 90, "note": "Clear step-by-step guidance"}, "perplexity": {"score": 90, "note": "Direct citations and data"}, "gemini": {"score": 90, "note": "Structured tables and lists"}, "copilot": {"score": 90, "note": "High actionable value"}}, "top_3_seo_fixes": [], "top_3_geo_fixes": [], "retry_prompt": "", "critical_blockers": []}', temp:0.2, maxTokens:2500, outputFormat:'json' },
-  { id:'3A', name:'Image Prompts (Consolidated)', phase:2, model:'pesat-flash', provider:'pesat', desc:'Phase 3 — Contextual amateur-feel image prompts (Hero + 3 Supporting)', n8nId:'5w6XjbUVJMsM2qVn', enabled:true,
+  { id:'3A', name:'Image Prompts (Consolidated)', phase:2, model:'mimo-flash', provider:'mimo', desc:'Phase 3 — Contextual amateur-feel image prompts (Hero + 3 Supporting)', n8nId:'i0oRPwbeHHF9prmg', enabled:true,
     systemPrompt:'You are an expert image-prompt writer. You turn article briefs into contextually aware, candid snapshot prompts with meaningful negative space, avoiding cinematic cliché and generic art styles.',
     userPrompt:'Create 4 contextually aware image prompts (1 Featured Hero + 3 Supporting images) for an article about \\'{{keyword}}\\' based on: {{article}}.\\n\\nBRIEF SPECIFICATION PER IMAGE:\\n- Subject/action: Concrete real-world subject or candid action grounded in the article section.\\n- Context: Believable setting, place, modern era (2026), lighting, practical tools, architecture, social distance, and who is holding the camera.\\n- Emotional intent: Grounded authenticity, relatability, focus on real use and lived situations.\\n- Aspect ratio: 16:9 widescreen.\\n\\nRULES (AMATEUR PHOTOGRAPHY & MEANINGFUL NEGATIVE SPACE):\\n1. CONTEXT FIRST: Infer 5–8 concrete contextual details — place, era, weather/season, clothing, practical everyday objects, signage, lighting, social distance, architecture, camera height, and non-professional holding the camera. Use specific believable choices instead of generic mood words.\\n2. AMATEUR PHOTOGRAPHY OVER STYLE: Write it as a candid snapshot by a non-professional. Specify smartphone/compact camera behavior, available natural/ambient light, casual imperfect framing, unposed timing, and 1–2 believable imperfections (slight tilt, mild sensor noise, mixed warm/cool color temperature, motion blur, clutter cropped naturally at edge, unposed candid expression). Strictly avoid: cinematic, studio lighting, 8k, hyperdetailed, professional portrait, perfect symmetry, 3d render.\\n3. MEANINGFUL NEGATIVE SPACE: Dedicate 40–65% of the frame to a specific empty or resting region (e.g., bare tabletop, open floor, quiet overcast sky, shaded wall, empty roadway). Place the subject off-center or small. Describe what fills the void (soft light falloff, authentic texture, natural shadow) and what emotion/narrative the emptiness carries. Never use "minimalist" as a shortcut.\\n4. STRICT NO TEXT: absolutely NO text, letters, typography, watermarks, or words on objects.\\n5. Length: Keep each final image prompt 80–140 words.\\n\\nReturn RAW JSON ONLY:\\n{\\n  "featured_image": {\\n    "title": "Featured Hero Image (16:9 Banner)",\\n    "context_read": ["Detail 1: location & era", "Detail 2: natural lighting & camera height", "Detail 3: non-pro snapshot context"],\\n    "prompt": "One cohesive paragraph (80-140 words) following the amateur photography, negative space, and context rules...",\\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, perfect symmetry, text, watermark, logo, words, split screen, collage",\\n    "negative_space_note": "One sentence explaining what the 40-65% empty area does emotionally or narratively.",\\n    "aspect_ratio": "16:9"\\n  },\\n  "supporting_image_1": {\\n    "title": "Supporting Image 1",\\n    "context_read": ["bullet 1", "bullet 2", "bullet 3"],\\n    "prompt": "One cohesive paragraph (80-140 words)...",\\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, text, watermark",\\n    "negative_space_note": "One sentence on the empty area.",\\n    "aspect_ratio": "16:9"\\n  },\\n  "supporting_image_2": {\\n    "title": "Supporting Image 2",\\n    "context_read": ["bullet 1", "bullet 2", "bullet 3"],\\n    "prompt": "One cohesive paragraph (80-140 words)...",\\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, text, watermark",\\n    "negative_space_note": "One sentence on the empty area.",\\n    "aspect_ratio": "16:9"\\n  },\\n  "supporting_image_3": {\\n    "title": "Supporting Image 3",\\n    "context_read": ["bullet 1", "bullet 2", "bullet 3"],\\n    "prompt": "One cohesive paragraph (80-140 words)...",\\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, text, watermark",\\n    "negative_space_note": "One sentence on the empty area.",\\n    "aspect_ratio": "16:9"\\n  }\\n}', temp:0.7, maxTokens:1800, outputFormat:'json' },
-  { id:'3B', name:'Infographic Image Prompt', phase:2, model:'pesat-flash', provider:'pesat', desc:'Phase 3 — Data visualization infographic prompt (Strict 9:16 Portrait)', n8nId:'0ArVjVlWffJuuDCT', enabled:true,
+  { id:'3B', name:'Infographic Image Prompt', phase:2, model:'mimo-flash', provider:'mimo', desc:'Phase 3 — Data visualization infographic prompt (Strict 9:16 Portrait)', n8nId:'7XHZJvec379sj6U6', enabled:true,
     systemPrompt:'You are an expert visual data designer. You create vertical 9:16 infographic poster prompts with single-column layout, meaningful negative space, and clear visual hierarchy, avoiding multi-panel tiling or duplicate images.',
     userPrompt:'Create a vertical 9:16 infographic poster prompt for an article about \\'{{keyword}}\\' based on: {{article}}.\\n\\nCRITICAL 9:16 VERTICAL POSTER RULES:\\n1. STRICT 9:16 PORTRAIT (1024×1792): The image MUST be conceived as a single continuous vertical poster. Strictly NO side-by-side columns, NO split screens, NO multi-panel triptych, and NO duplicated image tiles.\\n2. MEANINGFUL NEGATIVE SPACE: 40–50% clean resting space across the vertical poster. Clean vertical flow, generous margins, and calm background between visual blocks so key insights breathe.\\n3. CONTEXTUAL DATA HIERARCHY: Feature 3-4 structured vertical steps or comparison badges (process flow arrows, comparison gauges, clean icon callouts, milestone pills). Grounded editorial workshop chart or clean notebook infographic aesthetic.\\n4. STRICT NO SCRAMBLED TEXT: Do not attempt long written paragraphs or fine text (AI image models scramble letters). Rely on clean visual diagrams, graphic silhouettes, color-coded status badges, and geometric arrows.\\n\\nFormat your output as:\\nCONTEXT READ:\\n- Topic & core data points\\n- Vertical 9:16 layout structure\\n- Editorial visual tone\\n\\nFINAL IMAGE PROMPT:\\nA single continuous vertical 9:16 infographic poster illustrating [key concepts from article] in a top-to-bottom flow... (80–140 words)\\n\\nNEGATIVE PROMPT:\\n16:9, horizontal, split screen, multi-panel, duplicate images, side-by-side triptych, collage, scrambled text, messy clutter, 3d glossy render\\n\\nNEGATIVE-SPACE NOTE:\\nGenerous clean margins and open vertical breathing room between steps emphasize clarity and effortless scanning.', temp:0.5, maxTokens:800, outputFormat:'plain' },
-  { id:'3C', name:'Alt Text Generation', phase:2, model:'pesat-flash', provider:'pesat', desc:'Phase 3 — SEO-optimized alt text for all 5 images', n8nId:'FFGJfVifAfP4fin1', enabled:true,
+  { id:'3C', name:'Alt Text Generation', phase:2, model:'mimo-flash', provider:'mimo', desc:'Phase 3 — SEO-optimized alt text for all 5 images', n8nId:'kya2SVSvbKbhrRgT', enabled:true,
     systemPrompt:'You are an SEO accessibility expert who writes alt text that is both screen-reader friendly and keyword-optimized for search engines.',
     userPrompt:'Generate alt text for all 5 images in article about \\'{{keyword}}\\'. Image prompts: {{image_prompts}}. Infographic prompt: {{infographic_prompt}}.\\n\\nRules per alt text: max 125 characters, describe image content accurately, include keyword or natural LSI variation ONCE, format: \\"[Visual description] — [relevance to article topic]\\", do NOT use \\"image of\\" or \\"picture of\\", for data/charts describe data trend, for infographics summarize main takeaway.\\n\\nImages: 1) Featured — hero banner, main topic. 2) Supporting 1 — first key concept. 3) Supporting 2 — second key concept. 4) Supporting 3 — third key concept. 5) Infographic — data visualization with key stats.\\n\\nReturn JSON: {featured_image_alt, supporting_image_1_alt, supporting_image_2_alt, supporting_image_3_alt, infographic_alt}.', temp:0.3, maxTokens:800, outputFormat:'json' },
-  { id:'4A', name:'Internal Linking', phase:3, model:'pesat-flash', provider:'pesat', desc:'Phase 4 — Inject internal links', n8nId:'LxDo1Bbmv4d2ZHDt', enabled:true,
+  { id:'4A', name:'Internal Linking', phase:3, model:'mimo-flash', provider:'mimo', desc:'Phase 4 — Inject internal links', n8nId:'LJud0T3a2RQXEAtv', enabled:true,
     systemPrompt:'You are an expert Content Editor and SEO Strategist. Insert provided internal links contextually across the article using concise partial keywords and zero meta-referral language.',
     userPrompt:'Insert internal links into article: {{article}}.\\n\\nProvided internal links (may be multiple, separated by newlines or commas):\\n{{internal_links}}\\nPublishing Brand: {{brand_name}} (Domain: {{brand_domain}})\\n\\nSTRICT INTERNAL LINKING RULES:\\n1) ZERO-HALLUCINATION / EMPTY CHECK (CRITICAL): If no internal links are provided in {{internal_links}} (or if it says "None"), return the original article UNTOUCHED! Do NOT add, invent, or force ANY internal links. Strictly 0 internal links.\\n2) PARTIAL KEYWORD ANCHORS: When links ARE provided, extract concise, natural keywords from URL slugs (e.g. [saving a dying jade plant], [jade plant propagation]). Do NOT use clunky full phrases or generic words.\\n3) ZERO META / REFERRAL FRAMING (STRICTLY FORBIDDEN):\\n   - ABSOLUTELY BANNED: "guide", "guides", "resource", "resources", "tutorial", "article".\\n   - ABSOLUTELY BANNED: "check out [X]", "see our guide on [X]", "check this guide on [X]", "review resources on [X]", "if you need more details check [X]", "as emphasized on this article".\\n   - Every internal link MUST be integrated as a direct grammatical part of a substantive, declarative statement.\\n4) EMBED ALL PROVIDED LINKS: Embed EVERY link from {{internal_links}} across separate, contextually relevant sections.\\n5) If linking to homepage or company brand, anchor text MUST be strictly \\'{{brand_name}}\\' (one word, PascalCase).\\n6) Return ONLY the full revised article in Markdown starting directly with the H1 title. No commentary, no Before/After preamble. Maintain strict formatting: text, tables, and lists only. No numbered headings.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
-  { id:'4B', name:'External Linking', phase:3, model:'pesat-flash', provider:'pesat', desc:'Phase 4 — Authority external links & Wikipedia references', n8nId:'FsIx2UDFWuolIFHx', enabled:true,
+  { id:'4B', name:'External Linking', phase:3, model:'mimo-flash', provider:'mimo', desc:'Phase 4 — Authority external links & Wikipedia references', n8nId:'tUo97RUUAT87SmwX', enabled:true,
     systemPrompt:'You are an expert Fact-Checker and SEO Citation Strategist. Ensure the article has strictly 3-5 high-quality external links in the body to verified live sources, and format a strict Wikipedia-style References list at the end.',
     userPrompt:'Audit and optimize external links and format references in this article about \\'{{keyword}}\\'.\\n\\nArticle:\\n{{article}}\\n\\nResearch Data & Verified Sources:\\n{{info_gain}}\\n{{external_links}}\\n\\nInternal Links To Preserve:\\n{{internal_links}}\\nPublishing Brand: {{brand_name}} (Domain: {{brand_domain}})\\n\\nSTRICT LINK & CITATION RULES (CRITICAL):\\n1. PRESERVE ALL INTERNAL LINKS (MANDATORY): DO NOT REMOVE, ALTER, OR STRIP ANY INTERNAL LINKS! All links pointing to {{brand_domain}}, {{brand_name}}, or any URL listed in Internal Links are INTERNAL links belonging to our website. The 3 to 5 link cap applies EXCLUSIVELY to EXTERNAL research/reference citations. If NO internal links were provided, do NOT invent any.\\n2. EXTERNAL LINKS HARD LIMIT: The entire article body must have strictly 3 to 5 external links total. If the article currently has more than 5 external links in the body, remove the hyperlinks from the excess ones, keeping the text as clean plain text.\\n3. VERIFIED LIVE GROUNDING: Only link to URLs explicitly verified in the Research Data (Firecrawl live search results) or canonical Wikipedia topic pages (https://en.wikipedia.org/wiki/... with percent-encoded parens %28 %29).\\n4. FORBIDDEN DOMAINS & BROKEN URLS: NEVER link to bot-blocked or paywalled domains: gartner.com, forbes.com, bloomberg.com, wsj.com, businessinsider.com, bifma.org, nngroup.com, nih.gov root. Mention them as plain text only.\\n5. QUOTE SOURCE LINKS: Ensure every blockquote attribution line has a clickable markdown link to the verified source on the publication title.\\n6. STRICT MINIMAL BOLDING: Remove unnecessary bolding around technical terms or keywords inside sentences. Bolding is strictly for list lead-ins, table headers, and quote attributions.\\n7. WIKIPEDIA-STYLE REFERENCES LIST (MANDATORY AT THE VERY END OF THE ARTICLE):\\n   At the absolute end of the article (after Conclusion, CTA, FAQ, and Schema), create a numbered "## References" section converting every cited external link into an active Wikipedia-style reference.\\n   Every citation title MUST be an active clickable Markdown link pointing to the original URL:\\n   Format:\\n   1\\\\. [“Exact Headline Title.”](URL) Website Name, Publication Date (or publication date not specified). Accessed Month Day, Year.\\n   Example:\\n   1\\\\. [“Search Engine Optimization Best Practices.”](https://www.energy.gov/cmei/communicationstandards/search-engine-optimization-best-practices) U.S. Department of Energy, publication date not specified. Accessed October 30, 2026.\\n   2\\\\. [“Search engine optimisation (SEO) - driving visitors to your web pages.”](https://www.gcis.gov.za/guidelines/website/seo) Government Communication and Information System (GCIS), publication date not specified. Accessed October 30, 2026.\\n   Extract author, exact headline title, publication date, and proper website name from the verified Research Data/Firecrawl context. Never invent metadata. Numbered list only.\\n8. Return ONLY the full revised article in Markdown starting directly with H1. No commentary. Strict formatting: text, tables, blockquotes, and lists only. No numbered headings.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
-  { id:'5A', name:'WordPress Publish', phase:4, model:'system:wordpress', provider:'system', desc:'Phase 5 — Publish via REST API', n8nId:'tgc7sDFaU44YFbcc', enabled:true,
+  { id:'5A', name:'WordPress Publish', phase:4, model:'system:wordpress', provider:'system', desc:'Phase 5 — Publish via REST API', n8nId:'Dv9F5rIuDZmK4R81', enabled:true,
     systemPrompt:'',
     userPrompt:'', temp:0, maxTokens:0, outputFormat:'json' },
-  { id:'6A', name:'Request Indexing', phase:5, model:'system:google-index', provider:'system', desc:'Phase 6 — Google Search Console submit', n8nId:'pI1fmxgG6rLKeUVF', enabled:true,
+  { id:'6A', name:'Request Indexing', phase:5, model:'system:google-index', provider:'system', desc:'Phase 6 — Google Search Console submit', n8nId:'wiAZLyH3mK3aZLkf', enabled:true,
     systemPrompt:'',
     userPrompt:'', temp:0, maxTokens:0, outputFormat:'json' },
 ];
@@ -2020,7 +2029,7 @@ function resetCostTracker(keyword = '') {
 function calculateLLMCostUSD(model, inputTokens, outputTokens, apiReportedCost) {
   const reported = Number(apiReportedCost);
   if (!isNaN(reported) && reported > 0) return reported;
-  const pricing = PRICING[model] || PRICING['pesat-flash'] || { in: 0.0002, out: 0.0004 };
+  const pricing = PRICING[model] || PRICING['mimo-flash'] || { in: 0.00014, out: 0.00028 };
   return ((Number(inputTokens) || 0) / 1000 * pricing.in) + ((Number(outputTokens) || 0) / 1000 * pricing.out);
 }
 
@@ -2029,7 +2038,7 @@ function recordLLMCost({ stepId, configuredModel, actualModel, inputTokens = 0, 
   const inTok = Math.max(0, Number(inputTokens) || 0);
   const outTok = Math.max(0, Number(outputTokens) || 0);
   const totTok = Math.max(0, Number(totalTokens) || (inTok + outTok));
-  const modelUsed = actualModel || configuredModel || 'pesat-flash';
+  const modelUsed = actualModel || configuredModel || 'mimo-flash';
   const cfgModel = configuredModel || modelUsed;
   const costUsd = calculateLLMCostUSD(modelUsed, inTok, outTok, apiCost);
   const sid = stepId || 'manual';
@@ -2058,7 +2067,7 @@ function recordLLMCost({ stepId, configuredModel, actualModel, inputTokens = 0, 
   entry.costUsd += costUsd;
   entry.model = modelUsed;
   entry.configuredModel = cfgModel;
-  entry.fallbackUsed = entry.fallbackUsed || !!fallbackUsed || (cfgModel !== modelUsed && cfgModel === 'pesat-x-jev');
+  entry.fallbackUsed = entry.fallbackUsed || !!fallbackUsed || (cfgModel !== modelUsed && isJevModel(cfgModel));
 
   tracker.llmEvents.push({
     stepId: sid,
@@ -2072,7 +2081,7 @@ function recordLLMCost({ stepId, configuredModel, actualModel, inputTokens = 0, 
     timestamp: new Date().toISOString()
   });
 
-  if (modelUsed === 'pesat-x-jev') {
+  if (isJevModel(modelUsed)) {
     pesatXJevTokensCurrentArticle += totTok;
   }
   if (typeof saveStepOutputs === 'function') saveStepOutputs();
@@ -2174,7 +2183,7 @@ function getArticleCostSummary(trackerOverride) {
   const events = Array.isArray(tracker.llmEvents) ? tracker.llmEvents : [];
   if (events.length > 0) {
     events.forEach(ev => {
-      const m = ev.model || 'pesat-flash';
+      const m = ev.model || 'mimo-flash';
       if (!modelMap[m]) {
         modelMap[m] = { model: m, calls: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, costUsd: 0 };
       }
@@ -2184,19 +2193,19 @@ function getArticleCostSummary(trackerOverride) {
       modelMap[m].totalTokens += Number(ev.totalTokens) || 0;
       modelMap[m].costUsd += Number(ev.costUsd) || 0;
 
-      if (m === 'pesat-x-jev') {
+      if (isJevModel(m)) {
         jevInputTokens += Number(ev.inputTokens) || 0;
         jevOutputTokens += Number(ev.outputTokens) || 0;
         jevTotalTokens += Number(ev.totalTokens) || 0;
         jevCostUsd += Number(ev.costUsd) || 0;
       }
-      if (ev.configuredModel === 'pesat-x-jev' && m !== 'pesat-x-jev') {
+      if (isJevModel(ev.configuredModel) && !isJevModel(m)) {
         jevFallbackTriggered = true;
       }
     });
   } else {
     Object.values(tracker.llmSteps || {}).forEach(st => {
-      const m = st.model || 'pesat-flash';
+      const m = st.model || 'mimo-flash';
       if (!modelMap[m]) {
         modelMap[m] = { model: m, calls: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, costUsd: 0 };
       }
@@ -2206,7 +2215,7 @@ function getArticleCostSummary(trackerOverride) {
       modelMap[m].totalTokens += Number(st.totalTokens) || 0;
       modelMap[m].costUsd += Number(st.costUsd) || 0;
 
-      if (m === 'pesat-x-jev') {
+      if (isJevModel(m)) {
         jevInputTokens += Number(st.inputTokens) || 0;
         jevOutputTokens += Number(st.outputTokens) || 0;
         jevTotalTokens += Number(st.totalTokens) || 0;
@@ -2219,7 +2228,7 @@ function getArticleCostSummary(trackerOverride) {
   // Fallback compatibility if pesatXJevTokensCurrentArticle > 0 but no event recorded (e.g. legacy restored item)
   if (jevTotalTokens === 0 && !trackerOverride && pesatXJevTokensCurrentArticle > 0) {
     jevTotalTokens = pesatXJevTokensCurrentArticle;
-    jevCostUsd = calculateLLMCostUSD('pesat-x-jev', Math.round(jevTotalTokens * 0.7), Math.round(jevTotalTokens * 0.3), 0);
+    jevCostUsd = calculateLLMCostUSD('mimo-jev', Math.round(jevTotalTokens * 0.7), Math.round(jevTotalTokens * 0.3), 0);
   }
 
   const byStep = [];
@@ -2322,7 +2331,7 @@ function buildCostMarkdownSection(summary) {
   md += '## 💵 Cost Breakdown (USD per Article)\\n\\n';
   md += \`- **Grand Total (1 Artikel):** **\${formatUSD(s.totalCostUsd)} USD**\\n\`;
   md += \`- **Pipeline LLM (Semua Step Disatukan):** \${pipeLLMTok.toLocaleString()} tokens (In: \${pipeLLMIn.toLocaleString()} | Out: \${pipeLLMOut.toLocaleString()}) — **\${formatUSD(pipeLLMCost)} USD**\\n\`;
-  md += \`- **Fact-Check Step 2J (model: pesat-flash):** \${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tokens (In: \${s.jevInputTokens.toLocaleString()} | Out: \${s.jevOutputTokens.toLocaleString()}) — **\${formatUSD(s.jevCostUsd)} USD**\${s.jevFallbackTriggered ? ' (Fallback triggered)' : ''}\\n\`;
+  md += \`- **Fact-Check Step 2J (model: mimo-jev):** \${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tokens (In: \${s.jevInputTokens.toLocaleString()} | Out: \${s.jevOutputTokens.toLocaleString()}) — **\${formatUSD(s.jevCostUsd)} USD**\${s.jevFallbackTriggered ? ' (Fallback triggered)' : ''}\\n\`;
   md += \`- **Live Web Search (Firecrawl API):** \${s.firecrawlQueries} queries (\${s.firecrawlCredits} credits · \${s.firecrawlResults} sumber) — **\${formatUSD(s.firecrawlCostUsd)} USD**\\n\`;
   md += \`- **AI Image Generation (PesatRouter):** \${s.imageCount} gambar (16:9 Landscape + 9:16 Infografis) — **\${formatUSD(s.imageCostUsd)} USD**\\n\\n\`;
 
@@ -2330,7 +2339,7 @@ function buildCostMarkdownSection(summary) {
   md += '| Komponen | Detail Pemakaian | Biaya (USD) |\\n';
   md += '|---|---|---|\\n';
   md += \`| **Pipeline LLM (Semua Step Disatukan)** | \${pipeCalls} calls · Pesat Flash & Lite · Synthesis, Drafting, Links, Prompts | \${formatUSD(pipeLLMCost)} |\\n\`;
-  md += \`| **Fact-Check & Fix (Step 2J, pesat-flash)** | \${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tok · Verifikasi fakta & auto-patching Step 2J | \${formatUSD(s.jevCostUsd)} |\\n\`;
+  md += \`| **Fact-Check & Fix (Step 2J, mimo-jev)** | \${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tok · Verifikasi fakta & auto-patching Step 2J | \${formatUSD(s.jevCostUsd)} |\\n\`;
   md += \`| **Live Web Search (Firecrawl API)** | \${s.firecrawlQueries} query (\${s.firecrawlCredits} credit · \${s.firecrawlResults} sumber) | \${formatUSD(s.firecrawlCostUsd)} |\\n\`;
   md += \`| **AI Image Generation (PesatRouter)** | \${s.imageCount} gambar (16:9 + 9:16) @ \${formatUSD(s.imageUnitPrice)}/img | \${formatUSD(s.imageCostUsd)} |\\n\`;
   md += \`| **GRAND TOTAL** | **1 Artikel Lengkap Siap Publish** | **\${formatUSD(s.totalCostUsd)} USD** |\\n\\n\`;
@@ -2374,7 +2383,7 @@ function buildCostBreakdownHTML(summary) {
           <h4 class="font-bold text-white text-sm flex items-center gap-2">
             <span>💵</span> <span>Rincian Biaya Produksi Artikel (USD per Article)</span>
           </h4>
-          <p class="text-[11px] text-slate-400 mt-0.5">Komponen biaya disatukan: Pipeline LLM umum disatukan, dipisahkan untuk pesat-x-jev, Firecrawl search, dan gambar AI.</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Komponen biaya disatukan: Pipeline LLM umum disatukan, dipisahkan untuk mimo-jev, Firecrawl search, dan gambar AI.</p>
         </div>
         <div class="text-left sm:text-right">
           <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Grand Total / Artikel</span>
@@ -2389,7 +2398,7 @@ function buildCostBreakdownHTML(summary) {
           <p class="text-[10px] text-slate-500 font-mono">\${pipeLLMIn.toLocaleString()} in / \${pipeLLMOut.toLocaleString()} out tok</p>
         </div>
         <div class="bg-slate-950/70 border border-purple-800/40 rounded-lg p-3">
-          <span class="text-[10px] text-purple-300 uppercase font-semibold">Step 2J Fact-Check (pesat-flash)</span>
+          <span class="text-[10px] text-purple-300 uppercase font-semibold">Step 2J Fact-Check (mimo-jev)</span>
           <p class="text-base font-bold text-purple-400 font-mono mt-0.5">\${formatUSD(s.jevCostUsd)}</p>
           <p class="text-[10px] text-slate-500 font-mono">\${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tok\${s.jevFallbackTriggered ? ' (fallback)' : ''}</p>
         </div>
@@ -2430,7 +2439,7 @@ function buildCostBreakdownHTML(summary) {
               </tr>
               <tr class="border-t border-slate-800/80 bg-slate-950/40">
                 <td class="px-3.5 py-2 font-semibold text-purple-300">Fact-Check & Fix (Step 2J)</td>
-                <td class="px-3.5 py-2 font-mono text-purple-400">pesat-flash (Step 2J)</td>
+                <td class="px-3.5 py-2 font-mono text-purple-400">mimo-jev (Step 2J)</td>
                 <td class="px-3.5 py-2 text-right font-mono">\${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tok</td>
                 <td class="px-3.5 py-2 text-right font-mono text-purple-300 font-bold">\${formatUSD(s.jevCostUsd)}</td>
               </tr>
@@ -2527,7 +2536,7 @@ function updateArticleCostUI() {
   if (costBadge) {
     costBadge.innerHTML = \`<span>💵</span> <span>Cost: \${formatUSD(s.totalCostUsd)} USD</span>\`;
     costBadge.title = hasOutput
-      ? \`Pipeline LLM: \${formatUSD(pipeLLMCost)} | pesat-x-jev: \${formatUSD(s.jevCostUsd)} (\${s.jevTotalTokens.toLocaleString()} tok) | Firecrawl: \${formatUSD(s.firecrawlCostUsd)} | Images: \${formatUSD(s.imageCostUsd)}\`
+      ? \`Pipeline LLM: \${formatUSD(pipeLLMCost)} | mimo-jev: \${formatUSD(s.jevCostUsd)} (\${s.jevTotalTokens.toLocaleString()} tok) | Firecrawl: \${formatUSD(s.firecrawlCostUsd)} | Images: \${formatUSD(s.imageCostUsd)}\`
       : 'Biaya akan dihitung otomatis saat pipeline dijalankan dan output artikel dibuat.';
   }
   const cardUsd = document.getElementById('wv-total-cost-usd');
@@ -2544,9 +2553,9 @@ function updatePesatXJevTokenUI() {
   const badge = document.getElementById('wv-pesat-jev-badge');
   const limit = getPesatXJevLimit();
   const jevTok = hasOutput ? Math.max(pesatXJevTokensCurrentArticle || 0, s.jevTotalTokens || 0) : 0;
-  const jevUsd = jevTok > 0 ? (s.jevCostUsd > 0 ? s.jevCostUsd : calculateLLMCostUSD('pesat-x-jev', Math.round(jevTok * 0.7), Math.round(jevTok * 0.3), 0)) : 0;
+  const jevUsd = jevTok > 0 ? (s.jevCostUsd > 0 ? s.jevCostUsd : calculateLLMCostUSD('mimo-jev', Math.round(jevTok * 0.7), Math.round(jevTok * 0.3), 0)) : 0;
   if (badge) {
-    badge.innerHTML = \`<span class="w-2 h-2 rounded-full \${jevTok >= limit && jevTok > 0 ? 'bg-rose-400' : 'bg-purple-400 animate-pulse'} inline-block"></span> <span>2J pesat-x-jev: \${jevTok.toLocaleString()} / \${limit.toLocaleString()} tok (\${formatUSD(jevUsd)})</span>\`;
+    badge.innerHTML = \`<span class="w-2 h-2 rounded-full \${jevTok >= limit && jevTok > 0 ? 'bg-rose-400' : 'bg-purple-400 animate-pulse'} inline-block"></span> <span>2J mimo-jev: \${jevTok.toLocaleString()} / \${limit.toLocaleString()} tok (\${formatUSD(jevUsd)})</span>\`;
     if (jevTok >= limit && jevTok > 0) {
       badge.className = 'px-3 py-1 bg-rose-950/80 border border-rose-700/60 text-rose-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm';
     } else {
@@ -3011,7 +3020,7 @@ function renderStepList() {
         const active = idx === currentStepIdx ? 'active' : '';
         const dim = !s.enabled ? 'opacity-40' : '';
         const hasOutput = stepOutputs[s.id] !== undefined;
-        const pc = {pesat:'bg-blue-600',openai:'bg-emerald-700',deepseek:'bg-teal-700',anthropic:'bg-violet-700',system:'bg-slate-600',google:'bg-blue-700'}[s.provider]||'bg-slate-600';
+        const pc = {mimo:'bg-purple-600',pesat:'bg-blue-600',openai:'bg-emerald-700',deepseek:'bg-teal-700',anthropic:'bg-violet-700',system:'bg-slate-600',google:'bg-blue-700'}[s.provider]||'bg-slate-600';
         
         let statusBadge = \`<span class="w-1.5 h-1.5 rounded-full bg-slate-600 flex-shrink-0" title="Idle"></span>\`;
         if (hasOutput) {
@@ -3042,7 +3051,7 @@ function loadStep(idx) {
   const s = stepData[idx];
   document.querySelectorAll('.step-item').forEach((el, i) => el.classList.toggle('active', i===idx));
 
-  const pc = {pesat:'badge-pesat',openai:'badge-openai',deepseek:'badge-deepseek',anthropic:'badge-anthropic',system:'badge-system',google:'badge-google'}[s.provider]||'badge-system';
+  const pc = {mimo:'badge-mimo',pesat:'badge-pesat',openai:'badge-openai',deepseek:'badge-deepseek',anthropic:'badge-anthropic',system:'badge-system',google:'badge-google'}[s.provider]||'badge-system';
   document.getElementById('step-badge').className = \`text-xs font-bold px-2 py-0.5 rounded text-white \${pc}\`;
   document.getElementById('step-badge').textContent = s.id;
   document.getElementById('step-title-display').textContent = s.name;
@@ -3101,7 +3110,9 @@ function switchTab(name, btn) {
 
 function markDirty() { isDirty = true; document.getElementById('dirty-bar').classList.remove('hidden'); }
 function onModelChange() { const m = document.getElementById('cfg-model').value; stepData[currentStepIdx].model = m; stepData[currentStepIdx].provider = getProvider(m); renderStepList(); markDirty(); }
-function getProvider(m) { if(m.startsWith('pesat')) return 'pesat'; if(m.startsWith('gpt')||m.startsWith('o1')||m.startsWith('o3')) return 'openai'; if(m.startsWith('claude')) return 'anthropic'; if(m.startsWith('deepseek')) return 'deepseek'; if(m.startsWith('gemini')) return 'google'; return 'system'; }
+function getProvider(m) { if(m.startsWith('mimo')) return 'mimo'; if(m.startsWith('pesat')) return 'pesat'; if(m.startsWith('gpt')||m.startsWith('o1')||m.startsWith('o3')) return 'openai'; if(m.startsWith('claude')) return 'anthropic'; if(m.startsWith('deepseek')) return 'deepseek'; if(m.startsWith('gemini')) return 'google'; return 'system'; }
+// Step 2J fact-check bucket: accepts both current (mimo-jev) and legacy (pesat-x-jev) model IDs.
+function isJevModel(m) { return m === 'mimo-jev' || m === 'pesat-x-jev'; }
 
 function loadStepOutputs() {
   try {
@@ -4797,52 +4808,57 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
     return { output: '[System step — no LLM call]\\\\nThis step uses WordPress REST API or Google Search Console API.\\\\nNo test available.', inputTokens: 0, outputTokens: 0, totalTokens: 0, model: model, configuredModel: model, costUsd: 0 };
   }
 
-  // Model mapping to PesatRouter.
-  // Policy: text-based steps use pesat-flash by default; pesat-x-jev is allowed for fact-check/analysis steps (e.g. 2J); pesat-pro is blocked.
-  let targetModel = 'pesat-flash';
+  // Model mapping.
+  // Policy: text steps use mimo-flash (MiMo-V2.6-Flash) by default; mimo-jev (MiMo-V2.6-Pro) is reserved
+  // for fact-check/analysis steps (2J). Direct requests for other pro/ultraspeed models are blocked and
+  // mapped to mimo-flash. Legacy IDs (pesat-flash, pesat-x-jev) resolve to the same mimo targets so old
+  // scripts/history keep working; PesatRouter remains only as transport fallback.
+  let targetModel = 'mimo-flash';
   if (typeof model === 'string' && model.startsWith('system:')) {
     targetModel = model; // defensive
-  } else if (model === 'pesat-x-jev') {
-    targetModel = 'pesat-x-jev';
-  } else if (model === 'pesat-pro' || (typeof model === 'string' && model.endsWith('-pro'))) {
-    targetModel = 'pesat-flash'; // block pesat-pro
-  } else if (typeof model === 'string' && model.startsWith('pesat-')) {
-    targetModel = 'pesat-flash';
+  } else if (model === 'mimo-jev' || model === 'pesat-x-jev') {
+    targetModel = 'mimo-jev';
+  } else if (typeof model === 'string' && (model === 'pesat-pro' || model.endsWith('-pro') || model.endsWith('-ultraspeed'))) {
+    targetModel = 'mimo-flash'; // block pro/ultraspeed direct requests
   } else {
-    // Map external models to pesat-flash (keep pipeline stable)
-    targetModel = 'pesat-flash';
+    // Map external/unknown models to mimo-flash (keep pipeline stable)
+    targetModel = 'mimo-flash';
   }
 
-  // Budget limiter for pesat-x-jev (fact-check). Fallback to pesat-flash if insufficient remaining budget.
+  // Budget limiter for mimo-jev (fact-check). Fallback to mimo-flash if insufficient remaining budget.
   let effectiveMaxTokens = maxTokens;
-  if (targetModel === 'pesat-x-jev') {
+  if (targetModel === 'mimo-jev') {
     const limit = getPesatXJevLimit();
     const remaining = limit - pesatXJevTokensCurrentArticle;
     if (remaining < 500) {
-      console.warn(\`[callLLM] pesat-x-jev budget insufficient (\${pesatXJevTokensCurrentArticle}/\${limit}, remaining: \${remaining}). Falling back to pesat-flash.\`);
+      console.warn(\`[callLLM] mimo-jev budget insufficient (\${pesatXJevTokensCurrentArticle}/\${limit}, remaining: \${remaining}). Falling back to mimo-flash.\`);
       if (typeof showToast === 'function') {
-        showToast(\`⚠️ Token pesat-x-jev tidak mencukupi (\${remaining} tok). Fallback ke pesat-flash.\`, 'warning');
+        showToast(\`⚠️ Token mimo-jev tidak mencukupi (\${remaining} tok). Fallback ke mimo-flash.\`, 'warning');
       }
-      targetModel = 'pesat-flash';
+      targetModel = 'mimo-flash';
     } else {
       effectiveMaxTokens = Math.min(maxTokens, remaining);
     }
   }
 
-  const key = keys.pesat || 'sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb';
-
-  // Robust retry loop: pesat-x-jev falls back to pesat-flash on failure; pesat-pro never used.
-  const modelsToTry = targetModel === 'pesat-x-jev' ? ['pesat-x-jev', 'pesat-flash'] : ['pesat-flash'];
+  // Robust retry loop: mimo-jev falls back to mimo-flash, then to pesat-flash on failure.
+  const modelsToTry = targetModel === 'mimo-jev' ? ['mimo-jev', 'mimo-flash', 'pesat-flash'] : ['mimo-flash', 'pesat-flash'];
   let lastError = null;
 
   for (const currentModel of modelsToTry) {
+    const useMimo = currentModel.startsWith('mimo-');
+    const wireModel = currentModel === 'mimo-jev' ? 'mimo-v2.6-pro' : (currentModel === 'mimo-flash' ? 'mimo-v2.6-flash' : currentModel);
+    const endpoint = useMimo ? 'https://api.xiaomimimo.com/v1/chat/completions' : 'https://api.pesatrouter.com/v1/chat/completions';
+    const authKey = useMimo
+      ? (keys.mimo || 'sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2')
+      : (keys.pesat || 'sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb');
     for (let attempt = 1; attempt <= 3; attempt++) {
       let timeoutId = null;
       try {
         const body = {
-          model: currentModel,
+          model: wireModel,
           temperature: temp,
-          max_tokens: currentModel === 'pesat-x-jev' ? effectiveMaxTokens : maxTokens,
+          max_tokens: currentModel === 'mimo-jev' ? effectiveMaxTokens : maxTokens,
           messages: [
             ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
             { role: 'user', content: userPrompt }
@@ -4852,13 +4868,13 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
         const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         const curStepId = (typeof targetStepId === 'string' && targetStepId) ? targetStepId : ((typeof currentStepIdx === 'number' && stepData[currentStepIdx]) ? stepData[currentStepIdx].id : '');
         // ponytail: 1D2 outline QA reads trimmed 1D outline + rewrites — needs headroom, but cap to avoid long hangs.
-        const timeoutMs = (currentModel === 'pesat-x-jev' || ['1E','2C'].includes(curStepId)) ? 90000 : ((curStepId === '1D' || curStepId === '1D2') ? 120000 : 60000);
+        const timeoutMs = (currentModel === 'mimo-jev' || ['1E','2C'].includes(curStepId)) ? 90000 : ((curStepId === '1D' || curStepId === '1D2') ? 120000 : 60000);
         if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Request timeout ('+Math.round(timeoutMs/1000)+'s)', 'TimeoutError')), timeoutMs);
 
-        const res = await fetch('https://api.pesatrouter.com/v1/chat/completions', {
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: {
-            'Authorization': 'Bearer ' + key,
+            'Authorization': 'Bearer ' + authKey,
             'Content-Type': 'application/json'
           },
           body: JSON.stringify(body),
@@ -4887,7 +4903,7 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
           outputTokens: outTok,
           totalTokens: totTok,
           apiCost: apiCost,
-          fallbackUsed: currentModel !== targetModel || (model === 'pesat-x-jev' && currentModel !== 'pesat-x-jev')
+          fallbackUsed: currentModel !== targetModel || ((model === 'mimo-jev' || model === 'pesat-x-jev') && currentModel !== 'mimo-jev')
         });
 
         const choice = data.choices[0];
@@ -4951,7 +4967,7 @@ async function showResults(result, model, elapsed, outputFormat, stepIdOverride)
       const retrySys = sep > 0 ? rendered.slice(8, sep) : '';
       const retryUser = sep > 0 ? rendered.slice(sep + 10) : rendered.replace(/^\\[SYSTEM\\]\\n/, '');
       const curStep = stepData.find(st => st.id === activeStepId);
-      const retryModel = (typeof model === 'string' && model) ? model : (curStep ? curStep.model : 'pesat-flash');
+      const retryModel = (typeof model === 'string' && model) ? model : (curStep ? curStep.model : 'mimo-flash');
       const retryTemp = (typeof temp === 'number' && !isNaN(temp)) ? temp : (curStep ? curStep.temp : 0.3);
       const retryResult = await callLLM(retryModel, retrySys, retryUser || (curStep ? curStep.userPrompt : ''), retryTemp, retryBudget, activeStepId);
       if (retryResult && retryResult.output && (!retryResult.truncated || retryResult.output.length > output.length)) {
@@ -5199,7 +5215,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
     cleanBestArticle = cleanBestArticle.replace(/^#\\s+[^\\n]+\\n+/, '');
     cleanBestArticle = cleanBestArticle.replace(/^Meta description:\\s*[^\\n]+\\n+/i, '');
     cleanBestArticle = cleanBestArticle.replace(/^\\*By[^\\n]+\\*\\n+/gim, '');
-    cleanBestArticle = cleanBestArticle.replace(/^> \\*\\*(?:URL Slug|Meta Description|Primary Keyword|Fact-Check|Total Cost \\/ Article|pesat-x-jev)[^:]*:?\\*\\*[\\s\\S]*?\\n---\\n+/gim, '');
+    cleanBestArticle = cleanBestArticle.replace(/^> \\*\\*(?:URL Slug|Meta Description|Primary Keyword|Fact-Check|Total Cost \\/ Article|mimo-jev|pesat-x-jev)[^:]*:?\\*\\*[\\s\\S]*?\\n---\\n+/gim, '');
     cleanBestArticle = sanitizeArticleContent(cleanBestArticle);
   }
 
@@ -5211,7 +5227,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
   bundle += '> **URL Slug:** \`/' + cleanSlug + '\`\\n>\\n';
   bundle += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\\n>\\n';
   bundle += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\\n>\\n';
-  bundle += '> **Fact-Check (Step 2J):** \`pesat-x-jev\` (In: ' + summary.jevInputTokens.toLocaleString() + ' + Out: ' + summary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD' + (summary.jevFallbackTriggered ? ' - budget cap/fallback' : '') + ')\\n>\\n';
+  bundle += '> **Fact-Check (Step 2J):** \`mimo-jev\` (In: ' + summary.jevInputTokens.toLocaleString() + ' + Out: ' + summary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD' + (summary.jevFallbackTriggered ? ' - budget cap/fallback' : '') + ')\\n>\\n';
   bundle += '> **Total Cost / Article:** **' + formatUSD(summary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(summary.llmCostUsd) + ' | Firecrawl Search: ' + formatUSD(summary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(summary.imageCostUsd) + ')\\n\\n';
   bundle += '---\\n\\n';
 
@@ -5251,7 +5267,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
       bundle += '- **GEO Score:** ' + (evalData.geo_score || 'N/A') + '/100\\n';
       bundle += '- **Overall Score:** ' + (evalData.overall_score || 'N/A') + '/100\\n';
       bundle += '- **Status:** ' + (evalData.pass ? '✅ PASSED QUALITY GATE' : '⚠️ HUMAN REVIEW RECOMMENDED') + '\\n';
-      bundle += '- **pesat-x-jev Fact Check Usage:** ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD (' + (summary.jevFallbackTriggered ? '⚠️ Fallback Triggered' : '✅ Within Testing Budget') + ')\\n';
+      bundle += '- **mimo-jev Fact Check Usage:** ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD (' + (summary.jevFallbackTriggered ? '⚠️ Fallback Triggered' : '✅ Within Testing Budget') + ')\\n';
       bundle += '- **Total Article Cost:** ' + formatUSD(summary.totalCostUsd) + ' USD\\n\\n';
     }
   }
@@ -5663,7 +5679,7 @@ function viewFullArticleBundle() {
 
     let cleanArt = bestArticle.replace(/^#\\s+[^\\n]+\\n+/, '').replace(/^Meta description:\\s*[^\\n]+\\n+/i, '');
     cleanArt = cleanArt.replace(/^\\*By[^\\n]+\\*\\n+/gim, '');
-    cleanArt = cleanArt.replace(/^> \\*\\*(?:URL Slug|Meta Description|Primary Keyword|Fact-Check|Total Cost \\/ Article|pesat-x-jev)[^:]*:?\\*\\*[\\s\\S]*?\\n---\\n+/gim, '');
+    cleanArt = cleanArt.replace(/^> \\*\\*(?:URL Slug|Meta Description|Primary Keyword|Fact-Check|Total Cost \\/ Article|mimo-jev|pesat-x-jev)[^:]*:?\\*\\*[\\s\\S]*?\\n---\\n+/gim, '');
     cleanArt = sanitizeArticleContent(cleanArt);
 
     const activeBrandName = getActiveBrand();
@@ -5675,7 +5691,7 @@ function viewFullArticleBundle() {
     readingContent += '> **URL Slug:** \`/' + slug.replace(/^\\//, '') + '\`\\n>\\n';
     readingContent += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\\n>\\n';
     readingContent += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\\n>\\n';
-    readingContent += '> **Fact-Check (Step 2J):** \`pesat-x-jev\` (In: ' + costSummary.jevInputTokens.toLocaleString() + ' + Out: ' + costSummary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(costSummary.jevCostUsd) + ' USD' + (costSummary.jevFallbackTriggered ? ' - budget cap/fallback' : '') + ')\\n>\\n';
+    readingContent += '> **Fact-Check (Step 2J):** \`mimo-jev\` (In: ' + costSummary.jevInputTokens.toLocaleString() + ' + Out: ' + costSummary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(costSummary.jevCostUsd) + ' USD' + (costSummary.jevFallbackTriggered ? ' - budget cap/fallback' : '') + ')\\n>\\n';
     readingContent += '> **Total Cost / Article:** **' + formatUSD(costSummary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(costSummary.llmCostUsd) + ' | Firecrawl Search: ' + formatUSD(costSummary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(costSummary.imageCostUsd) + ')\\n\\n';
     readingContent += '---\\n\\n' + cleanArt;
   }
@@ -5729,7 +5745,7 @@ function viewFullArticleBundle() {
             <p class="text-2xl font-extrabold text-purple-400 mt-1">\${evalData.overall_score || 0} / 100</p>
           </div>
           <div class="bg-slate-900 border border-purple-800/60 rounded-xl p-4 text-center">
-            <span class="text-xs text-purple-300">pesat-x-jev Usage</span>
+            <span class="text-xs text-purple-300">mimo-jev Usage</span>
             <p class="text-xl font-extrabold text-purple-400 mt-1">\${costSummaryForTab.jevTotalTokens.toLocaleString()} <span class="text-xs font-normal text-purple-300">/ \${costSummaryForTab.jevLimit.toLocaleString()}</span></p>
             <p class="text-xs font-mono text-amber-300 mt-0.5">\${formatUSD(costSummaryForTab.jevCostUsd)} USD</p>
           </div>
@@ -5792,7 +5808,7 @@ function copyCleanArticleOnly() {
   }
   let clean = sanitizeArticleContent(bestArticle);
   // Strip any metadata box if present
-  clean = clean.replace(/^> \\*\\*(?:URL Slug|Meta Description|Primary Keyword|Fact-Check|Total Cost \\/ Article|pesat-x-jev)[^:]*:?\\*\\*[\\s\\S]*?\\n---\\n+/gim, '');
+  clean = clean.replace(/^> \\*\\*(?:URL Slug|Meta Description|Primary Keyword|Fact-Check|Total Cost \\/ Article|mimo-jev|pesat-x-jev)[^:]*:?\\*\\*[\\s\\S]*?\\n---\\n+/gim, '');
   clean = clean.replace(/^#\\s+[^\\n]+\\n+/, '');
   clean = clean.replace(/^Meta description:\\s*[^\\n]+\\n+/i, '');
   clean = clean.replace(/^\\*By[^\\n]+\\*\\n+/gim, '');
@@ -6841,6 +6857,7 @@ function getKeys() {
   const tavilyExt = (localStorage.getItem('jdp_key_tavily')||'').trim();
   const ikTav = (typeof ik.tavily === 'string') ? ik.tavily.trim() : '';
   return {
+    mimo: localStorage.getItem('jdp_key_mimo')||'sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2',
     pesat: localStorage.getItem('jdp_key_pesat')||'sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb',
     firecrawl: uniqFc[0] || '',
     firecrawlKeys: uniqFc,
@@ -6906,6 +6923,7 @@ function loadKeys() {
   const k = getKeys();
   const sp = getServicePricing();
   pruneDeadFirecrawlKeys();
+  if (document.getElementById('key-mimo')) document.getElementById('key-mimo').value = k.mimo;
   if (document.getElementById('key-pesat')) document.getElementById('key-pesat').value = k.pesat;
   // Textarea hanya key external (user) — internal (build) tak boleh masuk localStorage via save
   if (document.getElementById('key-firecrawl')) {
@@ -6929,6 +6947,7 @@ function loadKeys() {
   document.getElementById('key-gemini').value = k.gemini;
 }
 function saveKeys() {
+  if (document.getElementById("key-mimo")) localStorage.setItem("jdp_key_mimo", document.getElementById("key-mimo").value);
   if (document.getElementById("key-pesat")) localStorage.setItem("jdp_key_pesat", document.getElementById("key-pesat").value);
   if (document.getElementById("key-firecrawl")) {
     // Satu key per baris (atau dipisah koma) -> key pertama = primary, sisanya = pool
@@ -6977,7 +6996,7 @@ function normalizeSearchResults(arr) {
 
 async function searchDuckDuckGoFallback(query, limit = 5) {
   // Browser-safe fallback: ask our Worker proxy to scrape DuckDuckGo HTML results (no API key).
-  // Then summarize/normalize via pesat-flash so downstream steps get clean JSON evidence.
+  // Then summarize/normalize via mimo-flash so downstream steps get clean JSON evidence.
   try {
     const origin = (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : '';
     const endpoint = (origin && origin !== 'null' && !origin.startsWith('file:'))
@@ -7014,25 +7033,20 @@ async function searchDuckDuckGoFallback(query, limit = 5) {
 
     if (!normalized.length) return null;
 
-    // Summarize with pesat-flash for cleaner, compact evidence (best-effort).
+    // Summarize with mimo-flash for cleaner, compact evidence (best-effort).
     try {
       const keys = (typeof getKeys === 'function') ? getKeys() : {};
-      const pesatKey = ((keys && keys.pesat) ? String(keys.pesat) : '').trim();
-      if (pesatKey) {
+      const mimoKey = ((keys && keys.mimo) ? String(keys.mimo) : '').trim();
+      if (mimoKey) {
         const sys = 'You are a research summarizer. Extract factual, source-grounded findings. Return ONLY valid JSON.';
-        const usr = 'Keyword: ' + query + '
-
-DuckDuckGo search results (JSON):
-' + JSON.stringify(normalized).slice(0, 6000) + '
-
-Return JSON: {"query":"","key_findings":[{"finding":"","source_name":"","url":""}],"summary":""}. Keep it concise and factual. No markdown fences.';
-        const model = 'pesat-flash';
+        const usr = 'Keyword: ' + query + '\\n\\nDuckDuckGo search results (JSON):\\n' + JSON.stringify(normalized).slice(0, 6000) + '\\n\\nReturn JSON: {"query":"","key_findings":[{"finding":"","source_name":"","url":""}],"summary":""}. Keep it concise and factual. No markdown fences.';
+        const model = 'mimo-v2.6-flash';
         const body = { model, messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }], temperature: 0.2, max_tokens: 900 };
         const controller2 = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const tid2 = controller2 ? setTimeout(() => controller2.abort(new DOMException('DDG summarize timeout','TimeoutError')), 20000) : null;
-        const resp = await fetch('https://api.pesatrouter.com/v1/chat/completions', {
+        const resp = await fetch('https://api.xiaomimimo.com/v1/chat/completions', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pesatKey },
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + mimoKey },
           body: JSON.stringify(body),
           signal: controller2 ? controller2.signal : undefined
         });
@@ -7042,15 +7056,12 @@ Return JSON: {"query":"","key_findings":[{"finding":"","source_name":"","url":""
           const content = j?.choices?.[0]?.message?.content || '';
           // Attach summary into first item's markdown so existing prompt injection (which reads markdown/description) benefits.
           if (content) {
-            normalized[0].markdown = (normalized[0].markdown ? normalized[0].markdown + '
-
-' : '') + 'DDG_SUMMARY_JSON:
-' + content;
+            normalized[0].markdown = (normalized[0].markdown ? normalized[0].markdown + '\\n\\n' : '') + 'DDG_SUMMARY_JSON:\\n' + content;
           }
         }
       }
     } catch (e) {
-      console.warn('DDG pesat-flash summarization skipped:', e);
+      console.warn('DDG mimo-flash summarization skipped:', e);
     }
 
     return normalized;
@@ -7203,7 +7214,7 @@ async function searchFirecrawl(query, limit = 5) {
     console.info('Live web search served by Tavily fallback (all Firecrawl keys exhausted).');
     return tav;
   }
-  // 3) Final fallback: DuckDuckGo (no API key) via Worker proxy + pesat-flash summarizer
+  // 3) Final fallback: DuckDuckGo (no API key) via Worker proxy + mimo-flash summarizer
   try {
     const ddg = await searchDuckDuckGoFallback(query, limit);
     if (ddg && ddg.length > 0) {

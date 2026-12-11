@@ -16,14 +16,14 @@ async function main() {
     for (const node of full.nodes) {
       if (node.id === 'prepare_vars' && node.parameters && node.parameters.jsCode) {
         let code = node.parameters.jsCode;
-        // Force model to pesat-flash (policy: all text steps = pesat-flash)
-        code = code.replace(/model:\s*cfg\.model/g, "model: 'pesat-flash'");
+        // Force model to mimo-v2.6-flash wire name (policy: all text steps = mimo-flash)
+        code = code.replace(/model:\s*cfg\.model/g, "model: 'mimo-v2.6-flash'");
         node.parameters.jsCode = code;
         modified = true;
       }
       if (node.id === 'find_config' && node.parameters && node.parameters.jsCode) {
         let code = node.parameters.jsCode;
-        code = code.replace(/model:\s*step\[2\]/g, "model: 'pesat-flash'");
+        code = code.replace(/model:\s*(?:step\[2\]|\(\{'mimo-flash'[\s\S]{0,300}?\|\| step\[2\]\))/g, "model: 'mimo-v2.6-flash'");
         node.parameters.jsCode = code;
         modified = true;
       }
@@ -47,7 +47,7 @@ async function main() {
         headers
       });
 
-      console.log(`✅ [pesat-flash-only] Updated & Activated: ${full.name}`);
+      console.log(`✅ [mimo-flash-only] Updated & Activated: ${full.name}`);
     }
   }
 

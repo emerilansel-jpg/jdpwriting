@@ -4,6 +4,7 @@ const path = require('path');
 const N8N_URL = 'https://n8n.jetdigitalpro.com';
 const API_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1MmM0YmMyYS03YmUxLTQwYzktODRjMi1lOGNmYzEyMTliNWUiLCJpc3MiOiJuOG4iLCJhdWQiOiJwdWJsaWMtYXBpIiwianRpIjoiODViYzFiODQtMThmZC00MDM2LWE5ODQtMDNhNGYyYTE0NTA5IiwiaWF0IjoxNzg4OTQ0OTgyfQ.AfeoBd9QiZ6xI6XPL_prAjc9X4mktwqbzEqJuOOqjJY';
 const PESAT_API_KEY = 'sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb';
+const MIMO_API_KEY = 'sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2';
 
 async function api(endpoint, method = 'GET', body = null) {
   const opts = {
@@ -41,6 +42,21 @@ async function main() {
     });
   }
   console.log(`✅ PesatRouter Credential ID: ${pesatCred.id}`);
+
+  // 1b. Ensure MiMo Credential exists (active LLM engine for mimo-flash / mimo-jev)
+  let mimoCred = creds.data.find(c => c.name === 'mimo-api-key');
+  if (!mimoCred) {
+    console.log('Creating mimo-api-key credential...');
+    mimoCred = await api('/credentials', 'POST', {
+      name: 'mimo-api-key',
+      type: 'httpHeaderAuth',
+      data: {
+        name: 'Authorization',
+        value: `Bearer ${MIMO_API_KEY}`
+      }
+    });
+  }
+  console.log(`✅ MiMo Credential ID: ${mimoCred.id}`);
 
   // 2. Clean existing workflows if any
   console.log('\n🧹 Cleaning existing workflows...');

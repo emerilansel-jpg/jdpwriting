@@ -44,15 +44,15 @@ const input = inputItem.json || {};
 const cfg = {
   step_id: '1E',
   step_name: 'Generate Article',
-  model: 'pesat-flash',
+  model: 'mimo-v2.6-flash',
   temperature: 0.7,
   max_tokens: 5000,
   output_format: 'markdown',
   system_prompt: 'You are an expert SEO/GEO writer. Generate ~2000-word articles in American English with anti-detection techniques and professional human voice.',
   user_prompt: ${JSON.stringify(new1EPrompt)},
   enabled: true,
-  llm_url: 'https://api.pesatrouter.com/v1/chat/completions',
-  credential: 'pesatrouter-api-key',
+  llm_url: 'https://api.xiaomimimo.com/v1/chat/completions',
+  credential: 'mimo-api-key',
   output_variable: 'article'
 };
 
