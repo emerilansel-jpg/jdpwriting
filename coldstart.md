@@ -3,6 +3,23 @@
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
 > Status: **Production Ready** · Last Updated: **2026-12-16**
 >
+## 📌 TL;DR — Sesi 2026-12-16 (Step 2H: quote verbatim, putaran 2)
+
+**Masalah baru:** Quote 2H masih berupa parafrase walau kalimat asli ada di konteks. Contoh: quote tentang GEO arXiv yang menulis ulang kalimat "Through rigorous evaluation... up to 40% in generative engine responses." menjadi kalimat lain yang lebih panjang.
+
+**Akar masalah:** Guard lama memakai ambang coverage token >= 0.45. Saat parafrase lebih panjang dari kalimat sumber, coverage turun (contoh 0.33), sehingga guard gagal memilih kalimat sumber dan hanya menghapus tanda kutip. Jalur n8n Step 2H juga tidak punya guard sama sekali.
+
+**Fix:**
+- `enforceVerbatimQuotes()` di `admin-ui.html`: tambah stemming token ringan, token angka (mis. `40`), skor overlap + bonus angka, dan ambang lebih rendah (shared >= 4 dan coverage >= 0.25, atau overlap >= 0.38). Parafrase panjang sekarang diganti kalimat sumber verbatim.
+- Live n8n workflow `JDP Step 2H — Find & Embed Quotes` (`woEiRPyFMUZtGIXw`): node `parse_result` dipatch dengan guard yang sama (memakai `info_gain` + `serp_data` dari `prepare_vars`). Script: `_audit/patch-n8n-2h-guard.js`.
+- Test baru: kasus quote GEO arXiv di `_audit/test-2h-verbatim-quote.js` (6 cek PASS) dan cek guard live n8n di `_audit/test-n8n-2h-guard.js` (PASS).
+
+**Verifikasi:** `_audit/test-2h-verbatim-quote.js` 6/6 PASS (lokal + HTML live), `scripts/test-speed-quality-qa.js` 12/12 PASS, `_audit/test-n8n-2h-guard.js` PASS, worker build + embedded OK, `_audit/e2e-2h-quote-live.js` PASS di HTML live.
+
+**Deploy:** DONE 2026-12-16 06:59Z — Worker `jdp-pipeline-admin` deployed (469.761 bytes). Live n8n Step 2H workflow di-patch dan aktif.
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-16 (Step 2H: quote verbatim)
 
 **Masalah:** Quote di Step 2H sudah benar sumbernya, tapi isi quote tidak verbatim (model menulis parafrase di dalam tanda kutip).

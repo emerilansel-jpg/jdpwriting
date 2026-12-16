@@ -4,7 +4,7 @@ const vm = require('vm');
 
 console.log('=== 2H VERBATIM QUOTE GUARD TEST ===');
 
-const html = fs.readFileSync('admin-ui.html', 'utf8');
+const html = fs.readFileSync(process.env.HTML_FILE || 'admin-ui.html', 'utf8');
 const scripts = [...html.matchAll(/<script[\s\S]*?>([\s\S]*?)<\/script>/g)];
 const mainScript = scripts[scripts.length - 1][1];
 
@@ -61,5 +61,13 @@ vm.runInContext("stepOutputs['1B'] = " + JSON.stringify(source) + "; stepOutputs
 const integrated = context.sanitizeArticleContent(paraphraseArticle);
 assert(integrated.includes('> "According to a 2023 review in the Journal of Sleep Research, slow breathing before bed reduced sleep onset latency by about 15 minutes in healthy adults."'), 'sanitizeArticleContent must enforce verbatim quote from stepOutputs 1B');
 console.log('5. sanitizeArticleContent integration: PASS');
+
+// 6. Long paraphrase with 40% claim must be replaced by the exact source sentence (user report)
+const geoSource = 'Source: arXiv (https://arxiv.org/abs/2311.09735)\n"Through rigorous evaluation, we demonstrate that GEO can boost visibility by up to 40% in generative engine responses."';
+const geoArticle = '## GEO\n> "Optimization methods can raise a source\'s visibility in generative engine responses by up to 40%; adding citations, quotations from relevant sources, and statistics helped most." — **Aggarwal et al.**, [*GEO: Generative Engine Optimization (arXiv:2311.09735)*](https://arxiv.org/abs/2311.09735), 2023';
+const geoFixed = context.enforceVerbatimQuotes(geoArticle, geoSource);
+assert(geoFixed.includes('> "Through rigorous evaluation, we demonstrate that GEO can boost visibility by up to 40% in generative engine responses."'), 'Long paraphrase must be replaced with exact 40% source sentence, got: ' + geoFixed);
+assert(geoFixed.includes('— **Aggarwal et al.**, [*GEO: Generative Engine Optimization (arXiv:2311.09735)*](https://arxiv.org/abs/2311.09735), 2023'), 'Inline attribution and source link must be preserved');
+console.log('6. Long paraphrase replaced with exact source sentence: PASS');
 
 console.log('2H VERBATIM QUOTE TEST: PASS');

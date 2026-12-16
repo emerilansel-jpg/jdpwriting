@@ -3647,7 +3647,17 @@ function enforceVerbatimQuotes(text, sourceText) {
     .toLowerCase();
 
   const stop = new Set(['the','and','that','this','with','from','for','are','was','were','have','has','had','not','but','its','their','they','you','your','can','will','would','could','should','about','into','than','then','them','these','those','such','also','more','most','very','some','when','what','which','who','how','why','been','being','over','under','after','before','between','while','where','a','an','of','to','in','on','at','by','as','is','it','or','be','if','do','does','did']);
-  const tokens = (s) => (normalize(s).match(/[a-z0-9]+(?:'[a-z]+)?/g) || []).filter(t => t.length > 2 && !stop.has(t));
+  const stem = (t) => {
+    let x = t;
+    if (x.length > 4 && x.endsWith('ies')) x = x.slice(0, -3) + 'y';
+    else if (x.length > 5 && x.endsWith('ing')) x = x.slice(0, -3);
+    else if (x.length > 4 && x.endsWith('ed')) x = x.slice(0, -2);
+    else if (x.length > 4 && x.endsWith('es')) x = x.slice(0, -2);
+    else if (x.length > 3 && x.endsWith('s') && !x.endsWith('ss')) x = x.slice(0, -1);
+    if (x.length > 3 && x.endsWith('e')) x = x.slice(0, -1);
+    return x;
+  };
+  const tokens = (s) => (normalize(s).match(/[a-z0-9]+(?:'[a-z]+)?/g) || []).map(t => t.replace(/'s$/, '')).filter(t => (t.length > 2 || /\\d/.test(t)) && !stop.has(t)).map(stem);
 
   const normSource = normalize(sourceText);
   if (!normSource) return text;
@@ -3667,17 +3677,30 @@ function enforceVerbatimQuotes(text, sourceText) {
     .filter(c => c.tokens.size >= 4);
 
   const pickBest = (quote) => {
-    const qSet = new Set(tokens(quote));
+    const qTokens = tokens(quote);
+    const qSet = new Set(qTokens);
     if (qSet.size < 3) return null;
+    const qNums = new Set(qTokens.filter(t => /\\d/.test(t)));
     let best = null;
     let bestScore = 0;
     for (const c of candidates) {
       let shared = 0;
-      for (const t of qSet) if (c.tokens.has(t)) shared++;
+      let sharedNums = 0;
+      for (const t of qSet) {
+        if (c.tokens.has(t)) {
+          shared++;
+          if (/\\d/.test(t)) sharedNums++;
+        }
+      }
+      if (shared < 3) continue;
       const coverage = shared / qSet.size;
       const dice = (2 * shared) / (qSet.size + c.tokens.size);
-      const score = coverage * 0.7 + dice * 0.3;
-      if (shared >= 3 && coverage >= 0.45 && score > bestScore) {
+      const overlap = shared / Math.min(qSet.size, c.tokens.size);
+      const numericBonus = (qNums.size > 0 && sharedNums === qNums.size) ? 0.15 * sharedNums : 0;
+      const qualifies = (shared >= 4 && (coverage >= 0.25 || overlap >= 0.38)) || (shared >= 3 && coverage >= 0.45);
+      if (!qualifies) continue;
+      const score = coverage * 0.5 + dice * 0.2 + overlap * 0.3 + numericBonus;
+      if (score > bestScore) {
         bestScore = score;
         best = c;
       }
