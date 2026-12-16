@@ -3,6 +3,22 @@
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
 > Status: **Production Ready** · Last Updated: **2026-12-16**
 >
+## 📌 TL;DR — Sesi 2026-12-16 (Step 2E: FAQ H3 tanpa Q:/A:)
+
+**Masalah:** Pertanyaan FAQ Step 2E tidak tampil sebagai heading H3 dan masih diawali `Q:`/`A:`.
+
+**Akar masalah:** Output live 2E berupa FAQPage JSON (`mainEntity`), tetapi `mergeFaqIntoArticle()` hanya membaca `faqs`/`questions`/`faq`/`faq_items`, sehingga FAQ 2E tidak pernah masuk ke artikel. FAQ dari 1E tetap tampil dengan format `Q:`/`A:`. Prompt 2E juga tidak melarang prefix itu.
+
+**Fix (`admin-ui.html`, `worker-deploy/worker.js`):**
+- Prompt 2E: wajib JSON `{"faqs":[...],"schema":...}`, tanya tanpa `Q:`, jawab tanpa `A:`, dan tanya dirender sebagai H3 (`###`).
+- `mergeFaqIntoArticle()`: baca `mainEntity` FAQPage, tambah `normalizeFaqMarkdown()` yang mengubah `Q:`/`**Q:**` menjadi `###` dan membuang `A:`/`**A:**`.
+- `sanitizeArticleContent()`: normalisasi sisa FAQ `Q:`/`A:` dari 1E.
+- Test baru: `_audit/test-2e-faq-h3.js` (5 cek PASS).
+
+**Verifikasi:** `_audit/test-2e-faq-h3.js` 5/5 PASS, `scripts/test-speed-quality-qa.js` 12/12 PASS, worker build OK (475.399 bytes), embedded script OK. Belum di-deploy.
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-16 (Step 2H: quote verbatim, putaran 2)
 
 **Masalah baru:** Quote 2H masih berupa parafrase walau kalimat asli ada di konteks. Contoh: quote tentang GEO arXiv yang menulis ulang kalimat "Through rigorous evaluation... up to 40% in generative engine responses." menjadi kalimat lain yang lebih panjang.

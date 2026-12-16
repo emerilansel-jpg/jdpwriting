@@ -1357,8 +1357,8 @@ const STEPS = [
     systemPrompt:'You are a ruthless editor. Remove all filler words and redundant phrases while maintaining a crisp 7th-grade reading level. Keep all facts, numbers, entities, headings, substantive content.',
     userPrompt:'Remove all filler and redundant phrases from {{article}}. Keep facts, numbers, entities, headings. Cut: It is important to note that, In order to - to, Due to the fact that - because, Regardless of the fact that - although, For all intents and purposes (delete), Quite, rather, somewhat, very, really, actually, simply, just, literally, In my opinion, I believe that, It seems that, There is/There are at start (rewrite), The reason why is because - because, Each and every - each/every, Completely eliminate/totally remove - one word, Past history/future plans/end result/free gift. Use contractions. Break up long sentences to maintain an accessible 7th-grade reading level (average 12–15 words per sentence). Write with varied, natural sentence structures. Occasional conversational flow is good, but NEVER force sentences to start with \\'And\\', \\'But\\', or \\'So\\'. No parallel triples. Brand is {{brand_name}} in CTA only (never \\'by {{brand_name}} standards\\'). STRICT FORMAT RULE: Ensure content consists exclusively of clean prose, markdown tables, blockquotes, and lists. Completely remove or convert any ASCII diagrams, box chains, arrows (↓, →), or faux diagram code blocks into clean numbered lists or standard paragraphs. STRUCTURAL CUTS (humanizer — apply silently, never mention): also remove a final one-line sentence that only restates the paragraph before it; staged openers (Let\\'s dive in, Here\\'s the thing, Honestly, The truth is, Let\\'s be honest); "not X but Y" contrast pairs; deep-sayings (at its core, the real question is, fundamentally); arguing-with-no-one lines (To be clear, Don\\'t get me wrong, This isn\\'t about); forced triads of parallel items where the meaning does not need three; two consecutive sentences starting with the same word; em dashes and en dashes (rewrite with period, comma, or parentheses); shallow -ing riders (highlighting, underscoring, ensuring, reflecting) bolted onto facts; inflated-significance lines (marks a pivotal moment, stands as a testament, the future looks bright). Every sentence that survives must add something the reader did not already have. Return full cleaned article in Markdown.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
   { id:'2E', name:'FAQ Generation', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — PAA-optimized FAQ section & schema', n8nId:'CHNVQ7ONQmkQBshi', enabled:true,
-    systemPrompt:'You are an FAQ generator. Create 5 Q&A pairs that are NOT found in the article itself.',
-    userPrompt:'Create 5 Q&A pairs for keyword {{keyword}}. Rules: {{article}} is ONLY for context. Answers must NOT come from article (general knowledge). Integrate relevant search entities naturally into clear, conversational answers. STRICT MINIMAL BOLDING RULE: DO NOT bold any keywords, tool names, or technical terms inside FAQ answers. Keep all FAQ text as clean, unbolded prose. Return with markdown and valid FAQPage JSON markup for schema.', temp:0.4, maxTokens:1200, outputFormat:'json' },
+    systemPrompt:'You are an FAQ generator. Create 5 Q&A pairs that are NOT found in the article itself. Write each question as plain question text (no "Q:" prefix) and each answer as plain prose (no "A:" prefix).',
+    userPrompt:'Create 5 Q&A pairs for keyword {{keyword}}. Rules: {{article}} is ONLY for context. Answers must NOT come from article (general knowledge). Integrate relevant search entities naturally into clear, conversational answers. STRICT MINIMAL BOLDING RULE: DO NOT bold any keywords, tool names, or technical terms inside FAQ answers. Keep all FAQ text as clean, unbolded prose. FORMAT RULE (CRITICAL): each question is rendered as an H3 heading (###) in the article, so write ONLY the question text WITHOUT any "Q:" or "Q1:" prefix. Write ONLY the answer text WITHOUT any "A:" or "Answer:" prefix. Return ONLY valid JSON with this shape: {"faqs":[{"question":"...","answer":"..."}],"schema":{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"...","acceptedAnswer":{"@type":"Answer","text":"..."}}]}}. The schema.mainEntity array must match the faqs array.', temp:0.4, maxTokens:1200, outputFormat:'json' },
   { id:'2F', name:'Conclusion Optimizer', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Conclusion + CTA strengthening', n8nId:'NGApku8EU8R6I0zY', enabled:true,
     systemPrompt:'You are an Expert Content Strategist and Conversion Copywriter who crafts engaging, action-driven article conclusions. You NEVER use generic headings like "## Conclusion" or "## Summary".',
     userPrompt:'Optimize conclusion for \\'{{keyword}}\\' using article: {{article}} | CTA: {{cta}} | Brand: {{brand_name}}. Output Task 1 then Task 2.\\n\\nTask 1 — Rewritten conclusion (Markdown only, no commentary):\\nHeading: Engaging H2 heading reflecting topic and action (e.g. \\'## Wrapping Up: Keeping Your {{keyword}} Healthy\\' or \\'## Final Takeaways: Long-Term Success\\'). NEVER write \\'## Conclusion\\', \\'## In Conclusion\\', or \\'## Summary\\'.\\nParagraph 1 (max 70w): start directly with reader\\'s core challenge or frustration, address \\'you\\', include 3 key actionable takeaways woven naturally into sentences (no robotic First/Second/Third), end with natural pivot to solution.\\nParagraph 2 (max 50w): include CTA as empowering next step, mentioning publishing brand \\'{{brand_name}}\\' naturally as the platform or team providing the comprehensive guide or resource. If mentioning brand, use \\'{{brand_name}}\\' strictly as the platform providing the resource (never write \\'by {{brand_name}} standards\\').\\nTotal: 120 words max.\\n\\nAnti-bot: no em-dashes/semicolons, use commas/periods only, natural contractions (don\\'t, it\\'s, you\\'re, that\\'s), no trio (X, Y, Z), no metaphors/poetry, sentence variety (medium 12-18w then short blunt 5-8w).\\n\\nBanned: It\\'s important to note that, When it comes to, Let\\'s dive in, In conclusion, Conclusion, That said, Here\\'s the thing, The truth is, Not only… but also, tends to, simply, just, actually, absolutely, crucial, vital, robust, leverage, delve, landscape, realm, testament, seamless, moreover, arguably.\\n\\nTask 2 — Comparison table (after blank line):\\n| Metric | Original | Rewritten |\\n| SEO/GEO score (1-10) | X | Y |\\n| Reader helpfulness (1-10) | X | Y |\\n| Better version | — | Original/Rewritten |\\nThen 3-5 bullet reasons below table focusing on clarity, human voice, conversion, anti-bot rules, SEO/GEO.\\n\\nAnti-AI structure (humanizer): no "not X but Y" contrast; no one-line closer that repeats the previous sentence; no staged opener (Let\\'s be honest, Here\\'s the thing, The truth is, Honestly); no "at its core" / "the real question is"; no "To be clear" / "Don\\'t get me wrong"; no two consecutive sentences starting with the same word; no shallow -ing rider (underscoring, highlighting, reflecting) bolted onto a fact; end on the last concrete takeaway, not a slogan.\\n\\nSelf-check: heading no colon, not generic conclusion, two paragraphs only, ≤120w, no em-dashes/semicolons, contractions present, no trio, no metaphors, sentence variety, CTA in P2, no banned phrases, no not-X-but-Y, no one-line restated closer, no staged opener.', temp:0.6, maxTokens:400, outputFormat:'markdown' },
@@ -3297,25 +3297,42 @@ function mergeIntroIntoArticle(article, introText) {
   return header + '\\n\\n' + cleanIntro + '\\n' + postH2;
 }
 
+// ponytail: Normalize FAQ markdown so questions are H3 headings and Q:/A: prefixes are removed.
+function normalizeFaqMarkdown(md) {
+  if (!md) return '';
+  return String(md)
+    .replace(/\\r\\n/g, '\\n')
+    .replace(/^(#{3,6})\\s*(?:\\*\\*)?Q(?:\\s*\\d+)?\\s*[:.)-]\\s*(?:\\*\\*)?\\s*/gim, '$1 ')
+    .replace(/^[ \\t]*(?:\\*\\*)?Q(?:\\s*\\d+)?\\s*[:.)-]\\s*(?:\\*\\*)?\\s*(.+)$/gim, '### $1')
+    .replace(/^[ \\t]*(?:\\*\\*)?A(?:\\s*\\d+)?\\s*[:.)-]\\s*(?:\\*\\*)?\\s*/gim, '')
+    .trim();
+}
+
 // ponytail: Seamlessly stitches Step 2E PAA FAQ section into article body.
 function mergeFaqIntoArticle(article, faqOutput) {
   if (!article || !faqOutput) return article;
   let faqMd = '';
   const parsed = safeParseJSON(faqOutput);
   if (parsed && typeof parsed === 'object') {
-    const list = Array.isArray(parsed) ? parsed : (parsed.faqs || parsed.questions || parsed.faq_items || parsed.faq || []);
+    const list = Array.isArray(parsed) ? parsed : (parsed.faqs || parsed.questions || parsed.faq_items || parsed.faq || parsed.mainEntity || []);
     if (Array.isArray(list) && list.length > 0) {
-      faqMd = '## Frequently Asked Questions\\n\\n' + list.map(item => {
-        const q = item.question || item.q || '';
-        const a = item.answer || item.a || '';
-        return \`### \${q.replace(/^#+\\s*/, '')}\\n\${a}\`;
-      }).join('\\n\\n');
+      const items = list.map(item => {
+        if (!item || typeof item !== 'object') return '';
+        const rawQ = item.question || item.q || item.name || '';
+        let rawA = item.answer || item.a || '';
+        if (!rawA && item.acceptedAnswer) rawA = typeof item.acceptedAnswer === 'string' ? item.acceptedAnswer : (item.acceptedAnswer.text || '');
+        const q = normalizeFaqMarkdown(String(rawQ)).replace(/^#+\\s*/, '').trim();
+        const a = normalizeFaqMarkdown(String(rawA)).trim();
+        if (!q) return '';
+        return \`### \${q}\\n\${a}\`.trim();
+      }).filter(Boolean);
+      if (items.length > 0) faqMd = '## Frequently Asked Questions\\n\\n' + items.join('\\n\\n');
     }
   }
   if (!faqMd && typeof faqOutput === 'string') {
     const mdMatch = faqOutput.match(/^(?:#{2,3}\\s+.*(?:FAQ|Frequently Asked Questions)[\\s\\S]*)/im);
-    if (mdMatch) faqMd = mdMatch[0].trim();
-    else if (faqOutput.includes('###') || faqOutput.includes('**Q:')) faqMd = '## Frequently Asked Questions\\n\\n' + faqOutput.trim();
+    if (mdMatch) faqMd = normalizeFaqMarkdown(mdMatch[0].trim());
+    else if (/###/.test(faqOutput) || /(?:^|\\n)\\s*(?:\\*\\*)?Q(?:\\s*\\d+)?\\s*[:.)-]/i.test(faqOutput)) faqMd = '## Frequently Asked Questions\\n\\n' + normalizeFaqMarkdown(faqOutput.trim());
   }
   if (!faqMd) return article;
 
@@ -3753,6 +3770,12 @@ function sanitizeArticleContent(text) {
 
   // Strip leading numbers from headings (e.g. "## 1. Title" -> "## Title", "### 2) Title" -> "### Title", "## Section 1: Title" -> "## Title")
   text = text.replace(/^(#{1,6})\\s*(?:(?:Section|Step|Bagian)\\s+)?(?:\\d+\\.|\\d+\\)|\\d+\\s*[-–—]|\\d+\\:)\\s*/gim, '$1 ');
+
+  // Normalize FAQ Q&A format: "Q: ..." -> "### ...", strip "A:"/"**A:**" prefixes
+  text = text
+    .replace(/^(#{3,6})\\s*(?:\\*\\*)?Q(?:\\s*\\d+)?\\s*[:.)-]\\s*(?:\\*\\*)?\\s*/gim, '$1 ')
+    .replace(/^[ \\t]*(?:\\*\\*)?Q(?:\\s*\\d+)?\\s*[:.)-]\\s*(?:\\*\\*)?\\s*(.+)$/gim, '### $1')
+    .replace(/^[ \\t]*(?:\\*\\*)?A(?:\\s*\\d+)?\\s*[:.)-]\\s*(?:\\*\\*)?\\s*/gim, '');
 
   // Convert any code blocks containing arrow diagrams into numbered lists
   text = text.replace(/\`\`\`(?:[a-zA-Z]*\\n)?([\\s\\S]*?)\`\`\`/g, (match, code) => {
