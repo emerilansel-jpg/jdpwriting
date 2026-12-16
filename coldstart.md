@@ -3,6 +3,21 @@
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
 > Status: **Production Ready** · Last Updated: **2026-12-16**
 >
+## 📌 TL;DR — Sesi 2026-12-16 (Step 2H: quote verbatim)
+
+**Masalah:** Quote di Step 2H sudah benar sumbernya, tapi isi quote tidak verbatim (model menulis parafrase di dalam tanda kutip).
+
+**Fix (`admin-ui.html`, `worker-deploy/worker.js`):**
+- Prompt 2H: tambah `VERBATIM COPY RULE` — salin kata-per-kata satu kalimat dari Research Context; jika tidak ada kalimat yang bisa disalin, pakai parafrase tanpa tanda kutip. System prompt ikut mewajibkan word-for-word.
+- Guard deterministik `enforceVerbatimQuotes()` dipanggil dari `sanitizeArticleContent()`: quote blockquote dicek ke `stepOutputs['1B']` + `stepOutputs['1A']`. Jika sudah verbatim, biarkan. Jika parafrase, ganti dengan kalimat sumber terdekat yang verbatim. Jika tidak ada yang cocok, hapus tanda kutip (jadi parafrase, bukan quote palsu).
+- `_audit/test-2h-verbatim-quote.js`: 5 cek PASS.
+
+**Verifikasi:** `_audit/test-2h-verbatim-quote.js` PASS, `scripts/test-speed-quality-qa.js` 12/12 PASS, worker build OK, embedded script OK.
+
+**Deploy:** DONE 2026-12-16 05:28Z — Worker `jdp-pipeline-admin` deployed (468.658 bytes); PROMPTS sheet `A2:J25` 24 row di-sync.
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-16 (Riwayat artikel tidak tersimpan)
 
 **Masalah:** Artikel tidak masuk ke riwayat penulisan artikel (History).

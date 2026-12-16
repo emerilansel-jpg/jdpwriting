@@ -1366,8 +1366,8 @@ const STEPS = [
     systemPrompt:'You are an SEO/GEO content editor. Generate comparison/data tables and insert after first H2.',
     userPrompt:'Add table to article about \\'{{keyword}}\\': {{article}}. Return FULL modified article.\\n\\nTable: 3-5 columns, ≥3 data rows, relevant to keyword (comparison, data, timeline, ranking). Every claim/number should reference the source institution or study by name. Do NOT invent hyperlinks — write [Source Name, Year] as plain text. URLs will be added in Phase 4.\\nSTATISTICS INTEGRITY: Only include specific numbers that appear in the article text or research context. NEVER invent precise percentages, fold-risks, or exact figures to fill table cells. If a precise number is not available, describe the finding qualitatively (e.g. "Higher risk" instead of "54% higher risk"). Insert immediately after first H2. If no H2, insert after H1 with comment <!-- No H2 found – table after H1 -->.\\n\\nAnti-detection: no banned phrases/words, contractions natural, avoid parallel triples in cells, cells mostly 5-12 words, be direct.\\nStrict format rule: Standard Markdown table only (| Col 1 | Col 2 |). Never use ASCII box art, unicode arrows, or code block diagrams.\\n\\nBanned: It\\'s important to note that, When it comes to, Let\\'s dive in, In conclusion, That said, Here is how, The truth is, Not only… but also, tends to, simply, just, actually, crucial, vital, robust, leverage.\\n\\nBanned words: delve, tapestry, landscape, realm, embark, excels, pivotal, moreover, arguably, notably, resonate, foster, endeavor, truly, very, really, quite.\\n\\nSelf-check: 3-5 columns, ≥3 rows, every number hyperlinked, no homepage links, inserted after first H2, no banned words/phrases, output full article only.', temp:0.4, maxTokens:8000, outputFormat:'markdown' },
   { id:'2H', name:'Find & Embed Quotes', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Expert quotes + citations', n8nId:'woEiRPyFMUZtGIXw', enabled:true,
-    systemPrompt:'You are an expert editorial researcher and citation specialist who strengthens E-E-A-T with real, verifiable citations. You embed authentic verbatim quotes and natural source attributions grounded in the research context. You NEVER spam "According to", NEVER hyperlink to journal issue/catalog pages, and NEVER exceed 3-5 total external links across the article.',
-    userPrompt:'Add 2-3 verifiable citations to this article about \\'{{keyword}}\\'.\\n\\nArticle:\\n{{article}}\\n\\nResearch Context (Verified Sources & Data):\\n{{info_gain}}\\n{{serp_data}}\\n\\nCITATION FORMATS:\\n\\nTYPE A — MANDATORY VERBATIM QUOTE (Include 1 to 2 in article):\\n> "[Authentic quote, key finding, or direct statement from research context or expert consensus]"\\n> — **[Author Name / Authority Institution]**, [*[Publication / Organization Title]*](URL), Year\\n\\nTYPE B — NATURAL PARAPHRASED CITATION (Varied phrasing, NEVER spam "According to"):\\n- Data-led: "Trial data from [Author/Org (Year)] shows that [finding]."\\n- Action-led: "[Institution (Year)] guidelines advise that [finding]."\\n- Parenthetical: "[Statement or finding] ([Author/Org, Year])."\\n- Attribution verb: "In a [Year] review, [Institution] observed that [finding]."\\n\\nSTRICT RULES:\\n1. MANDATORY VERBATIM QUOTES WITH SOURCE LINK: Article MUST include 1–2 authentic verbatim quotes in blockquotes using quotation marks. The attribution line MUST include a clickable markdown link to the verified source URL from Research Data/Firecrawl or Wikipedia on the publication/source title. BANNED IN BLOCKQUOTES: NEVER write "> According to [Source]..." inside blockquotes.\\n2. ANTI-SPAM "ACCORDING TO": The phrase "According to" must appear at most ONCE in the entire article. Use natural varied phrasing.\\n3. EXTERNAL LINKS CAP (MAX 3–5 IN ENTIRE ARTICLE):\\n   - Only add a markdown hyperlink [Source](URL) if the URL is a verified live link from the Research Context (Firecrawl) or a canonical Wikipedia entity (https://en.wikipedia.org/wiki/... with parens encoded as %28 %29).\\n   - If citing an authority or study without a confirmed live URL, cite as PLAIN TEXT: [Institution (Year)] — DO NOT construct fake URLs, deep PDF paths, or unverified subdirectories.\\n   - FORBIDDEN: NEVER link to journal catalog/issue pages (e.g. tandfonline.com/loi/..., academic.oup.com/aob, frontiersin.org/journals/...). Mention as plain text.\\n   - Total external links in the entire article must NOT exceed 3–5.\\n4. BRAND INTEGRITY: \\'JetDigitalPro\\' in CTA only. Never insert \\'by JetDigitalPro standards\\'.\\n5. CONCLUSION PRESERVATION: Maintain engaging contextual conclusion heading (never allow generic \\'## Conclusion\\').\\n6. NO FAKE NUMBERS: Do NOT invent statistical percentages (e.g. "over 60%").\\n7. STRICT MINIMAL BOLDING: Do NOT add bolding to random words or technical terms.\\n8. Return the FULL revised article in Markdown. Standard text, blockquotes, tables, and lists only. No ASCII diagrams, flowchart arrows, or numbered headings.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
+    systemPrompt:'You are an expert editorial researcher and citation specialist who strengthens E-E-A-T with real, verifiable citations. You embed authentic verbatim quotes and natural source attributions grounded in the research context. Every quote MUST be copied word-for-word from one sentence in the research context; if no exact sentence exists, paraphrase without quotation marks. You NEVER spam "According to", NEVER hyperlink to journal issue/catalog pages, and NEVER exceed 3-5 total external links across the article.',
+    userPrompt:'Add 2-3 verifiable citations to this article about \\'{{keyword}}\\'.\\n\\nArticle:\\n{{article}}\\n\\nResearch Context (Verified Sources & Data):\\n{{info_gain}}\\n{{serp_data}}\\n\\nCITATION FORMATS:\\n\\nTYPE A — MANDATORY VERBATIM QUOTE (Include 1 to 2 in article):\\nVERBATIM COPY RULE (CRITICAL): The text inside quotation marks MUST be copied WORD-FOR-WORD from ONE sentence or contiguous phrase in the Research Context below. Do NOT paraphrase, shorten, merge sentences, or change grammar/punctuation. Before writing a blockquote, verify that the exact quoted text appears character-for-character in Research Context. If no sentence can be copied exactly, do NOT invent or rewrite a quote; use TYPE B paraphrase citation without quotation marks instead.\\n> "[Exact sentence copied from Research Context]"\\n> — **[Author Name / Authority Institution]**, [*[Publication / Organization Title]*](URL), Year\\n\\nTYPE B — NATURAL PARAPHRASED CITATION (Varied phrasing, NEVER spam "According to"):\\n- Data-led: "Trial data from [Author/Org (Year)] shows that [finding]."\\n- Action-led: "[Institution (Year)] guidelines advise that [finding]."\\n- Parenthetical: "[Statement or finding] ([Author/Org, Year])."\\n- Attribution verb: "In a [Year] review, [Institution] observed that [finding]."\\n\\nSTRICT RULES:\\n1. MANDATORY VERBATIM QUOTES WITH SOURCE LINK: Article MUST include 1–2 authentic verbatim quotes in blockquotes using quotation marks. VERBATIM CHECK: The quoted text must match the Research Context word-for-word; a paraphrased quote inside quotation marks is forbidden. If no verbatim sentence exists, use a TYPE B paraphrase citation without quotation marks. The attribution line MUST include a clickable markdown link to the verified source URL from Research Data/Firecrawl or Wikipedia on the publication/source title. BANNED IN BLOCKQUOTES: NEVER write "> According to [Source]..." inside blockquotes.\\n2. ANTI-SPAM "ACCORDING TO": The phrase "According to" must appear at most ONCE in the entire article. Use natural varied phrasing.\\n3. EXTERNAL LINKS CAP (MAX 3–5 IN ENTIRE ARTICLE):\\n   - Only add a markdown hyperlink [Source](URL) if the URL is a verified live link from the Research Context (Firecrawl) or a canonical Wikipedia entity (https://en.wikipedia.org/wiki/... with parens encoded as %28 %29).\\n   - If citing an authority or study without a confirmed live URL, cite as PLAIN TEXT: [Institution (Year)] — DO NOT construct fake URLs, deep PDF paths, or unverified subdirectories.\\n   - FORBIDDEN: NEVER link to journal catalog/issue pages (e.g. tandfonline.com/loi/..., academic.oup.com/aob, frontiersin.org/journals/...). Mention as plain text.\\n   - Total external links in the entire article must NOT exceed 3–5.\\n4. BRAND INTEGRITY: \\'JetDigitalPro\\' in CTA only. Never insert \\'by JetDigitalPro standards\\'.\\n5. CONCLUSION PRESERVATION: Maintain engaging contextual conclusion heading (never allow generic \\'## Conclusion\\').\\n6. NO FAKE NUMBERS: Do NOT invent statistical percentages (e.g. "over 60%").\\n7. STRICT MINIMAL BOLDING: Do NOT add bolding to random words or technical terms.\\n8. Return the FULL revised article in Markdown. Standard text, blockquotes, tables, and lists only. No ASCII diagrams, flowchart arrows, or numbered headings.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
   { id:'2I', name:'EEAT+HCU+EAV Analysis', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Deep-dive EEAT+HCU+EAV structural analysis', n8nId:'tXtGtTTXClJ5zFr8', enabled:true,
     systemPrompt:'You are a Google Search Quality Evaluator with deep expertise in E-E-A-T, Helpful Content Updates, and Entity-Awareness Validation. You perform methodical, specific, actionable analysis.',
     userPrompt:'Perform a comprehensive EEAT+HCU+EAV analysis on this article about \\'{{keyword}}\\'. Analyze every dimension based on the provided article text.\\n\\nArticle:\\n{{article}}\\n\\nSERP Context:\\n{{serp_data}}\\n\\nEEAT (7 params, score 0-10): 1) Experience signals — first-hand evidence, case studies, testing data. 2) Expertise markers — credentials, depth, technical accuracy, nuance. 3) Authority building — citations, expert quotes, authoritative sources. 4) Trustworthiness — factual accuracy, transparency, bias check. 5) YMYL compliance — medical/financial safety warnings, disclaimers. 6) Content freshness — dated info, currency of sources. 7) Original research — unique data, primary analysis, surveys.\\n\\nHCU (8 params, score 0-10): 1) Search intent match — perfectly answers query? 2) Comprehensive coverage — depth vs breadth balance. 3) First-hand experience — real expertise, not regurgitation. 4) Depth vs surface-level — avoids shallow explanations. 5) No AI-fluff or filler — every sentence adds value. 6) Practical applicability — actionable advice, not just theory. 7) Clear authorship — byline, about section signals. 8) No misleading claims — all claims supported by evidence.\\n\\nEAV (5 params, score 0-10): 1) Entity salience — named entities present and relevant. 2) Semantic triples (SPO) — subject-predicate-object structure. 3) Knowledge graph alignment — topics match known KG entities. 4) Contextual relevance — entities support main topic strongly. 5) Cross-entity relationships — meaningful connections between entities.\\n\\nReturn JSON: eeat:{scores:{param:score},total,percentage}, hcu:{scores:{param:score},total,percentage}, eav:{scores:{param:score},total,percentage}, gaps:[{category,parameter,issue,severity,fix_suggestion}], strengths:[], weaknesses:[], priority_fixes:[], entity_report:{main_entities:[],entity_coverage,missing_kg_entities:[]}.', temp:0.2, maxTokens:2500, outputFormat:'json' },
@@ -3634,6 +3634,85 @@ function formatWikipediaReferences(text, fcSources = []) {
   return cleanText + '\\n\\n' + refBlock;
 }
 
+function enforceVerbatimQuotes(text, sourceText) {
+  if (!text || typeof text !== 'string' || !sourceText || typeof sourceText !== 'string') return text;
+
+  const normalize = (s) => String(s || '')
+    .replace(/[\\u201C\\u201D\\u201E\\u201F\\u2033]/g, '"')
+    .replace(/[\\u2018\\u2019\\u201A\\u201B\\u2032]/g, "'")
+    .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, '$1')
+    .replace(/[*_\`#>]/g, ' ')
+    .replace(/\\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+  const stop = new Set(['the','and','that','this','with','from','for','are','was','were','have','has','had','not','but','its','their','they','you','your','can','will','would','could','should','about','into','than','then','them','these','those','such','also','more','most','very','some','when','what','which','who','how','why','been','being','over','under','after','before','between','while','where','a','an','of','to','in','on','at','by','as','is','it','or','be','if','do','does','did']);
+  const tokens = (s) => (normalize(s).match(/[a-z0-9]+(?:'[a-z]+)?/g) || []).filter(t => t.length > 2 && !stop.has(t));
+
+  const normSource = normalize(sourceText);
+  if (!normSource) return text;
+
+  const candidates = String(sourceText)
+    .replace(/\\r/g, '')
+    .split(/\\n+|(?<=[.!?])\\s+/)
+    .map(line => line
+      .replace(/^\\s*(?:[>\\-*+\\u2022]|\\d+\\.)\\s+/, '')
+      .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, '$1')
+      .replace(/\\*\\*|__|\`/g, '')
+      .replace(/\\s+/g, ' ')
+      .replace(/^["']|["']$/g, '')
+      .trim())
+    .filter(s => s.length >= 45 && s.length <= 500 && !/^https?:\\/\\//i.test(s) && /\\s/.test(s))
+    .map(raw => ({ raw, norm: normalize(raw), tokens: new Set(tokens(raw)) }))
+    .filter(c => c.tokens.size >= 4);
+
+  const pickBest = (quote) => {
+    const qSet = new Set(tokens(quote));
+    if (qSet.size < 3) return null;
+    let best = null;
+    let bestScore = 0;
+    for (const c of candidates) {
+      let shared = 0;
+      for (const t of qSet) if (c.tokens.has(t)) shared++;
+      const coverage = shared / qSet.size;
+      const dice = (2 * shared) / (qSet.size + c.tokens.size);
+      const score = coverage * 0.7 + dice * 0.3;
+      if (shared >= 3 && coverage >= 0.45 && score > bestScore) {
+        bestScore = score;
+        best = c;
+      }
+    }
+    return best;
+  };
+
+  const lines = text.split('\\n');
+  let rewritten = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const m = line.match(/^(\\s*>\\s*)(["\\u201C])(.+?)(["\\u201D])(\\s*(?:\\u2014|\\u2013|--).*)?$/);
+    if (!m) continue;
+    const lead = m[1];
+    const quoteText = m[3];
+    const trailing = m[5] || '';
+    const hasAttribution = trailing.trim().length > 0 || (i + 1 < lines.length && /^\\s*>\\s*(?:\\u2014|\\u2013|--|[*_]*\\*?\\*?[A-Z])/.test(lines[i + 1]));
+    if (!hasAttribution) continue;
+    const nq = normalize(quoteText);
+    if (nq.length < 25) continue;
+    if (normSource.includes(nq)) continue; // already verbatim from source
+    const best = pickBest(quoteText);
+    if (best) {
+      lines[i] = lead + '"' + best.raw + '"' + trailing;
+      rewritten++;
+    } else {
+      // No verbatim source match: remove quotation marks so it reads as a paraphrase, not a false quote.
+      lines[i] = lead + quoteText + trailing;
+      rewritten++;
+    }
+  }
+  if (rewritten > 0) console.log('✓ enforceVerbatimQuotes: adjusted ' + rewritten + ' blockquote(s) to verbatim source text');
+  return lines.join('\\n');
+}
+
 function sanitizeArticleContent(text) {
   if (!text || typeof text !== 'string') return text;
 
@@ -3839,6 +3918,18 @@ function sanitizeArticleContent(text) {
   // Quote Source Links: Ensure all blockquote attributions have verified clickable source links
   const detectedExtLinks = extractAllExternalLinks(text, internalDomains);
   text = ensureQuoteSourceLinks(text, detectedExtLinks);
+
+  // Verbatim Quote Guard (Step 2H): align blockquoted quotes to exact wording from research context
+  try {
+    if (typeof stepOutputs !== 'undefined' && stepOutputs) {
+      const quoteSourceText = [stepOutputs['1B'], stepOutputs['1A']]
+        .filter(v => typeof v === 'string' && v.trim())
+        .join('\\n\\n');
+      if (quoteSourceText) text = enforceVerbatimQuotes(text, quoteSourceText);
+    }
+  } catch (e) {
+    console.warn('enforceVerbatimQuotes skipped:', e && e.message ? e.message : e);
+  }
 
   // Wikipedia-Style References List: Ensure presence of ## References section at end of article
   const fcSources = (typeof getFirecrawlSourcesList === 'function') ? getFirecrawlSourcesList() : (stepOutputs['firecrawl_sources'] || []);
