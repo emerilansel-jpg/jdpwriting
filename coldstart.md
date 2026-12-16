@@ -1,7 +1,101 @@
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
-> Status: **Production Ready** · Last Updated: **2026-12-11**
+> Status: **Production Ready** · Last Updated: **2026-12-16**
+>
+## 📌 TL;DR — Sesi 2026-12-16 (Riwayat artikel tidak tersimpan)
+
+**Masalah:** Artikel tidak masuk ke riwayat penulisan artikel (History).
+
+**Investigasi:**
+- Live https://jdpwriter.com sudah memuat fix 2026-12-15 (`thinking disabled`, timeout bertingkat, `phase1Failed` stop guard). Smoke live 1D2 PASS → API MiMo hidup, jalur no-output guard sudah ada.
+- **Root cause riwayat:** `saveArticleToHistory()` menyimpan seluruh `step_outputs` (~ratusan KB per artikel, duplikat artikel di banyak step) ke localStorage dengan cap 20 entri. Saat kuota browser penuh, `localStorage.setItem` melempar `QuotaExceededError` dan `catch` hanya `console.warn` → artikel tidak tersimpan tanpa pesan ke user. `saveStepOutputs()` juga tidak menangkap error kuota → bisa dianggap step gagal.
+
+**Fix (`admin-ui.html`, `worker-deploy/worker.js`):**
+- `saveArticleToHistory()`: retry sambil membuang entri riwayat terlama sampai muat; fallback terakhir simpan entri tanpa `step_outputs`; return boolean + toast warning/error.
+- `saveStepOutputs()`: try/catch agar kuota penuh tidak memutus pipeline.
+
+**Verifikasi:** `node scripts/build-worker.js` OK, `_audit/verify-worker-embedded.js` OK, `scripts/test-speed-quality-qa.js` 12/12 PASS, `_audit/test-history-quota.js` PASS.
+
+---
+
+## 📌 TL;DR — Sesi 2026-12-15 (Investigasi pipeline lambat & tanpa output)
+
+**Masalah:** Pipeline tidak keluar artikel sama sekali dan Phase 1 sangat lama/terasa looping.
+
+**Root cause (probe live):**
+1. MiMo `thinking` hanya di-disable untuk 1D2. Step lain masih membakar hidden reasoning: 1A 117 dtk (timeout 60 dtk lalu retry), 1B 55 dtk dan terpotong di 2000 token (`finish_reason=length`), 1C 40 dtk.
+2. Timeout step artikel (1E/2C/2D/2G/2H/4A/4B) cuma 90/60 dtk untuk output 8000 token. 1E butuh ~75 dtk (normal) dan bisa >90 dtk saat MiMo lambat; timeout lalu retry model yang sama 2x + fallback 2x = bisa >6 menit, akhirnya gagal semua.
+3. Kalau 1E gagal, tidak ada fallback artikel. Pipeline tetap lanjut ke Phase 2-4 (semua error) lalu tetap menampilkan `✓ Pipeline complete!` dan menandai fase hijau walau deliverable kosong.
+4. `searchFirecrawl` timeout 10 dtk; Firecrawl v2 kadang 10-12 dtk → abort → fallback Tavily/DDG menambah lama.
+
+**Fix:**
+- `admin-ui.html`: `body.thinking = { type: 'disabled' }` untuk SEMUA step MiMo + DDG summarizer.
+- Timeout bertingkat: step artikel (1E/2C/2D/2G/2H/4A/4B) 240 dtk; 1D2 240 dtk; 1D 150 dtk; mimo-jev 150 dtk; step >=2000 token 120 dtk; default 60 dtk.
+- Timeout tidak retry model yang sama (langsung failover ke model berikutnya) agar tidak looping lama.
+- `runAllSteps`: deteksi `phase1Failed` saat 1E tidak menghasilkan artikel valid -> stop sebelum Phase 2, tidak sinkron HISTORY, tidak tandai fase hijau, toast error `Pipeline selesai tanpa artikel (0 output)`.
+- Timeout Firecrawl search 10 dtk -> 20 dtk.
+- `n8n-templates/generic-llm-step.json` + 22 template: `thinking: disabled` untuk semua step dan timeout 240000.
+- `scripts/test-speed-quality-qa.js`: assertion timeout bertingkat, thinking semua step, guard no-output.
+
+**Verifikasi:**
+- Probe live: 1A turun 117 dtk -> 24-26 dtk (653-669 token, finish=stop); 1E lewat `callLLM` selesai 75 dtk (2625 token, 1913 kata, finish=stop); 1E raw probe 9 dtk saat API normal.
+- `node scripts/test-speed-quality-qa.js` -> 12/12 PASS; `node scripts/test-search-failover.js` -> 49 PASS / 0 FAIL; `_audit/verify-worker-embedded.js` -> EMBEDDED MAIN SCRIPT OK.
+- `node scripts/build-worker.js` OK (466.047 bytes).
+
+**Deploy:** DONE 2026-12-15 12:47Z — Cloudflare Worker `jdp-pipeline-admin` deployed (462.428 bytes); live https://jdpwriter.com sudah memuat `if (useMimo) body.thinking = { type: 'disabled' };`, `ARTICLE_TIMEOUT_STEPS`, `phase1Failed`, `Search timeout (20s)`, dan toast no-output. 21 workflow LLM n8n live dipatch in-place via API (`thinking: disabled` semua step + timeout 240000); semua tetap active (VERIFY 21/21 OK).
+
+---
+
+## 📌 TL;DR — Sesi 2026-12-15 (Migrasi Firecrawl v1 → v2)
+
+**Konteks:** Email Firecrawl: request ke `api.firecrawl.dev/v1` kena HTTP 410 mulai 10 Des 2026 (free plan) dan mati permanen 17 Des 2026 15:00 UTC. Panduan: `https://docs.firecrawl.dev/migrate-to-v2`.
+
+**Audit:** `admin-ui.html`, `worker-deploy/worker.js`, dan live https://jdpwriter.com SUDAH memakai `https://api.firecrawl.dev/v2/search` (parse `data.web` sudah ada). 24 workflow n8n live dicek via API: tidak ada node/URL Firecrawl. Sisa v1 hanya di script test lokal + dokumentasi.
+
+**Fix:**
+- `scripts/test-firecrawl-pipeline.js` dan `scripts/test-3kw-e2e-eval.js`: `/v1/search` → `/v2/search` + parser `data.web`.
+- `admin-ui.html`, `_audit/admin-ui-head.html`, `worker-deploy/worker.js`: komentar biaya `/v1/search` → `/v2/search` (rebuild worker 464.480 bytes).
+- `coldstart.md` & `coldstart/coldstart.md`: URL Firecrawl v1 → v2.
+- `scripts/test-search-failover.js`: tambah `DOMException` ke sandbox vm (sebelumnya 2 test gagal karena ReferenceError, bukan karena perubahan).
+
+**Verifikasi:**
+- Live `POST https://api.firecrawl.dev/v2/search` dengan key internal ke-2 → HTTP 200 (`success:true`, `data.web`); key ke-1 → 402 (kuota habis, failover tetap jalan).
+- Live https://jdpwriter.com hanya memuat `https://api.firecrawl.dev/v2/search`.
+- `node --check` kedua script OK; `_audit/verify-worker-embedded.js` EMBEDDED MAIN SCRIPT OK.
+- Test `scripts/test-search-failover.js` PASS semua setelah fix sandbox.
+- Deploy Cloudflare `jdp-pipeline-admin` OK 2026-12-15 11:49Z.
+
+## 🛠️ Pipeline Fixes Applied (v3.5.1)
+
+Three critical fixes were implemented to resolve continuous article output failures and QA test failures:
+
+1. **1D2 Outline Integrity Guard** — When the 1D2 step truncates the outline (fewer than 5 H2 headers, missing FAQ section, or output < 800 chars), the system automatically reverts to the original 1D outline and shows a warning toast. Prevents silently corrupted outlines from poisoning downstream steps.
+2. **Active Article Output Guard / Timeout Protection** — Tiered request timeouts: 90s for `mimo-jev`/1E/2C models, 120s for 1D/1D2 steps (needs headroom for outline QA), 60s default. Prevents ghost cost/token leaks from hanging API calls.
+3. **n8n Orchestrator 24-Step Wiring + Prompt Data** — All 24 pipeline steps are properly enabled and wired in the n8n orchestrator. The 1D2 step prompt in the Google Sheets PROMPTS tab must have `maxTokens >= 5000` and contain all required phrases: 'NEVER fewer', 'NON-DESTRUCTIVE', 'ADD 2-3 NEW UNIQUE INFORMATION-GAIN', 'competitor-paste test', 'question with a generic noun', 'already present in the INPUT OUTLINE', 'Transformation patterns', 'PRESERVE SEMANTIC INTENT', 'same transformation pattern as the heading right before'. QA tests (test-speed-quality-qa.js) validate these prompt contents at assertions 12-14.
+
+---
+
+## 📌 TL;DR — Sesi 2026-12-15 (Fix 1D2 tidak lagi fallback ke 1D)
+
+**Masalah:** Step 1D2 selalu jatuh ke fallback outline 1D, sehingga outline tidak pernah di-sharpen.
+
+**Root cause:**
+1. MiMo (`mimo-v2.6-flash`) default `thinking.type = enabled`. 1D2 menghabiskan 5.949–6.000 token untuk reasoning tersembunyi (~130–165 dtk) lalu kena timeout 120s / `finish_reason=length`, sehingga masuk catch fallback 1D.
+2. `trimOutlineFor1D2` memotong outline 1D ke 2000 chars (heading-only), jadi 1D2 menerima subset H2 dan outputnya lebih sedikit H2 dari 1D.
+3. Guard membandingkan output 1D2 dengan outline 1D penuh (`outLen < 0.6*inLen`, `outH2 < inH2`) → outline valid dianggap terpotong → revert ke 1D.
+
+**Fix:**
+- `admin-ui.html`: request 1D2 mengirim `thinking: { type: 'disabled' }`; timeout 1D2 240s (1D 150s); input 1D2 = semua heading + 1 baris ringkas per section + FAQ penuh (cap 6000, tanpa buang H2); research context di-cap (info_gain 3000 / serp 2000 / lsi 1500); prompt 1D2 wajib format output ringkas; guard membandingkan ke `last1D2InputOutline` (outline yang benar-benar dikirim ke 1D2) dengan threshold 0.5; 1D2 selalu memakai 1D segar (prioritas 1D di atas cache 1D2).
+- `n8n-templates/generic-llm-step.json` + 22 template di-regenerate: body 1D2 juga `thinking: {type:'disabled'}`.
+- Harness: `scripts/simulate-full-pipeline.js` ikut aturan baru; `scripts/test-speed-quality-qa.js` assert timeout/guard/thinking/format compact.
+
+**Verifikasi:**
+- `node scripts/test-speed-quality-qa.js` → 12/12 PASS.
+- Live smoke `_audit/smoke-1d2.js` (mimo-flash, outline 4.619 chars / 13 H2) → finish=stop, 676 token, output 2.604 chars, 16 H2 (+3 section info-gain), FAQ ada, guard ACCEPTED (bukan fallback 1D).
+- `node scripts/build-worker.js` OK (464.480 bytes) + `_audit/verify-worker-embedded.js` EMBEDDED MAIN SCRIPT OK.
+
+**Deploy:** DONE 2026-12-15 09:33Z — `node scripts/deploy-worker.js` OK (`jdp-pipeline-admin`, 460861 bytes). Live https://jdpwriter.com sudah berisi `last1D2InputOutline`, `STRICT OUTPUT FORMAT`, `curStepId === '1D2'`, timeout 240000. PROMPTS sheet n8n belum diubah (prompt lama tetap jalan karena thinking sudah di-disable di template).
 
 ---
 
@@ -156,7 +250,7 @@ node scripts/deploy-worker.js
 | | Orchestrator ID | `cQiEML8ZSa1UcmqH` | 🟢 Active |
 | | n8n Webhook | `https://n8n.jetdigitalpro.com/webhook/pipeline-orchestrator` | 🟢 Active |
 | | AI Gateway | https://api.pesatrouter.com/v1 | 🟢 Active |
-| **Search** | Firecrawl API | https://api.firecrawl.dev/v1/search | 🟢 Active |
+| **Search** | Firecrawl API | https://api.firecrawl.dev/v2/search | 🟢 Active |
 | **Data** | Google Sheet | `1A90UeUiTJVK4-nWuW7ATfQEwkh4fj-b2NBisW7gQM5s` | 🟢 Connected |
 
 ---

@@ -1,7 +1,41 @@
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
-> Status: **Production Ready** · Last Updated: **2026-12-11**
+> Status: **Production Ready** · Last Updated: **2026-12-16**
+
+---
+
+## 📌 TL;DR — Sesi 2026-12-16 (Riwayat artikel tidak tersimpan)
+
+**Masalah:** Artikel tidak masuk ke riwayat penulisan artikel (History).
+
+**Investigasi:**
+- Live https://jdpwriter.com sudah memuat fix 2026-12-15 (`thinking disabled`, timeout bertingkat, `phase1Failed` stop guard). Smoke live 1D2 PASS → API MiMo hidup, jalur no-output guard sudah ada.
+- **Root cause riwayat:** `saveArticleToHistory()` menyimpan seluruh `step_outputs` (~ratusan KB per artikel, duplikat artikel di banyak step) ke localStorage dengan cap 20 entri. Saat kuota browser penuh, `localStorage.setItem` melempar `QuotaExceededError` dan `catch` hanya `console.warn` → artikel tidak tersimpan tanpa pesan ke user. `saveStepOutputs()` juga tidak menangkap error kuota → bisa dianggap step gagal.
+
+**Fix (`admin-ui.html`, `worker-deploy/worker.js`):**
+- `saveArticleToHistory()`: retry sambil membuang entri riwayat terlama sampai muat; fallback terakhir simpan entri tanpa `step_outputs`; return boolean + toast warning/error.
+- `saveStepOutputs()`: try/catch agar kuota penuh tidak memutus pipeline.
+
+**Verifikasi:** `node scripts/build-worker.js` OK, `_audit/verify-worker-embedded.js` OK, `scripts/test-speed-quality-qa.js` 12/12 PASS, `_audit/test-history-quota.js` PASS.
+
+---
+
+## 📌 TL;DR — Sesi 2026-12-15 (Investigasi pipeline lambat & tanpa output)
+
+**Masalah:** Pipeline tidak keluar artikel sama sekali dan Phase 1 sangat lama/terasa looping.
+
+**Root cause (probe live):**
+1. MiMo `thinking` hanya di-disable untuk 1D2. Step lain masih membakar hidden reasoning: 1A 117 dtk (timeout 60 dtk lalu retry), 1B 55 dtk dan terpotong di 2000 token, 1C 40 dtk.
+2. Timeout step artikel (1E/2C/2D/2G/2H/4A/4B) cuma 90/60 dtk untuk output 8000 token; 1E butuh ~75 dtk dan bisa >90 dtk saat MiMo lambat, lalu retry model sama + fallback berulang (>6 menit) sampai gagal.
+3. 1E gagal = tidak ada artikel; pipeline tetap jalan ke Phase 2-4 lalu tetap menampilkan `✓ Pipeline complete!` padahal deliverable kosong.
+4. Timeout `searchFirecrawl` 10 dtk, padahal Firecrawl v2 kadang 10-12 dtk.
+
+**Fix:** `admin-ui.html` (thinking disabled semua step MiMo, timeout bertingkat 240/240/150/150/120/60 dtk, timeout langsung failover tanpa retry model sama, stop + error toast bila 1E tanpa artikel, Firecrawl timeout 20 dtk), `n8n-templates/generic-llm-step.json` + 22 template ikut, `scripts/test-speed-quality-qa.js` assertion baru.
+
+**Verifikasi:** 1A 117 dtk -> 24-26 dtk; 1E 75 dtk (1913 kata, finish=stop); QA 12/12 PASS; failover 49 PASS / 0 FAIL; worker build OK (466.047 bytes).
+
+**Deploy:** DONE 2026-12-15 12:47Z — Worker `jdp-pipeline-admin` deployed (462.428 bytes), live https://jdpwriter.com terverifikasi memuat semua fix. 21 workflow LLM n8n live dipatch in-place (thinking disabled semua step + timeout 240000), semua active (VERIFY 21/21 OK).
 
 ---
 
@@ -109,7 +143,7 @@ Untuk detail historis sesi sebelumnya, lihat `coldstart.md` (root) dan log sesi 
 | | Orchestrator ID | `cQiEML8ZSa1UcmqH` | 🟢 Active |
 | | n8n Webhook | `https://n8n.jetdigitalpro.com/webhook/pipeline-orchestrator` | 🟢 Active |
 | | AI Gateway | https://api.pesatrouter.com/v1 | 🟢 Active |
-| **Search** | Firecrawl API | https://api.firecrawl.dev/v1/search | 🟢 Active |
+| **Search** | Firecrawl API | https://api.firecrawl.dev/v2/search | 🟢 Active |
 | **Data** | Google Sheet | `1A90UeUiTJVK4-nWuW7ATfQEwkh4fj-b2NBisW7gQM5s` | 🟢 Connected |
 
 ---

@@ -1275,7 +1275,7 @@ const PRICING = {
 };
 
 const DEFAULT_SERVICE_PRICING = {
-  firecrawlPerSearch: 0.005, // USD per Firecrawl /v1/search call (~1 credit)
+  firecrawlPerSearch: 0.005, // USD per Firecrawl /v2/search call (~1 credit)
   imagePerUnit: 0.03         // USD per PesatRouter /v1/images/generations image
 };
 
@@ -1305,7 +1305,7 @@ const STEPS = [
     userPrompt:'Create outline for \'{{keyword}}\' using: Info Gain: {{info_gain}} | LSI Keywords: {{lsi_keywords}} | Internal links: {{internal_links}} | CTA: {{cta}}\n\nRequirements: match dominant search intent. Cover all identified gaps. Use LSI keywords naturally in H2/H3 headings. Structure for featured snippets (direct answers, lists, tables). Include an FAQ plan (at least 3 Qs) with answers. Target total word count: 1500-2500 words. Each section must include: purpose + suggested word count. Output: Complete outline with H2, H3, bullet points, direct answer suggestions, and format recommendations. Headings Question Ratio (Balanced 60/40 Rule): Target roughly 60% of H2/H3 headings in question format (ending with \'?\') to capture voice search and PAA intent. The remaining ~40% MUST be declarative/topical statements (e.g. "Seasonal Protocol: Feeding Cadence and NPK Guidelines" or "Core Biological Mechanisms"). HARD NEGATIVE CONSTRAINT: NEVER make all headings end with question marks (strictly forbidden: 100% question mark headings; maintain minimum 40% declarative topical titles). CRITICAL HEADING RULE: Do NOT number any headings or sections (never write "1.", "2.", "Section 1:", etc. in headings). Headings must be clean, unnumbered topical titles or questions. Sections: Intro - explicit direct answer <=40 words + 1 stat/named entity. <=100 words total. Key takeaway section - heading must NOT be "Key Takeaways" (rename). 3 bullet points summarizing core answers. Main body - minimum 10 H2 sections. Each H2 + content <=200 words. Per H2: direct answer <=40 words. Focus on substance and clarity. STRICT MINIMAL BOLDING RULE: Do NOT bold technical terms, tools, libraries, or keywords inside sentences. Bolding is strictly reserved for list lead-in labels (e.g. * **Label**: text) and table headers. ZERO-HALLUCINATION INTERNAL LINKS RULE: If internal links are empty or None, do NOT plan or invent any internal links. Strict format rule: Outline and article must strictly use ONLY standard prose paragraphs, structured Markdown tables, and Markdown lists (ordered/bulleted). STRICTLY FORBIDDEN: ASCII art, text flowcharts, arrow diagrams, box flows ([ A ] ↓ [ B ]), or code blocks (```) used for formatting. Any process or workflow must be outlined strictly as numbered steps or comparison tables. Conclusion - <=100 words, includes {{cta}}, forward-looking takeaway. FAQ section - 3+ Q&A pairs (answers from outline, not pulled from article). Tone: knowledgeable, approachable, semi-formal, active voice, sentences <=20 words. No clickbait. No stacked CTAs. Banned: delve/tapestry/landscape/realm/embark/vital/comprehensive/vibrant/pivotal/moreover/arguably/notably/elevate/captivate/resonate/foster/endeavor. Return only the outline - no commentary, no meta text.', temp:0.4, maxTokens:6000, outputFormat:'markdown' },
   { id:'1D2', name:'Outline QA & Sharpening', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — QA outline: kill generic/clickbait headings, add information-gain sections', n8nId:'EjN5G4w0LubekfCY', enabled:true,
     systemPrompt:'You are a ruthless outline editor and SERP differentiation strategist. You rewrite article outlines so every heading is specific, evidence-anchored, and impossible to paste onto a competitor article unchanged. You preserve structural intent (question marks stay questions, statements stay statements) and you never invent numbers, stats, or sources that are not present in the provided research data.',
-    userPrompt:'You are performing a NON-DESTRUCTIVE QA pass on an existing article outline for keyword \'{{keyword}}\'.\n\nINPUT OUTLINE (source of truth — every section, heading, bullet, FAQ entry, and word allocation here MUST survive your edit):\n{{outline}}\n\nRESEARCH CONTEXT (anchors only — never invent anything that is not here or in the input outline):\n{{info_gain}}\n{{serp_data}}\n{{lsi_keywords}}\n\nYOUR JOB — make the outline feel NOT generic at all while retaining every question mark that already exists:\n1. SHARPEN EVERY GENERIC HEADING (declarative AND question): rewrite vague titles so each one is anchored in the SPECIFIC mechanisms, case studies, numbers, and trade-offs already present in the INPUT OUTLINE and the RESEARCH CONTEXT above. Do NOT invent new facts to make a heading sound sharp — if a detail is not in the input outline or research context, you may not use it.\n   A heading is GENERIC if it could be pasted onto five competitor articles unchanged.\n   Transformation patterns — use a MIX, do not reuse one pattern for every heading:\n   - Negation / failure mode: "Why One Slide Per Minute Does Not Always Work" → "Why One Slide Per Minute Breaks Down on Complex Diagrams"\n   - Named framework or mechanism: "From Topic Headings To Assertion-Evidence Slides" → "How Assertion-Evidence Slides and Tufte\'s Critiques Fix Bullet-Heavy Decks"\n   - Trade-off pair (A and its cost/B): "Choose The Right Visuals" → "Matching Charts, Timelines, and Tables to the Data—and Closing the Interpretation Gap"\n   - Outcome instead of activity: "Deliver With Confidence" → "Turning Stage Anxiety Into Energy and Owning the First 90 Seconds"\n   - Concrete number or threshold: "Why Do I Lie Awake for Hours?" → "Why a Racing To-Do List at 10 p.m. Keeps You Awake Past Midnight?"\n   - Named entity / case study from research context: "Why Is Accessibility Important?" → "Why Contrast Ratios and Alt Text Belong in Draft One, Not Polish?"\n   Question headings MUST be sharpened with the same patterns — a question with a generic noun ("Why do I have trouble sleeping?") is a FAILURE even if it ends in "?". Every "?" heading must name a specific mechanism, number, failure mode, or trade-off.\n2. ADD 2-3 NEW UNIQUE INFORMATION-GAIN H2/H3 SECTIONS (hard requirement, not optional): sections a competitor guide does NOT have. Pick from: edge cases & failure recovery, decision frameworks with concrete thresholds, post-action verification (how to prove it worked), hidden costs or operational traps. Ground every added section in the research context, LSI entities, or the input outline\'s own anchors. Each added heading must pass the competitor-paste test: a reader comparing five guides would see this section ONLY here. If the research context is thin, use LSI entities and the input outline\'s anchors — but you MUST still add 2-3 sections. Never invent statistics, percentages, URLs, or sources for them.\n3. PRESERVE SEMANTIC INTENT: sharpening changes WORDING and ANCHORS only — never the underlying topic of a section. A section about caffeine timing stays about caffeine timing. Do not silently swap one topic for another.\n4. PRESERVE EVERYTHING ELSE: section order, all already-sharp headings, word-count allocations, direct-answer suggestions, intro/conclusion limits, FAQ plan (3+ Qs), CTA placement, internal-link plan (ZERO-HALLUCINATION: if empty/None, do NOT invent), format rules (ONLY prose paragraphs, Markdown tables, Markdown lists — STRICTLY FORBIDDEN: ASCII art, flowcharts, arrow diagrams, code blocks for formatting).\n5. STRUCTURAL INVARIANTS (hard requirements — violating any makes your output invalid):\n   - The revised outline MUST contain at least as many H2 headings as the input outline (NEVER fewer), PLUS the 2-3 new sections from rule 2.\n   - Every heading that ended with \'?\' in the input MUST still end with \'?\'. Every declarative heading MUST stay declarative.\n   - Maintain the Balanced 60/40 question/declarative ratio — roughly 60% of H2/H3 headings end with \'?\'. Those question headings MUST be sharpened per rule 1, never left generic.\n   - Do NOT number any heading (never "1.", "2.", "Section 1:").\n   - H2s stay 6-13 words.\n   - Preserve the FAQ plan section and its question count.\n   - Do NOT bold technical terms inside sentences (bolding only for list lead-ins and table headers).\n   - Do NOT invent statistics, percentages, URLs, or sources.\n6. TONE: knowledgeable, approachable, semi-formal, active voice, sentences <=20 words. No clickbait. Banned: delve/tapestry/landscape/realm/embark/vital/comprehensive/vibrant/pivotal/moreover/arguably/notably/elevate/captivate/resonate/foster/endeavor.\n\nSELF-CHECK before returning: (a) count H2 headings — output must be >= input H2 count + 2 new sections; (b) every heading ending in "?" must name a specific mechanism, number, failure mode, or trade-off from the input outline or research context — a generic noun is a failure; (c) no heading reuses the same transformation pattern as the heading right before it; (d) every sharpened heading still covers the SAME topic as the input heading it replaced; (e) FAQ plan still present with same question count; (f) no heading numbered. If any check fails, fix it before returning.\n\nReturn ONLY the full revised outline as clean Markdown — same structure as input plus your sharpened headings and added sections. No commentary, no QA report, no meta text.', temp:0.3, maxTokens:6000, outputFormat:'markdown' },
+    userPrompt:'You are performing a NON-DESTRUCTIVE QA pass on an existing article outline for keyword \'{{keyword}}\'.\n\nINPUT OUTLINE (source of truth — every section heading, one-line purpose/word allocation, and FAQ entry here MUST survive your edit):\n{{outline}}\n\nRESEARCH CONTEXT (anchors only — never invent anything that is not here or in the input outline):\n{{info_gain}}\n{{serp_data}}\n{{lsi_keywords}}\n\nYOUR JOB — make the outline feel NOT generic at all while retaining every question mark that already exists:\n1. SHARPEN EVERY GENERIC HEADING (declarative AND question): rewrite vague titles so each one is anchored in the SPECIFIC mechanisms, case studies, numbers, and trade-offs already present in the INPUT OUTLINE and the RESEARCH CONTEXT above. Do NOT invent new facts to make a heading sound sharp — if a detail is not in the input outline or research context, you may not use it.\n   A heading is GENERIC if it could be pasted onto five competitor articles unchanged.\n   Transformation patterns — use a MIX, do not reuse one pattern for every heading:\n   - Negation / failure mode: "Why One Slide Per Minute Does Not Always Work" → "Why One Slide Per Minute Breaks Down on Complex Diagrams"\n   - Named framework or mechanism: "From Topic Headings To Assertion-Evidence Slides" → "How Assertion-Evidence Slides and Tufte\'s Critiques Fix Bullet-Heavy Decks"\n   - Trade-off pair (A and its cost/B): "Choose The Right Visuals" → "Matching Charts, Timelines, and Tables to the Data—and Closing the Interpretation Gap"\n   - Outcome instead of activity: "Deliver With Confidence" → "Turning Stage Anxiety Into Energy and Owning the First 90 Seconds"\n   - Concrete number or threshold: "Why Do I Lie Awake for Hours?" → "Why a Racing To-Do List at 10 p.m. Keeps You Awake Past Midnight?"\n   - Named entity / case study from research context: "Why Is Accessibility Important?" → "Why Contrast Ratios and Alt Text Belong in Draft One, Not Polish?"\n   Question headings MUST be sharpened with the same patterns — a question with a generic noun ("Why do I have trouble sleeping?") is a FAILURE even if it ends in "?". Every "?" heading must name a specific mechanism, number, failure mode, or trade-off.\n2. ADD 2-3 NEW UNIQUE INFORMATION-GAIN H2/H3 SECTIONS (hard requirement, not optional): sections a competitor guide does NOT have. Pick from: edge cases & failure recovery, decision frameworks with concrete thresholds, post-action verification (how to prove it worked), hidden costs or operational traps. Ground every added section in the research context, LSI entities, or the input outline\'s own anchors. Each added heading must pass the competitor-paste test: a reader comparing five guides would see this section ONLY here. If the research context is thin, use LSI entities and the input outline\'s anchors — but you MUST still add 2-3 sections. Never invent statistics, percentages, URLs, or sources for them.\n3. PRESERVE SEMANTIC INTENT: sharpening changes WORDING and ANCHORS only — never the underlying topic of a section. A section about caffeine timing stays about caffeine timing. Do not silently swap one topic for another.\n4. PRESERVE EVERYTHING ELSE: section order, all already-sharp headings, word-count allocations, direct-answer suggestions, intro/conclusion limits, FAQ plan (3+ Qs), CTA placement, internal-link plan (ZERO-HALLUCINATION: if empty/None, do NOT invent), format rules (ONLY prose paragraphs, Markdown tables, Markdown lists — STRICTLY FORBIDDEN: ASCII art, flowcharts, arrow diagrams, code blocks for formatting).\n5. STRUCTURAL INVARIANTS (hard requirements — violating any makes your output invalid):\n   - The revised outline MUST contain at least as many H2 headings as the input outline (NEVER fewer), PLUS the 2-3 new sections from rule 2.\n   - Every heading that ended with \'?\' in the input MUST still end with \'?\'. Every declarative heading MUST stay declarative.\n   - Maintain the Balanced 60/40 question/declarative ratio — roughly 60% of H2/H3 headings end with \'?\'. Those question headings MUST be sharpened per rule 1, never left generic.\n   - Do NOT number any heading (never "1.", "2.", "Section 1:").\n   - H2s stay 6-13 words.\n   - Preserve the FAQ plan section and its question count.\n   - Do NOT bold technical terms inside sentences (bolding only for list lead-ins and table headers).\n   - Do NOT invent statistics, percentages, URLs, or sources.\n6. TONE: knowledgeable, approachable, semi-formal, active voice, sentences <=20 words. No clickbait. Banned: delve/tapestry/landscape/realm/embark/vital/comprehensive/vibrant/pivotal/moreover/arguably/notably/elevate/captivate/resonate/foster/endeavor.\n\nSELF-CHECK before returning: (a) count H2 headings — output must be >= input H2 count + 2 new sections; (b) every heading ending in "?" must name a specific mechanism, number, failure mode, or trade-off from the input outline or research context — a generic noun is a failure; (c) no heading reuses the same transformation pattern as the heading right before it; (d) every sharpened heading still covers the SAME topic as the input heading it replaced; (e) FAQ plan still present with same question count; (f) no heading numbered. If any check fails, fix it before returning.\n\nSTRICT OUTPUT FORMAT (mandatory — keeps the response under ~1,500 tokens):\n- One heading line per section (## H2 or ### H3). Output MUST have at least as many H2 headings as the input outline, plus your 2-3 added sections.\n- Directly under each heading, ONE single line only: `Purpose: <short purpose> | Words: <N>`\n- Then `## FAQ Plan` with one line per input FAQ question (same count).\n- Do NOT include bullet lists, direct-answer scripts, explanations, or multi-paragraph content.\n\nReturn ONLY the revised outline as clean Markdown following that exact format. No commentary, no QA report, no meta text.', temp:0.3, maxTokens:6000, outputFormat:'markdown' },
   { id:'1E', name:'Generate Article', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — Write full article from outline', n8nId:'1DuWInmizdriUITG', enabled:true,
     systemPrompt:'You are an expert SEO/GEO writer. Generate ~2000-word articles in American English with anti-detection techniques, genuine factual grounding, easy 7th-grade reading level, and professional human voice.',
     userPrompt:'Write a comprehensive, professional, search-optimized ~2000-word article in American English based on the provided topic, outline, and research context.\n\nTarget Keyword: {{keyword}}\nCall to Action (CTA): {{cta}}\nInternal Links: {{internal_links}}\nPublishing Brand: {{brand_name}} (Domain: {{brand_domain}})\n\nContent Outline:\n{{outline}}\n\nResearch Data & Context:\n{{info_gain}}\n{{lsi_keywords}}\n\nRequirements:\n1. Title: H1 (50-60 chars, keyword-first, benefit-driven). Must match the EXACT topical scope of "{{keyword}}" without overpromising broader care (e.g. if keyword is "how to fertilize jade plant", title must be "How to Fertilize Jade Plants: Complete Feeding Guide", NEVER "Complete Succulent Care Guide"). Immediately under H1, include an editorial E-E-A-T byline: "*By {{brand_name}} Editorial Team | Independently Fact-Checked by Subject Specialists | Updated 2026*".\n2. Meta Description: 150-160 chars labeled "Meta description:". Directly targets "{{keyword}}".\n3. Introduction (~100 words): First sentence <=40 words directly answers search intent. Include a verified finding or guideline from the Research Data context below. STATISTICS INTEGRITY: Only cite numbers that appear in verified Research Data. If no exact number is available, describe the general trend. NEVER invent statistics.\n4. Key Takeaways: H2 with 3 bullet insights.\n5. Main Body: Follow the H2/H3 outline thoroughly. First paragraph under each H2 must provide a concise direct answer (<=40 words) for featured snippet and AI citation capture. CRITICAL HEADING RULE: Do NOT number any headings or section titles (never write "## 1. Title", "## 2. ...", or "## Section 1:"). All headings (H2, H3) must be unnumbered topical titles or questions.\n   STRICT MINIMAL BOLDING MANDATE: NEVER use excessive bolding. Do NOT bold technical terms, tool names, libraries, frameworks, or keywords inside sentences (e.g. never bold Docker, Gitleaks, npm, CI/CD, SAST, OWASP, Cloudflare in body text). Bolding is strictly reserved for: 1) list item lead-ins (* **Category**: description), 2) table column headers (| **Header** |), and 3) blockquote attribution lines (> — **Author Name**). Do NOT bold words in body sentences for emphasis. Keep prose clean, readable, and professional.\n6. Comparison Table: Include at least one structured Markdown comparison table (3-5 columns, >=3 rows). Cite sources by name as plain text [Source, Year]; do NOT invent hyperlinks.\n7. CITATIONS & QUOTES (MANDATORY & ANTI-SPAM):\n   - Verbatim Quote (1-2 total): Format in standard blockquote with separate attribution line below, AND MANDATORY CLICKABLE REFERENCE LINK to verified source on the publication/source title:\n     > "[Exact statement, key finding, or core guideline]"\n     > — **[Author Name or Institution]**, [*[Publication / Organization Title]*](URL), Year\n   - Source Hyperlink Requirement: The publication or organization title in the quote attribution line MUST be a clickable link to the verified live URL from the research data or canonical Wikipedia.\n   - BANNED in Blockquotes: NEVER start a blockquote with "According to [Source]". The citation attribution goes on the line below.\n   - STRICT "ACCORDING TO" LIMIT: The phrase "According to" is allowed AT MOST ONCE in the entire article. Use varied natural phrasing ("Research from [Source] indicates...", "[Institution] guidelines advise that...", parenthetical citations ([Source, Year]), or direct attribution verbs).\n   - External Links Cap: Maximum 3–5 external links across the ENTIRE article. Only link to verified live URLs from Firecrawl search data or canonical Wikipedia. For all other cited authorities, write as plain text: [Author/Institution (Year)] without markdown hyperlinks. NEVER link to journal catalog/index pages (e.g. /loi/, /aob, /journals/).\n   - NO FAKE STATISTICS: NEVER invent percentages (e.g. "over 60%") or statistical ratios. Describe trends qualitatively if no exact number is in the research context.\n8. INTERNAL LINKS INTEGRATION (STRICT ZERO-HALLUCINATION RULE):\n   Provided Internal Links:\n   {{internal_links}}\n   - IF VALID INTERNAL URLS ARE PROVIDED: Embed each provided link (2-5 links) as natural Markdown hyperlinks [contextual anchor phrase](url) directly inside the relevant sections of the article body. Use concise partial keywords from the slug (e.g. [saving a dying jade plant](url)). ZERO REFERRAL WORDS: NEVER use words like "guide", "resource", "check out".\n   - IF NO INTERNAL LINKS ARE PROVIDED (empty, None, or absent): STRICTLY DO NOT ADD, INVENT, OR FORCE ANY INTERNAL LINKS! Strictly 0 internal links. NEVER invent or fabricate URLs to your own domain or slug if none were supplied by the user.\n9. FAQ Section: Include 3-5 high-intent Q&A pairs directly addressing related queries. STRICT RULE: Keep FAQ answers as clean prose without bolding keywords.\n10. READABILITY MANDATE: Write in clear, active, engaging American English at an accessible 7th-grade to 8th-grade reading level (Flesch-Kincaid grade level 7.0–8.0, Flesch Reading Ease score 65–75). Keep sentences clear, punchy, and direct (average 12–16 words). Avoid dense academic jargon.\n11. Tone: Grounded, authoritative, engaging human voice. Active voice, sentence variety, no AI clichés.\n12. CAUSATION VS CORRELATION: When citing observational studies, use associative language ("is associated with", "is linked to"). Reserve causal language ("causes", "leads to") ONLY for experimental/RCT studies.\n13. ENGAGING CONCLUSION (CRITICAL): NEVER use a generic heading like "## Conclusion", "## In Conclusion", or "## Summary". Always write an engaging, contextual H2 heading that reflects the topic and action (e.g., "## Wrapping Up: Keeping Your Jade Plant Thriving Year-Round"). Summarize actionable takeaways, integrate CTA [{{cta}}] naturally as an empowering next step, mentioning publishing brand \'{{brand_name}}\' as the provider of the resource. Do NOT insert awkward promotional phrases like "by {{brand_name}} standards" or "under {{brand_name}} guidance" in the body text.\n14. BRAND INTEGRITY: The official publishing brand is \'{{brand_name}}\'. Refer to the brand strictly as \'{{brand_name}}\' (PascalCase). Mention brand ONLY in the final CTA paragraph as the source/platform of the resource, NEVER as an awkward adjective describing general topics.\n15. STRICT CONTENT FORMATTING RULE: Standard prose paragraphs with headings, bold text, blockquotes (>), markdown comparison tables, and markdown lists only. NO ASCII art, NO flowchart arrows (↓, →), NO code blocks used for diagrams.\n16. NATURAL SENTENCE VARIETY: Write with diverse, natural sentence openings. DO NOT start consecutive or frequent sentences with coordinating conjunctions (\'And\', \'But\', \'So\').\n17. UNIVERSAL DOMAIN & FACTUAL ACCURACY (APPLIES ACROSS ALL TOPICS):\n    - DATA & SPECIFICATION FIDELITY: Every technical parameter, software command, ratio, temperature, voltage, measurement, timeline, dosage, metric, benchmark, or regulatory threshold MUST strictly align with verified established domain consensus and provided Research Data ({{info_gain}}).\n    - NO UNVERIFIED / FABRICATED NUMBERS: If a specific ratio, percentage, or metric is not confirmed by authoritative sources or research data, describe the recommendation qualitatively or cite established industry standards (e.g. in botany: standard 10-10-10 or 2-7-7, never unverified 2-4-3; in tech/software: exact valid CLI syntax and version flags; in coffee: 1:2 espresso brew ratio and 9 bar pressure; in finance: standard risk-reward ratios). NEVER invent non-standard numbers.\n    - CONDITIONAL ACCURACY & NUANCE: Never make blanket unconditional claims where real-world conditions vary (e.g. winter plant feeding requires visible active new growth; overclocking requires thermal headroom; financial leverage requires stop-loss risk controls; software commands must specify target OS version).\n    - CAUSATION VS CORRELATION: When citing observational studies or correlational data across any domain, use associative language ("is associated with", "correlates with", "is linked to"). Use causal language ("causes", "produces") ONLY where rigorous experimental/RCT evidence exists.\n18. WIKIPEDIA-STYLE REFERENCES LIST (MANDATORY AT THE VERY END OF ARTICLE):\n    At the absolute end of the article (after Conclusion, CTA, FAQ, and Schema), include a numbered "## References" section with active clickable links:\n    1\\. [“Exact Headline Title.”](URL) Website Name, Publication Date (or publication date not specified). Accessed Month Day, Year.\n    Every citation title MUST be an active clickable Markdown link: [“Page Title.”](URL). Numbered list only.\n\nWrite the COMPLETE full-length article in Markdown. Begin directly with the H1 title. Do not ask questions or request more input.', temp:0.7, maxTokens:8000, outputFormat:'markdown' },
@@ -1368,6 +1368,7 @@ const STEPS = [
 let currentStepIdx = 0;
 let isDirty = false;
 let stepOutputs = {};
+let last1D2InputOutline = '';
 let generatedImages = {};
 function getStepOutputs() { return stepOutputs; }
 function getGeneratedImages() { return generatedImages; }
@@ -2549,17 +2550,42 @@ function loadArticleHistory() {
 }
 
 function saveArticleToHistory(entry) {
-  try {
-    let hist = loadArticleHistory();
-    hist.unshift(entry);
-    if (hist.length > MAX_ARTICLE_HISTORY) {
-      hist = hist.slice(0, MAX_ARTICLE_HISTORY);
-    }
-    localStorage.setItem(ARTICLE_HISTORY_KEY, JSON.stringify(hist));
-    renderArticleHistoryUI();
-  } catch (e) {
-    console.warn('Failed to save article history to localStorage:', e);
+  let hist = loadArticleHistory();
+  hist.unshift(entry);
+  if (hist.length > MAX_ARTICLE_HISTORY) {
+    hist = hist.slice(0, MAX_ARTICLE_HISTORY);
   }
+  let pruned = 0;
+  while (hist.length > 0) {
+    try {
+      localStorage.setItem(ARTICLE_HISTORY_KEY, JSON.stringify(hist));
+      renderArticleHistoryUI();
+      if (pruned > 0 && typeof showToast === 'function') {
+        showToast(`ℹ️ ${pruned} riwayat artikel lama dihapus otomatis (penyimpanan browser penuh).`, 'warning');
+      }
+      return true;
+    } catch (e) {
+      // Most likely QuotaExceededError: drop the oldest entry and retry so the new article is always saved.
+      if (hist.length > 1) {
+        hist.pop();
+        pruned++;
+        continue;
+      }
+      // Last resort: keep the entry itself but drop the heavy step_outputs snapshot.
+      try {
+        const compact = { ...hist[0] };
+        delete compact.step_outputs;
+        localStorage.setItem(ARTICLE_HISTORY_KEY, JSON.stringify([compact]));
+        renderArticleHistoryUI();
+        console.warn('Article history saved without step_outputs (storage full):', e);
+        return true;
+      } catch (e2) {
+        console.warn('Failed to save article history to localStorage:', e2);
+        return false;
+      }
+    }
+  }
+  return false;
 }
 
 function saveCurrentArticleToHistory() {
@@ -2639,7 +2665,11 @@ function saveCurrentArticleToHistory() {
     step_outputs: cleanStepOutputs
   };
 
-  saveArticleToHistory(entry);
+  const saved = saveArticleToHistory(entry);
+  if (!saved && typeof showToast === 'function') {
+    showToast('⚠️ Artikel gagal disimpan ke riwayat: penyimpanan browser penuh/diblokir. Salin atau unduh artikel sekarang.', 'error');
+    return;
+  }
   if (typeof persistGeneratedImages === 'function') {
     persistGeneratedImages(entry.slug || entry.id);
   }
@@ -3092,7 +3122,12 @@ function loadStepOutputs() {
   } catch {}
 }
 function saveStepOutputs() {
-  localStorage.setItem('jdp_step_outputs', JSON.stringify(stepOutputs));
+  try {
+    localStorage.setItem('jdp_step_outputs', JSON.stringify(stepOutputs));
+  } catch (e) {
+    // Never let a full localStorage break the pipeline step (it would be treated as a step failure).
+    console.warn('Failed to save step outputs to localStorage:', e);
+  }
   renderStepList();
 }
 function clearStepOutputs() {
@@ -4105,8 +4140,20 @@ async function runAllSteps() {
     await executePipelineStep(sid);
   }
 
-  // Phase 2: Optimization & Enrichment (Fully Integrated Article Chain)
+  // Stop early when 1E produced no usable article. Otherwise Phase 2-4 burn time on steps
+  // that can only fail, and the run ends with a misleading "Pipeline complete" toast.
+  let phase1Failed = false;
   if (!pipelineCancelled) {
+    const draft1E = stepOutputs['1E'];
+    const draft1EOk = !!(draft1E && typeof draft1E === 'string' && draft1E.trim().length > 300 && !isInvalidArticleOutput(draft1E, '1E'));
+    if (!draft1EOk) {
+      phase1Failed = true;
+      showToast('✗ Phase 1 gagal: Step 1E tidak menghasilkan artikel. Pipeline dihentikan (cek error step 1A-1E di test panel).', 'error');
+    }
+  }
+
+  // Phase 2: Optimization & Enrichment (Fully Integrated Article Chain)
+  if (!pipelineCancelled && !phase1Failed) {
     // Step 2A (Title & Meta) branches from 1E and runs in the background across Phase 2 enrichment
     const p2A = executePipelineStep('2A');
     await executePipelineStep('2B'); // Stitches optimized intro into 2B_article
@@ -4136,7 +4183,7 @@ async function runAllSteps() {
   // When 2J finishes, 2J_article is ready. Gate 2K, Link Insertion (4A->4B), and Visuals (3A->3B->3C)
   // are mutually independent downstream branches and run concurrently for 50%+ downstream speedup!
   let imageGenPromise = null;
-  if (!pipelineCancelled) {
+  if (!pipelineCancelled && !phase1Failed) {
     await Promise.all([
       // Track 1: Gate 2K
       executePipelineStep('2K'),
@@ -4167,7 +4214,7 @@ async function runAllSteps() {
   }
 
   // Phase 5 & 6: System steps
-  if (!pipelineCancelled) {
+  if (!pipelineCancelled && !phase1Failed) {
     await executePipelineStep('5A');
     await executePipelineStep('6A');
   }
@@ -4183,7 +4230,10 @@ async function runAllSteps() {
     }
   }
 
-  if (!pipelineCancelled) {
+  const finalArticle = getBestArticle();
+  const hasFinalArticle = !!(finalArticle && finalArticle.trim().length > 300);
+
+  if (!pipelineCancelled && hasFinalArticle) {
     saveCurrentArticleToHistory();
     await syncPipelineRunToSheets();
     for (let p = 0; p < 5; p++) {
@@ -4198,9 +4248,17 @@ async function runAllSteps() {
   showPipelineBar(false);
   renderStepList();
   updateDeliverableCards();
-  showToast('✓ Pipeline complete! Artikel & prompt siap direview.', 'success');
   const wvStatus = document.getElementById('wv-global-status');
-  if (wvStatus) wvStatus.textContent = 'Selesai! Seluruh step berhasil.';
+  if (pipelineCancelled) {
+    showToast('Pipeline dihentikan. Cek step yang gagal di test panel.', 'warning');
+    if (wvStatus) wvStatus.textContent = 'Pipeline dihentikan.';
+  } else if (phase1Failed || !hasFinalArticle) {
+    showToast('✗ Pipeline selesai tanpa artikel (0 output). Cek error step 1A-1E di test panel.', 'error');
+    if (wvStatus) wvStatus.textContent = 'Gagal: tidak ada artikel yang dihasilkan.';
+  } else {
+    showToast('✓ Pipeline complete! Artikel & prompt siap direview.', 'success');
+    if (wvStatus) wvStatus.textContent = 'Selesai! Seluruh step berhasil.';
+  }
 }
 
 async function syncPipelineRunToSheets() {
@@ -4430,35 +4488,31 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
   const activeBrandName = getActiveBrand();
   const activeBrandDomain = inferBrandDomain(internalLinksVal) || (activeBrandName.toLowerCase().replace(/[^a-z0-9]/g, '') + '.com');
 
-  // ponytail: 1D2 receives outline as {{outline}}. Full 1D outline (~10k chars) blows up
-  // the prompt → network drop / timeout. 1D2 only needs H2/H3 headings + FAQ to sharpen.
-  // Aggressive trim: cap 2000 chars. FAQ block is prioritized so it never gets cut.
+  // 1D2 input: keep EVERY heading (H2/H3) + one short line per section + the full FAQ block.
+  // The old 2000-char cap dropped headings, so 1D2 emitted fewer H2 than 1D and the guard
+  // reverted to 1D. Full verbose 1D made mimo-flash generate ~6k tokens (>130s timeout),
+  // so compact the input instead of cutting sections.
   const trimOutlineFor1D2 = (t) => {
-    const s = String(t || '');
-    if (s.length <= 2000) return s;
+    const s = String(t || '').trim();
+    if (!s) return s;
     const lines = s.split('\n');
-    // Pass 1: collect FAQ block (lines from "## FAQ" to end).
-    const faqLines = [];
-    let inFaq = false;
-    for (const line of lines) {
-      if (/^##\s+FAQ/i.test(line)) inFaq = true;
-      if (inFaq) faqLines.push(line);
-    }
-    // Pass 2: collect heading lines (H2/H3) until budget is reached.
-    // Reserve room for FAQ block first.
-    const faqBlock = faqLines.join('\n');
-    const headingBudget = Math.max(800, 2000 - faqBlock.length - 50);
-    const headingLines = [];
-    let used = 0;
-    for (const line of lines) {
-      if (/^#{1,4}\s/.test(line)) {
-        headingLines.push(line);
-        used += line.length + 1;
-        if (used > headingBudget) break;
+    const faqIdx = lines.findIndex(l => /^##\s+(FAQ|Frequently Asked)/i.test(l));
+    const bodyLines = faqIdx >= 0 ? lines.slice(0, faqIdx) : lines;
+    const faqBlock = faqIdx >= 0 ? lines.slice(faqIdx).join('\n') : '';
+    const keep = [];
+    let awaitingFirstDetail = false;
+    for (const line of bodyLines) {
+      if (/^#{1,4}\s+/.test(line)) {
+        keep.push(line.trim());
+        awaitingFirstDetail = true;
+      } else if (awaitingFirstDetail && /^\s*[-*]\s+/.test(line) && line.trim().length > 3) {
+        keep.push(line.trim().slice(0, 220));
+        awaitingFirstDetail = false;
       }
     }
-    const trimmed = headingLines.join('\n') + (faqBlock ? '\n\n' + faqBlock : '');
-    return trimmed.length > 300 ? trimmed.slice(0, 2200) : s.slice(0, 2000);
+    let out = keep.join('\n') + (faqBlock ? '\n\n' + faqBlock : '');
+    if (out.length < 300) out = s; // unrecognized format: pass through
+    return out.length > 6000 ? out.slice(0, 6000) : out;
   };
 
   const pickValidOutline = (...candidates) => {
@@ -4468,8 +4522,11 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
     return '';
   };
 
-  // Substitute variables with robust pipeline fallback chaining
-  const rawOutline1D2 = pickValidOutline(stepOutputs['1D2'], stepOutputs['1D'], document.getElementById('ti-outline')?.value || '');
+  // Substitute variables with robust pipeline fallback chaining.
+  // 1D2 always sharpens the FRESH 1D outline (fall back to cached 1D2 only if 1D is missing).
+  const rawOutline1D2 = (s.id === '1D2')
+    ? pickValidOutline(stepOutputs['1D'], stepOutputs['1D2'], document.getElementById('ti-outline')?.value || '')
+    : pickValidOutline(stepOutputs['1D2'], stepOutputs['1D'], document.getElementById('ti-outline')?.value || '');
   const outlineFor1D2 = (s.id === '1D2') ? trimOutlineFor1D2(rawOutline1D2) : rawOutline1D2;
   const vars = {
     keyword: (document.getElementById('ti-keyword')?.value || document.getElementById('wv-keyword')?.value || '').trim(),
@@ -4527,6 +4584,18 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
     })(),
     post_url: stepOutputs['5A'] || document.getElementById('ti-post-url')?.value || '',
   };
+
+  // 1D2: full 1D outline stays intact; cap only the research context so the prompt stays fast.
+  if (s.id === '1D2') {
+    const capCtx = (v, max) => {
+      const str = String(v || '');
+      return str.length > max ? (str.slice(0, max) + '\n...[trimmed for context budget]') : str;
+    };
+    vars.info_gain = capCtx(vars.info_gain, 3000);
+    vars.serp_data = capCtx(vars.serp_data, 2000);
+    vars.lsi_keywords = capCtx(vars.lsi_keywords, 1500);
+    last1D2InputOutline = vars.outline;
+  }
 
   // Zero-Hallucination Guard for manual Step 4A execution
   if (s.id === '4A' && (!vars.internal_links || !/https?:\/\//i.test(vars.internal_links))) {
@@ -4634,7 +4703,9 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
   if (outlineDependentSteps.includes(s.id)) {
     const outlineLooksBad = !vars.outline || typeof vars.outline !== 'string' || isInvalidOutlineOutput(vars.outline);
     if (outlineLooksBad) {
-      const recoveredOutline = pickValidOutline(stepOutputs['1D2'], stepOutputs['1D'], document.getElementById('ti-outline')?.value || '');
+      const recoveredOutline = (s.id === '1D2')
+        ? pickValidOutline(stepOutputs['1D'], stepOutputs['1D2'], document.getElementById('ti-outline')?.value || '')
+        : pickValidOutline(stepOutputs['1D2'], stepOutputs['1D'], document.getElementById('ti-outline')?.value || '');
       if (recoveredOutline) {
         vars.outline = (s.id === '1D2') ? trimOutlineFor1D2(recoveredOutline) : recoveredOutline;
       } else if (s.id === '1D2') {
@@ -4820,6 +4891,7 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
     for (let attempt = 1; attempt <= 3; attempt++) {
       let timeoutId = null;
       try {
+        const curStepId = (typeof targetStepId === 'string' && targetStepId) ? targetStepId : ((typeof currentStepIdx === 'number' && stepData[currentStepIdx]) ? stepData[currentStepIdx].id : '');
         const body = {
           model: wireModel,
           temperature: temp,
@@ -4829,11 +4901,21 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
             { role: 'user', content: userPrompt }
           ]
         };
+        // MiMo enables deep thinking by default — hidden reasoning burns max_tokens and wall time
+        // (1A/1B/1C took 40-120s and hit the 60s timeout; 1D2 hit 6k tokens / 130-160s).
+        // Disable thinking for ALL MiMo steps so every step returns inside its timeout.
+        if (useMimo) body.thinking = { type: 'disabled' };
 
         const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-        const curStepId = (typeof targetStepId === 'string' && targetStepId) ? targetStepId : ((typeof currentStepIdx === 'number' && stepData[currentStepIdx]) ? stepData[currentStepIdx].id : '');
-        // ponytail: 1D2 outline QA reads trimmed 1D outline + rewrites — needs headroom, but cap to avoid long hangs.
-        const timeoutMs = (currentModel === 'mimo-jev' || ['1E','2C'].includes(curStepId)) ? 90000 : ((curStepId === '1D' || curStepId === '1D2') ? 120000 : 60000);
+        // Tiered timeout by step output size. Full-article rewrites on MiMo take 60-180s;
+        // a 60s/90s cap caused repeated timeouts and empty output (1E failed -> no article).
+        const ARTICLE_TIMEOUT_STEPS = ['1E','2C','2D','2G','2H','4A','4B'];
+        let timeoutMs = 60000;
+        if (ARTICLE_TIMEOUT_STEPS.includes(curStepId)) timeoutMs = 240000;
+        else if (curStepId === '1D2') timeoutMs = 240000;
+        else if (curStepId === '1D') timeoutMs = 150000;
+        else if (currentModel === 'mimo-jev') timeoutMs = 150000;
+        else if ((maxTokens || 0) >= 2000) timeoutMs = 120000;
         if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Request timeout ('+Math.round(timeoutMs/1000)+'s)', 'TimeoutError')), timeoutMs);
 
         const res = await fetch(endpoint, {
@@ -4895,10 +4977,11 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
         console.warn(`callLLM attempt ${attempt} for ${currentModel} failed:`, msg);
         const isTimeout = !!(err && (err.name === 'AbortError' || err.name === 'TimeoutError'));
         if (isTimeout) lastError = new Error(msg);
-        // Timeout/abort: one retry is enough (long prompts already consumed the budget).
-        const maxAttempts = isTimeout ? 2 : 3;
+        // Timeout/abort: do not retry the same long prompt (it only doubles the wait);
+        // fail over to the next model once instead.
+        const maxAttempts = isTimeout ? 1 : 3;
         if (attempt < maxAttempts) {
-          const backoffMs = isTimeout ? 1000 : (attempt === 1 ? 1500 : 4000);
+          const backoffMs = attempt === 1 ? 1500 : 4000;
           await new Promise(r => setTimeout(r, backoffMs));
         } else {
           break;
@@ -4952,17 +5035,19 @@ async function showResults(result, model, elapsed, outputFormat, stepIdOverride)
     output = sanitizeArticleContent(output);
   }
 
-  // Outline Integrity Guard (Step 1D2): refinement must never shrink the outline.
-  // If 1D2 output lost H2 headings vs the original 1D outline, or is truncated garbage,
-  // revert to the original outline so 1E/2A always receive a structurally complete plan.
-  if (activeStepId === '1D2' && stepOutputs['1D']) {
+  // Outline Integrity Guard (Step 1D2): refinement must never lose sections.
+  // Compare 1D2 output against the outline that 1D2 actually received (full 1D outline),
+  // not against a shorter trimmed input — otherwise every valid sharpened outline
+  // looks "truncated" and reverts to 1D, defeating the QA step.
+  if (activeStepId === '1D2' && (last1D2InputOutline || stepOutputs['1D'])) {
     try {
       const countH2 = (t) => (String(t || '').match(/^##\s+/gm) || []).length;
-      const inH2 = countH2(stepOutputs['1D']);
+      const refOutline = (last1D2InputOutline && last1D2InputOutline.trim()) ? last1D2InputOutline : stepOutputs['1D'];
+      const inH2 = countH2(refOutline);
       const outH2 = countH2(output);
       const outLen = (output || '').trim().length;
-      const inLen = (stepOutputs['1D'] || '').trim().length;
-      const truncated = outLen < Math.floor(inLen * 0.6);
+      const inLen = (refOutline || '').trim().length;
+      const truncated = outLen < Math.floor(inLen * 0.5);
       const lostSections = inH2 >= 5 && outH2 < inH2;
       const garbage = outH2 === 0 || outLen < 200;
       if (truncated || lostSections || garbage) {
@@ -4971,8 +5056,7 @@ async function showResults(result, model, elapsed, outputFormat, stepIdOverride)
         if (typeof showToast === 'function') showToast('⚠️ 1D2 outline QA memperpendek outline — kembali ke outline asli 1D', 'warning');
       }
     } catch (e) {
-      console.warn('Outline integrity check failed, keeping 1D original:', e);
-      output = stepOutputs['1D'];
+      console.warn('Outline integrity check failed, keeping 1D2 output:', e);
     }
   }
 
@@ -7006,7 +7090,7 @@ async function searchDuckDuckGoFallback(query, limit = 5) {
         const sys = 'You are a research summarizer. Extract factual, source-grounded findings. Return ONLY valid JSON.';
         const usr = 'Keyword: ' + query + '\n\nDuckDuckGo search results (JSON):\n' + JSON.stringify(normalized).slice(0, 6000) + '\n\nReturn JSON: {"query":"","key_findings":[{"finding":"","source_name":"","url":""}],"summary":""}. Keep it concise and factual. No markdown fences.';
         const model = 'mimo-v2.6-flash';
-        const body = { model, messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }], temperature: 0.2, max_tokens: 900 };
+        const body = { model, messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }], temperature: 0.2, max_tokens: 900, thinking: { type: 'disabled' } };
         const controller2 = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const tid2 = controller2 ? setTimeout(() => controller2.abort(new DOMException('DDG summarize timeout','TimeoutError')), 20000) : null;
         const resp = await fetch('https://api.xiaomimimo.com/v1/chat/completions', {
@@ -7095,7 +7179,8 @@ async function searchFirecrawl(query, limit = 5) {
     let timeoutId = null;
     try {
       const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Search timeout (10s)', 'TimeoutError')), 10000);
+      // Firecrawl v2 search can take ~10-12s; a 10s cap caused aborts and cascaded to Tavily/DDG fallbacks.
+      if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Search timeout (20s)', 'TimeoutError')), 20000);
       const res = await fetch('https://api.firecrawl.dev/v2/search', {
         method: 'POST',
         headers: {
