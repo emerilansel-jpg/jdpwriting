@@ -16,6 +16,8 @@
 
 **Verifikasi:** `_audit/test-2h-verbatim-quote.js` PASS, `scripts/test-speed-quality-qa.js` 12/12 PASS, worker build OK, embedded script OK.
 
+**Tes fungsional live (`_audit/e2e-2h-quote-live.js`):** PASS di HTML lokal dan HTML live `jdpwriter.com`. Local: MiMo 2 quote, semua verbatim; live site: 1 quote verbatim. Guard 0 quote non-verbatim, H1 + atribusi tetap, panjang artikel terjaga.
+
 **Deploy:** DONE 2026-12-16 05:28Z — Worker `jdp-pipeline-admin` deployed (468.658 bytes); PROMPTS sheet `A2:J25` 24 row di-sync.
 
 ---
