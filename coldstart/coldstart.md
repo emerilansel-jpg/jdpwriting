@@ -19,6 +19,10 @@
 
 **Verifikasi:** `node scripts/build-worker.js` OK, `_audit/verify-worker-embedded.js` OK, `scripts/test-speed-quality-qa.js` 12/12 PASS, `_audit/test-history-quota.js` PASS.
 
+**Commit:** `948c6c3` — fix(history): save article to history when localStorage quota is full.
+
+**Deploy:** DONE 2026-12-16 04:50Z — Worker `jdp-pipeline-admin` deployed (463.801 bytes), live https://jdpwriter.com memuat fix.
+
 ---
 
 ## 📌 TL;DR — Sesi 2026-12-15 (Investigasi pipeline lambat & tanpa output)
