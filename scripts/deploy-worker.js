@@ -11,13 +11,27 @@ function getCloudflareToken() {
   return '';
 }
 
+function readWranglerD1Id() {
+  try {
+    const toml = fs.readFileSync('worker-deploy/wrangler.toml', 'utf8');
+    const m = toml.match(/database_id\s*=\s*"([^"]+)"/);
+    return m ? m[1] : '';
+  } catch { return ''; }
+}
+
 async function deploy() {
   const accountId = 'd5cb3e4213b6aa69dbc2feb1499af77a';
   const scriptName = 'jdp-pipeline-admin';
+  const d1DatabaseId = process.env.JDP_D1_DATABASE_ID || readWranglerD1Id();
   const apiToken = getCloudflareToken();
 
   if (!apiToken) {
     console.error('Missing CLOUDFLARE_API_TOKEN in environment or .env file');
+    process.exit(1);
+  }
+
+  if (!d1DatabaseId || d1DatabaseId === 'PENDING_D1_DATABASE_ID') {
+    console.error('Missing D1 database id. Set JDP_D1_DATABASE_ID or database_id in worker-deploy/wrangler.toml');
     process.exit(1);
   }
 
@@ -28,7 +42,10 @@ async function deploy() {
   const formData = new FormData();
   formData.append('metadata', new Blob([JSON.stringify({
     main_module: 'worker.js',
-    compatibility_date: '2024-01-01'
+    compatibility_date: '2024-01-01',
+    bindings: [
+      { type: 'd1', name: 'AUTH_DB', id: d1DatabaseId }
+    ]
   })], { type: 'application/json' }));
 
   formData.append('worker.js', new Blob([workerCode], {

@@ -41,12 +41,14 @@ const injected = html.replace(DEFAULT_OBJ, escTpl(inject));
 console.log('Internal keys injected (firecrawl:', internalKeys.firecrawl.length + ', tavily:', (internalKeys.tavily ? 1 : 0) + ')');
 
 const escaped = escTpl(injected);
+const authBackend = fs.readFileSync('scripts/auth-backend.js', 'utf8');
 
 const worker = [
   "export default {",
   "  async fetch(request, env, ctx) {",
   "    const url = new URL(request.url);",
   "    const cors = { 'content-type': 'application/json; charset=UTF-8', 'access-control-allow-origin': '*', 'cache-control': 'no-store' };",
+  authBackend,
   "    if (url.pathname === '/api/ddg-search') {",
   "      if (request.method === 'OPTIONS') { return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,OPTIONS', 'access-control-allow-headers': 'content-type' } }); }",
   "      const q = (url.searchParams.get('q') || '').trim();",

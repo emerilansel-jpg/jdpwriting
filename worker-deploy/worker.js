@@ -2,6 +2,133 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const cors = { 'content-type': 'application/json; charset=UTF-8', 'access-control-allow-origin': '*', 'cache-control': 'no-store' };
+    // ─── AUTH API (Cloudflare D1) ────────────────────────────────────────────
+    if (url.pathname.indexOf('/api/auth/') === 0) {
+      const json = (obj, status) => new Response(JSON.stringify(obj), { status: status || 200, headers: cors });
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type,authorization' } });
+      }
+      const ADMIN_EMAIL = 'admin@jdpwriter.com';
+      const ADMIN_NAME = 'Admin';
+      const ADMIN_PASSWORDS = ['ansel+123', 'jdp+123', 'jdp123', 'ansel123', 'jdp', 'ansel'];
+      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+      const db = env && env.AUTH_DB;
+      if (!db) return json({ ok: false, error: 'Auth database is not configured.' }, 503);
+
+      const bytesToHex = (buf) => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      const hexToBytes = (hex) => {
+        const out = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+        return out;
+      };
+      const randomHex = (n) => bytesToHex(crypto.getRandomValues(new Uint8Array(n)));
+      async function hashPassword(password, saltHex) {
+        const enc = new TextEncoder();
+        const salt = saltHex ? hexToBytes(saltHex) : crypto.getRandomValues(new Uint8Array(16));
+        const key = await crypto.subtle.importKey('raw', enc.encode(String(password || '')), 'PBKDF2', false, ['deriveBits']);
+        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, key, 256);
+        return { hash: bytesToHex(bits), salt: bytesToHex(salt) };
+      }
+      function safeEqual(a, b) {
+        if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+        let out = 0;
+        for (let i = 0; i < a.length; i++) out |= a.charCodeAt(i) ^ b.charCodeAt(i);
+        return out === 0;
+      }
+      async function createSession(email, role, name) {
+        const token = randomHex(32);
+        const now = Date.now();
+        const expiresAt = now + SESSION_TTL_MS;
+        try { await db.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now).run(); } catch {}
+        await db.prepare('INSERT INTO sessions (token, email, name, role, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+          .bind(token, email, name, role, expiresAt, now).run();
+        return { token, session: { role, email, name, expiresAt } };
+      }
+      async function requireSession() {
+        const auth = request.headers.get('Authorization') || '';
+        const token = auth.indexOf('Bearer ') === 0 ? auth.slice(7).trim() : '';
+        if (!token) return null;
+        const row = await db.prepare('SELECT token, email, name, role, expires_at FROM sessions WHERE token = ?').bind(token).first();
+        if (!row) return null;
+        if (Number(row.expires_at) <= Date.now()) {
+          try { await db.prepare('DELETE FROM sessions WHERE token = ?').bind(token).run(); } catch {}
+          return null;
+        }
+        return { token, session: { role: row.role, email: row.email, name: row.name, expiresAt: Number(row.expires_at) } };
+      }
+      async function readBody() {
+        try { return await request.json(); } catch { return {}; }
+      }
+
+      try {
+        if (url.pathname === '/api/auth/signup' && request.method === 'POST') {
+          const body = await readBody();
+          const name = String(body.name || '').trim();
+          const email = String(body.email || '').trim().toLowerCase();
+          const password = String(body.password || '');
+          if (name.length < 2) return json({ ok: false, error: 'Name must be at least 2 characters.' }, 400);
+          if (!EMAIL_RE.test(email)) return json({ ok: false, error: 'Enter a valid email address.' }, 400);
+          if (email === ADMIN_EMAIL) return json({ ok: false, error: 'This email is reserved for the default admin.' }, 400);
+          if (password.length < 6) return json({ ok: false, error: 'Password must be at least 6 characters.' }, 400);
+          const existing = await db.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
+          if (existing) return json({ ok: false, error: 'Email is already registered. Please login.' }, 409);
+          const ph = await hashPassword(password);
+          const now = Date.now();
+          try {
+            await db.prepare('INSERT INTO users (id, name, email, password_hash, password_salt, role, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+              .bind(randomHex(16), name, email, ph.hash, ph.salt, 'user', now).run();
+          } catch (err) {
+            const msg = String(err && err.message || err);
+            if (msg.toLowerCase().indexOf('unique') >= 0) return json({ ok: false, error: 'Email is already registered. Please login.' }, 409);
+            throw err;
+          }
+          const created = await createSession(email, 'user', name);
+          return json({ ok: true, token: created.token, session: created.session });
+        }
+
+        if (url.pathname === '/api/auth/login' && request.method === 'POST') {
+          const body = await readBody();
+          const role = body.role === 'admin' ? 'admin' : 'user';
+          const email = String(body.email || '').trim().toLowerCase();
+          const password = String(body.password || '');
+          if (role === 'admin') {
+            if (email !== ADMIN_EMAIL || !ADMIN_PASSWORDS.includes(password.trim().toLowerCase())) {
+              return json({ ok: false, error: 'Incorrect admin email or password.' }, 401);
+            }
+            const created = await createSession(ADMIN_EMAIL, 'admin', ADMIN_NAME);
+            return json({ ok: true, token: created.token, session: created.session });
+          }
+          const user = await db.prepare('SELECT id, name, email, password_hash, password_salt FROM users WHERE email = ?').bind(email).first();
+          if (!user) return json({ ok: false, error: 'Incorrect email or password.' }, 401);
+          const ph = await hashPassword(password, user.password_salt);
+          if (!safeEqual(ph.hash, user.password_hash)) return json({ ok: false, error: 'Incorrect email or password.' }, 401);
+          const created = await createSession(user.email, 'user', user.name);
+          return json({ ok: true, token: created.token, session: created.session });
+        }
+
+        if (url.pathname === '/api/auth/me' && request.method === 'GET') {
+          const found = await requireSession();
+          if (!found) return json({ ok: false, error: 'Session expired. Please login.' }, 401);
+          return json({ ok: true, token: found.token, session: found.session });
+        }
+
+        if (url.pathname === '/api/auth/logout' && request.method === 'POST') {
+          const auth = request.headers.get('Authorization') || '';
+          const token = auth.indexOf('Bearer ') === 0 ? auth.slice(7).trim() : '';
+          if (token) {
+            try { await db.prepare('DELETE FROM sessions WHERE token = ?').bind(token).run(); } catch {}
+          }
+          return json({ ok: true });
+        }
+
+        return json({ ok: false, error: 'Not found.' }, 404);
+      } catch (err) {
+        return json({ ok: false, error: 'Auth server error: ' + String(err && err.message || err) }, 500);
+      }
+    }
+
+
     if (url.pathname === '/api/ddg-search') {
       if (request.method === 'OPTIONS') { return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,OPTIONS', 'access-control-allow-headers': 'content-type' } }); }
       const q = (url.searchParams.get('q') || '').trim();
@@ -1522,28 +1649,27 @@ const upstreamMap = {
   '6A': { post_url: '5A' }
 };
 
-// ─── AUTH (LOGIN + SIGNUP DASHBOARD: USER & ADMIN) ──────────────────────────
-// Default admin account (admin signup not allowed). Keep legacy passwords valid.
-const VALID_PASSWORDS = ['ansel+123', 'jdp+123', 'jdp123', 'ansel123', 'jdp', 'ansel'];
+// ─── AUTH (LOGIN + SIGNUP DASHBOARD: USER & ADMIN, backed by Cloudflare D1) ──
+// Admin login only (default admin account). User signup/login uses /api/auth/*.
 const DEFAULT_ADMIN_EMAIL = 'admin@jdpwriter.com';
 const DEFAULT_ADMIN_NAME = 'Admin';
-const AUTH_KEY = 'jdp_admin_auth'; // legacy flag
+const AUTH_KEY = 'jdp_admin_auth'; // legacy flag (cleared on login/logout)
 const SESSION_KEY = 'jdp_auth_session_v1';
-const USERS_KEY = 'jdp_users_v1';
 const EMAIL_RE = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
 
-function getSession() {
+function readStoredSession() {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     if (raw) {
       const s = JSON.parse(raw);
-      if (s && s.role && s.email) return s;
+      if (s && s.role && s.email && s.token) return s;
     }
   } catch {}
-  if (localStorage.getItem(AUTH_KEY) === '1') {
-    return { role: 'admin', email: DEFAULT_ADMIN_EMAIL, name: DEFAULT_ADMIN_NAME };
-  }
   return null;
+}
+
+function getSession() {
+  return readStoredSession();
 }
 
 function isAdminSession() {
@@ -1551,30 +1677,36 @@ function isAdminSession() {
   return !!(s && s.role === 'admin');
 }
 
-function loadUsers() {
-  try {
-    const raw = localStorage.getItem(USERS_KEY);
-    const list = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? list : [];
-  } catch { return []; }
+function persistSession(data) {
+  const s = Object.assign({}, data.session || {});
+  if (data.token) s.token = data.token;
+  localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+  localStorage.removeItem(AUTH_KEY);
+  return s;
 }
 
-function saveUsers(list) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(list));
+async function authApi(path, opts) {
+  const o = opts || {};
+  const headers = Object.assign({ 'content-type': 'application/json' }, o.headers || {});
+  const res = await fetch('/api/auth/' + path, {
+    method: o.method || 'POST',
+    headers,
+    body: o.body ? JSON.stringify(o.body) : undefined
+  });
+  let data = null;
+  try { data = await res.json(); } catch {}
+  if (!res.ok || !data || data.ok === false) {
+    const msg = (data && data.error) || ('Auth request failed (' + res.status + ')');
+    const err = new Error(msg);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
 }
 
-async function hashPassword(email, password) {
-  const data = (String(email || '').trim().toLowerCase()) + ':' + String(password || '');
-  try {
-    if (typeof crypto !== 'undefined' && crypto.subtle) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(data));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-  } catch {}
-  // Fallback for non-secure contexts (file://)
-  let h = 5381;
-  for (let i = 0; i < data.length; i++) h = ((h << 5) + h + data.charCodeAt(i)) >>> 0;
-  return 'fallback:' + h.toString(16);
+function authErrorMessage(err) {
+  if (!err || !err.status) return 'Cannot reach auth server. Check your connection and try again.';
+  return err.message || 'Auth request failed.';
 }
 
 function showAuthMessage(msg, isError) {
@@ -1653,56 +1785,72 @@ function applyAuthUI(session) {
 }
 
 function checkAuth() {
-  const session = getSession();
+  const session = readStoredSession();
   if (session) {
     applyAuthUI(session);
     hideAuthScreen();
+    verifyStoredSession(session);
     return true;
   }
+  try { localStorage.removeItem(SESSION_KEY); localStorage.removeItem(AUTH_KEY); } catch {}
   applyAuthUI(null);
   showAuthScreen();
   return false;
+}
+
+async function verifyStoredSession(session) {
+  try {
+    const res = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + session.token } });
+    if (res.status === 401) {
+      localStorage.removeItem(SESSION_KEY);
+      applyAuthUI(null);
+      showAuthScreen();
+      switchAuthRole('user');
+      switchAuthMode('login');
+      return;
+    }
+    if (res.ok) {
+      const data = await res.json();
+      const current = readStoredSession();
+      if (data && data.ok && data.session && current && current.token === session.token) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(Object.assign({}, data.session, { token: session.token, expiresAt: data.session.expiresAt || current.expiresAt })));
+        applyAuthUI(data.session);
+      }
+    }
+  } catch {}
 }
 
 async function doLogin() {
   const adminPanelVisible = !document.getElementById('auth-panel-admin')?.classList.contains('hidden');
   const role = adminPanelVisible ? 'admin' : 'user';
   showAuthMessage('');
-
-  if (role === 'admin') {
-    const email = (document.getElementById('admin-email')?.value || '').trim().toLowerCase();
-    const pass = (document.getElementById('admin-password')?.value || '').trim().toLowerCase();
-    if (email !== DEFAULT_ADMIN_EMAIL) {
-      showAuthMessage('Admin email must be ' + DEFAULT_ADMIN_EMAIL + '. Admin sign up is disabled.', true);
+  try {
+    if (role === 'admin') {
+      const email = (document.getElementById('admin-email')?.value || '').trim().toLowerCase();
+      const password = document.getElementById('admin-password')?.value || '';
+      if (email !== DEFAULT_ADMIN_EMAIL) {
+        showAuthMessage('Admin email must be ' + DEFAULT_ADMIN_EMAIL + '. Admin sign up is disabled.', true);
+        return;
+      }
+      if (!password.trim()) { showAuthMessage('Enter the admin password.', true); return; }
+      const data = await authApi('login', { body: { role: 'admin', email, password } });
+      persistSession(data);
+      finishLogin(data.session);
       return;
     }
-    if (!VALID_PASSWORDS.includes(pass)) {
-      showAuthMessage('Incorrect admin password. Please try again.', true);
-      const p = document.getElementById('admin-password');
-      if (p) { p.value = ''; p.focus(); }
-      return;
-    }
-    const session = { role: 'admin', email: DEFAULT_ADMIN_EMAIL, name: DEFAULT_ADMIN_NAME };
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    localStorage.removeItem(AUTH_KEY);
-    finishLogin(session);
-    return;
-  }
-
-  const email = (document.getElementById('user-login-email')?.value || '').trim().toLowerCase();
-  const password = document.getElementById('user-login-password')?.value || '';
-  if (!email || !password) { showAuthMessage('Enter your email and password.', true); return; }
-  const user = loadUsers().find(u => u.email === email);
-  const hash = await hashPassword(email, password);
-  if (!user || user.passwordHash !== hash) {
-    showAuthMessage('Incorrect email or password.', true);
-    const p = document.getElementById('user-login-password');
+    const email = (document.getElementById('user-login-email')?.value || '').trim().toLowerCase();
+    const password = document.getElementById('user-login-password')?.value || '';
+    if (!email || !password) { showAuthMessage('Enter your email and password.', true); return; }
+    const data = await authApi('login', { body: { role: 'user', email, password } });
+    persistSession(data);
+    finishLogin(data.session);
+  } catch (err) {
+    const inputId = role === 'admin' ? 'admin-password' : 'user-login-password';
+    const p = document.getElementById(inputId);
     if (p) { p.value = ''; p.focus(); }
-    return;
+    if (err && err.status === 401) showAuthMessage(err.message || (role === 'admin' ? 'Incorrect admin password. Please try again.' : 'Incorrect email or password.'), true);
+    else showAuthMessage(authErrorMessage(err), true);
   }
-  const session = { role: 'user', email: user.email, name: user.name };
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  finishLogin(session);
 }
 
 async function doSignup() {
@@ -1718,23 +1866,16 @@ async function doSignup() {
   if (password.length < 6) { showAuthMessage('Password must be at least 6 characters.', true); return; }
   if (password !== confirm) { showAuthMessage('Passwords do not match.', true); return; }
 
-  const users = loadUsers();
-  if (users.some(u => u.email === email)) {
-    showAuthMessage('Email is already registered. Please login.', true);
-    return;
-  }
-  const passwordHash = await hashPassword(email, password);
-  users.push({ name, email, passwordHash, role: 'user', createdAt: new Date().toISOString() });
   try {
-    saveUsers(users);
-  } catch {
-    showAuthMessage('Could not save account in this browser.', true);
-    return;
+    const data = await authApi('signup', { body: { name, email, password } });
+    persistSession(data);
+    finishLogin(data.session);
+    const displayName = (data.session && data.session.name) || name;
+    showToast('✓ Account created. Welcome, ' + displayName + '!', 'success');
+  } catch (err) {
+    if (err && err.status) showAuthMessage(err.message || 'Sign up failed.', true);
+    else showAuthMessage(authErrorMessage(err), true);
   }
-  const session = { role: 'user', email, name };
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  finishLogin(session);
-  showToast('✓ Account created. Welcome, ' + name + '!', 'success');
 }
 
 function finishLogin(session) {
@@ -1751,6 +1892,12 @@ function finishLogin(session) {
 }
 
 function doLogout() {
+  const s = readStoredSession();
+  if (s && s.token) {
+    try {
+      fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + s.token } }).catch(() => {});
+    } catch {}
+  }
   localStorage.removeItem(SESSION_KEY);
   localStorage.removeItem(AUTH_KEY);
   applyAuthUI(null);

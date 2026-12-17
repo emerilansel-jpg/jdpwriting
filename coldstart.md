@@ -3,28 +3,29 @@
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
 > Status: **Production Ready** · Last Updated: **2026-12-17**
 >
-## 📌 TL;DR — Sesi 2026-12-17 (Dashboard Login & Signup User/Admin)
+## 📌 TL;DR — Sesi 2026-12-17 (Auth Backend Cloudflare D1)
 
-**Tugas:** Tambah dashboard login + signup untuk user dan admin. Admin tidak perlu signup karena akun admin default sudah ada.
+**Tugas:** Pindahkan signup/login user ke endpoint Worker dan simpan user + session di Cloudflare D1 (gratis).
 
-**Perubahan (`admin-ui.html`, `worker-deploy/worker.js`):**
-- Login modal diganti dashboard auth: tab role **User** dan **Admin**.
-- User: login (email + password) dan **Sign Up** (nama, email, password, konfirmasi). Akun user disimpan di `localStorage` (`jdp_users_v1`), password di-hash SHA-256 + salt email.
-- Admin: login saja (`admin@jdpwriter.com` + password default lama `VALID_PASSWORDS`). Tidak ada form signup admin. Email admin ditolak saat signup user.
-- Validasi signup: nama >= 2 char, format email, password >= 6 char, konfirmasi cocok, email duplikat ditolak.
-- Session disimpan di `jdp_auth_session_v1`; sesi admin lama (`jdp_admin_auth=1`) tetap dikenali.
-- Header menampilkan badge nama + role. Developer Mode dan API Keys/Settings dibatasi untuk admin.
-- Patch script: `_audit/patch-auth-dashboard.js`.
+**Backend (`scripts/auth-backend.js` → di-inject ke `worker-deploy/worker.js` oleh `scripts/build-worker.js`):**
+- Endpoint: `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` (CORS + OPTIONS 204).
+- Tabel D1 `users` (id, name, email UNIQUE, password_hash, password_salt, role, created_at) dan `sessions` (token PK, email, name, role, expires_at, created_at). Schema: `worker-deploy/d1-schema.sql`.
+- Password user di-hash PBKDF2-SHA256 (100.000 iterasi, salt acak 16 byte) di Worker. Token session acak 64 hex, berlaku 7 hari, disimpan di D1.
+- Admin tetap login saja (`admin@jdpwriter.com` + password default lama, dicek di Worker). Email admin ditolak saat signup user.
+- D1 database: `jdp-auth-db` (id `9a6c618d-6b2e-4a26-aaca-44ad8bd46925`), binding `AUTH_DB` di `worker-deploy/wrangler.toml` dan di metadata upload `scripts/deploy-worker.js`.
+- Script baru: `scripts/init-d1-auth-db.js` (buat DB, apply schema, tulis database_id ke wrangler.toml), `scripts/auth-backend.js`, `worker-deploy/d1-schema.sql`.
 
-**Catatan:** Auth ini client-side (localStorage), proteksi ringan, bukan autentikasi server. Untuk keamanan penuh perlu backend/KV.
+**Frontend (`admin-ui.html`):**
+- `doSignup`, `doLogin`, `doLogout`, `checkAuth` memakai `/api/auth/*` lewat helper `authApi()`. Tidak ada lagi akun/hash di localStorage (`jdp_users_v1` dihapus).
+- Session disimpan di `jdp_auth_session_v1` (termasuk token) dan diverifikasi ulang ke `/api/auth/me` saat halaman dimuat; 401 → kembali ke layar login.
+- Flag lama `jdp_admin_auth=1` tidak lagi memberi akses otomatis (dihapus saat login/logout).
+- Patch script: `_audit/patch-auth-d1-client.js`.
 
-**Opsi backend gratis (belum diimplementasikan):** Cloudflare KV (100k baca / 1k tulis per hari) atau Cloudflare D1 (5 GB, 5M baca / 100k tulis per hari) pada Worker `jdp-pipeline-admin` yang sudah ada (akun Cloudflare + token deploy sudah ada). Alternatif: Supabase Auth (free tier).
+**Verifikasi:** `node scripts/build-worker.js` OK (498073 bytes), `_audit/verify-worker-embedded.js` EMBEDDED MAIN SCRIPT OK, `_audit/test-auth-d1.js` 20/20 PASS (mock D1), `scripts/test-speed-quality-qa.js` 12/12 PASS, smoke test live `_audit/live-test-auth.js` 9/9 PASS (signup, duplikat 409, login user/admin, me, logout, 401), akun tes sudah dihapus dari D1.
 
-**Verifikasi:** script admin-ui parse OK, `node scripts/build-worker.js` OK (489689 bytes), `_audit/verify-worker-embedded.js` EMBEDDED MAIN SCRIPT OK, `scripts/test-speed-quality-qa.js` 12/12 PASS, tes fungsional auth PASS (admin login, guard email admin, user signup, duplikat ditolak, admin signup diblok, user login, password salah ditolak).
+**Deploy:** DONE 2026-12-17 10:44Z — Worker `jdp-pipeline-admin` deployed dengan binding D1 `AUTH_DB` (494470 bytes). Token Cloudflare perlu izin D1:Edit (sudah ditambahkan).
 
-**Commit:** `a1b1bf6` (5 file: `admin-ui.html`, `worker-deploy/worker.js`, `coldstart.md`, `coldstart/coldstart.md`, `_audit/patch-auth-dashboard.js`; belum di-push).
-**Deploy:** DONE 2026-12-17 09:33Z — Worker `jdp-pipeline-admin` deployed.
->
+---
 
 ## 📌 TL;DR — Sesi 2026-12-16 (Step 2E: FAQ H3 tanpa Q:/A:)
 

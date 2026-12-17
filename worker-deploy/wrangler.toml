@@ -9,3 +9,8 @@ routes = [
 ]
 
 workers_dev = true
+
+[[d1_databases]]
+binding = "AUTH_DB"
+database_name = "jdp-auth-db"
+database_id = "9a6c618d-6b2e-4a26-aaca-44ad8bd46925"
