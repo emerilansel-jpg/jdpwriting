@@ -1,7 +1,25 @@
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
-> Status: **Production Ready** · Last Updated: **2026-12-16**
+> Status: **Production Ready** · Last Updated: **2026-12-17**
+
+---
+
+## 📌 TL;DR — Sesi 2026-12-17 (Dashboard Login & Signup User/Admin)
+
+**Tugas:** Tambah dashboard login + signup untuk user dan admin. Admin tidak perlu signup karena akun admin default sudah ada.
+
+**Perubahan (`admin-ui.html`, `worker-deploy/worker.js`):**
+- Login modal diganti dashboard auth: tab role **User** dan **Admin**.
+- User: login (email + password) dan **Sign Up** (nama, email, password, konfirmasi). Akun user disimpan di `localStorage` (`jdp_users_v1`), password di-hash SHA-256 + salt email.
+- Admin: login saja (`admin@jdpwriter.com` + password default lama `VALID_PASSWORDS`). Tidak ada form signup admin. Email admin ditolak saat signup user.
+- Session disimpan di `jdp_auth_session_v1`; sesi admin lama (`jdp_admin_auth=1`) tetap dikenali.
+- Header menampilkan badge nama + role. Developer Mode dan API Keys/Settings dibatasi untuk admin.
+- Patch script: `_audit/patch-auth-dashboard.js`.
+
+**Catatan:** Auth ini client-side (localStorage), proteksi ringan, bukan autentikasi server. Untuk keamanan penuh perlu backend/KV.
+
+**Verifikasi:** script admin-ui parse OK, `node scripts/build-worker.js` OK (489689 bytes), `_audit/verify-worker-embedded.js` EMBEDDED MAIN SCRIPT OK, `scripts/test-speed-quality-qa.js` 12/12 PASS, tes fungsional auth PASS (admin login, guard email admin, user signup, duplikat ditolak, admin signup diblok, user login, password salah ditolak).
 
 ---
 
