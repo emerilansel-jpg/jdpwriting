@@ -19,7 +19,12 @@
 
 **Catatan:** Auth ini client-side (localStorage), proteksi ringan, bukan autentikasi server. Untuk keamanan penuh perlu backend/KV.
 
+**Opsi backend gratis (belum diimplementasikan):** Cloudflare KV (100k baca / 1k tulis per hari) atau Cloudflare D1 (5 GB, 5M baca / 100k tulis per hari) pada Worker `jdp-pipeline-admin` yang sudah ada (akun Cloudflare + token deploy sudah ada). Alternatif: Supabase Auth (free tier).
+
 **Verifikasi:** script admin-ui parse OK, `node scripts/build-worker.js` OK (489689 bytes), `_audit/verify-worker-embedded.js` EMBEDDED MAIN SCRIPT OK, `scripts/test-speed-quality-qa.js` 12/12 PASS, tes fungsional auth PASS (admin login, guard email admin, user signup, duplikat ditolak, admin signup diblok, user login, password salah ditolak).
+
+**Commit:** `a1b1bf6` (5 file: `admin-ui.html`, `worker-deploy/worker.js`, `coldstart.md`, `coldstart/coldstart.md`, `_audit/patch-auth-dashboard.js`; belum di-push).
+**Deploy:** DONE 2026-12-17 09:33Z — Worker `jdp-pipeline-admin` deployed.
 
 ---
 
