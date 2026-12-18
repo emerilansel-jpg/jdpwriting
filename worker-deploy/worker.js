@@ -1582,13 +1582,13 @@ const STEPS = [
     userPrompt:'FINAL EVALUATION for article about \\'{{keyword}}\\'.\\n\\nTarget Keyword: {{keyword}}\\nTitle Tag: {{title}}\\nMeta Description: {{meta_description}}\\nURL Slug: {{slug}}\\nPlanned Internal Links: {{internal_links}}\\nPlanned External Links: {{external_links}}\\n\\nArticle:\\n{{article}}\\n\\nPrevious Analysis Context:\\nEEAT: {{eeat_hcu_eav_analysis}}\\nQuality+FactCheck: {{quality_fact_check}}\\n\\nDeterministic QFO Readiness Pre-Check (on-page signal, not the real AI fan-out log):\\n{{qfo_readiness}}\\n\\nEVALUATION CALIBRATION & SCOPE RULES:\\n1. Scope: Title, meta description, and slug are provided above. Internal/external link planning is provided above. Image prompts and alt texts will be generated in Phase 3 upon gate approval. Do NOT penalize drafted content for server-side hosting features (such as server-rendered JSON-LD schema or CMS canonical headers) that are injected at publishing time.\\n2. Baseline Scoring: For any full-length draft (>1800 words) that provides direct answers under H2s, structured Markdown tables, verifiable expert citations, high readability (7th-8th grade level), and FAQ coverage, the baseline SEO and GEO score is 80–95. Score strictly >= 70 when these structural elements are present.\\n3. Content Format: Verify that content strictly uses clean text, lists, and tables only (no broken ASCII art or diagram code blocks).\\n4. Universal Factual Grounding: Verify that the draft contains zero ungrounded fabricated statistics, zero fake quotes, and strictly adheres to domain-accurate technical standards regardless of the niche. If Quality+FactCheck identifies critical ungrounded claims, reflect that risk in the GEO Citation-Worthiness and Content scores.\\n\\nSEO DIMENSION (score 0-100): On-Page (25%) — title, meta, heading hierarchy, link readiness. Technical (25%) — URL structure, mobile readability, scannability, freshness. Content (25%) — semantic keyword coverage, featured snippet direct answers, comparison tables, entity depth, FAQ coverage. UX (25%) — dwell time hooks, bounce rate reduction, 7th-grade scannability, CTA clarity.\\n\\nGEO DIMENSION (score 0-100): Citation-Worthiness (40%) — direct answer density (<=40w under H2s), source-worthiness, citation phrases, statistical anchoring, unique insight. ChatGPT (15%) — conversational query match, step-by-step clarity, comparison framing. Perplexity (15%) — source diversity, inline citation format, recency. Gemini (15%) — multimodal readiness (tables, lists), KG alignment, contextual depth. Copilot (15%) — actionable guidance, technical precision.\\n\\nQFO READINESS (Query Fan-Out — diagnostic layer inside Citation-Worthiness): AI engines split one query into many sub-queries and cite pages whose sections answer them with extractable facts. Judge the draft on four factors: Breadth (unique H2/H3 subtopic terms; 17+ = 100), Intent (what/how/why/when/where/best/vs/official/pricing/specs signals present in headings and first 2000 chars; 10 = 100), Extractability (share of early blocks that open with or contain a concrete fact: number, currency, named entity), Entity (named brands/models/entities in body and headings). Use the deterministic pre-check above as a baseline, verify it against the actual article, and list missing intents plus 3-6 recommended fan-out queries in top_3_geo_fixes when gaps exist.\\n\\nRETURN VALID RAW JSON ONLY. MUST START WITH { AND END WITH }:\\n{"seo_score": 88, "seo_breakdown": {"on_page": 88, "technical": 88, "content": 88, "user_experience": 88}, "geo_score": 90, "geo_breakdown": {"citation_worthiness": 90, "chatgpt": 90, "perplexity": 90, "gemini": 90, "copilot": 90}, "overall_score": 89, "pass": true, "geo_citation_phrases": [], "ai_engine_readiness": {"chatgpt": {"score": 90, "note": "Clear step-by-step guidance"}, "perplexity": {"score": 90, "note": "Direct citations and data"}, "gemini": {"score": 90, "note": "Structured tables and lists"}, "copilot": {"score": 90, "note": "High actionable value"}}, "top_3_seo_fixes": [], "top_3_geo_fixes": [], "retry_prompt": "", "qfo_readiness": {"score": 85, "breadth": 85, "intent": 90, "extractability": 80, "entity": 85, "missing_intents": [], "recommended_queries": []}, "critical_blockers": []}', temp:0.2, maxTokens:2500, outputFormat:'json' },
   { id:'3A', name:'Image Prompts (Consolidated)', phase:2, model:'mimo-flash', provider:'mimo', desc:'Phase 3 — Contextual amateur-feel image prompts (Hero + 3 Supporting)', n8nId:'i0oRPwbeHHF9prmg', enabled:true,
     systemPrompt:'You are an expert image-prompt writer. You turn article briefs into contextually aware, candid snapshot prompts with meaningful negative space, avoiding cinematic cliché and generic art styles.',
-    userPrompt:'Create 4 contextually aware image prompts (1 Featured Hero + 3 Supporting images) for an article about \\'{{keyword}}\\' based on: {{article}}.\\n\\nBRIEF SPECIFICATION PER IMAGE:\\n- Subject/action: Concrete real-world subject or candid action grounded in the article section.\\n- Context: Believable setting, place, modern era (2026), lighting, practical tools, architecture, social distance, and who is holding the camera.\\n- Emotional intent: Grounded authenticity, relatability, focus on real use and lived situations.\\n- Aspect ratio: 16:9 widescreen.\\n\\nRULES (AMATEUR PHOTOGRAPHY & MEANINGFUL NEGATIVE SPACE):\\n1. CONTEXT FIRST: Infer 5–8 concrete contextual details — place, era, weather/season, clothing, practical everyday objects, signage, lighting, social distance, architecture, camera height, and non-professional holding the camera. Use specific believable choices instead of generic mood words.\\n2. AMATEUR PHOTOGRAPHY OVER STYLE: Write it as a candid snapshot by a non-professional. Specify smartphone/compact camera behavior, available natural/ambient light, casual imperfect framing, unposed timing, and 1–2 believable imperfections (slight tilt, mild sensor noise, mixed warm/cool color temperature, motion blur, clutter cropped naturally at edge, unposed candid expression). Strictly avoid: cinematic, studio lighting, 8k, hyperdetailed, professional portrait, perfect symmetry, 3d render.\\n3. MEANINGFUL NEGATIVE SPACE: Dedicate 40–65% of the frame to a specific empty or resting region (e.g., bare tabletop, open floor, quiet overcast sky, shaded wall, empty roadway). Place the subject off-center or small. Describe what fills the void (soft light falloff, authentic texture, natural shadow) and what emotion/narrative the emptiness carries. Never use "minimalist" as a shortcut.\\n4. STRICT NO TEXT: absolutely NO text, letters, typography, watermarks, or words on objects.\\n5. Length: Keep each final image prompt 80–140 words.\\n\\nReturn RAW JSON ONLY:\\n{\\n  "featured_image": {\\n    "title": "Featured Hero Image (16:9 Banner)",\\n    "context_read": ["Detail 1: location & era", "Detail 2: natural lighting & camera height", "Detail 3: non-pro snapshot context"],\\n    "prompt": "One cohesive paragraph (80-140 words) following the amateur photography, negative space, and context rules...",\\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, perfect symmetry, text, watermark, logo, words, split screen, collage",\\n    "negative_space_note": "One sentence explaining what the 40-65% empty area does emotionally or narratively.",\\n    "aspect_ratio": "16:9"\\n  },\\n  "supporting_image_1": {\\n    "title": "Supporting Image 1",\\n    "context_read": ["bullet 1", "bullet 2", "bullet 3"],\\n    "prompt": "One cohesive paragraph (80-140 words)...",\\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, text, watermark",\\n    "negative_space_note": "One sentence on the empty area.",\\n    "aspect_ratio": "16:9"\\n  },\\n  "supporting_image_2": {\\n    "title": "Supporting Image 2",\\n    "context_read": ["bullet 1", "bullet 2", "bullet 3"],\\n    "prompt": "One cohesive paragraph (80-140 words)...",\\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, text, watermark",\\n    "negative_space_note": "One sentence on the empty area.",\\n    "aspect_ratio": "16:9"\\n  },\\n  "supporting_image_3": {\\n    "title": "Supporting Image 3",\\n    "context_read": ["bullet 1", "bullet 2", "bullet 3"],\\n    "prompt": "One cohesive paragraph (80-140 words)...",\\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, text, watermark",\\n    "negative_space_note": "One sentence on the empty area.",\\n    "aspect_ratio": "16:9"\\n  }\\n}', temp:0.7, maxTokens:1800, outputFormat:'json' },
+    userPrompt:'Create 4 contextually aware image prompts (1 Featured Hero + 3 Supporting images) for an article about \\'{{keyword}}\\' based on: {{article}}.\\n\\nBRIEF SPECIFICATION PER IMAGE:\\n- Subject/action: Concrete real-world subject or candid action grounded in the article section.\\n- Context: Believable setting, place, modern era (2026), lighting, practical tools, architecture, social distance, and who is holding the camera.\\n- Emotional intent: Grounded authenticity, relatability, focus on real use and lived situations.\\n- Aspect ratio: 16:9 widescreen.\\n\\nRULES (AMATEUR PHOTOGRAPHY & MEANINGFUL NEGATIVE SPACE):\\n1. CONTEXT FIRST: Infer 5–8 concrete contextual details — place, era, weather/season, clothing, practical everyday objects, signage, lighting, social distance, architecture, camera height, and non-professional holding the camera. Use specific believable choices instead of generic mood words.\\n2. AMATEUR PHOTOGRAPHY OVER STYLE: Write it as a candid snapshot by a non-professional. Specify smartphone/compact camera behavior, available natural/ambient light, casual imperfect framing, unposed timing, and 1–2 believable imperfections (slight tilt, mild sensor noise, mixed warm/cool color temperature, motion blur, clutter cropped naturally at edge, unposed candid expression). Strictly avoid: cinematic, studio lighting, 8k, hyperdetailed, professional portrait, perfect symmetry, 3d render.\\n3. MEANINGFUL NEGATIVE SPACE: Dedicate 40–65% of the frame to a specific empty or resting region (e.g., bare tabletop, open floor, quiet overcast sky, shaded wall, empty roadway). Place the subject off-center or small. Describe what fills the void (soft light falloff, authentic texture, natural shadow) and what emotion/narrative the emptiness carries. Never use "minimalist" as a shortcut.\\n4. STRICT NO TEXT: absolutely NO text, letters, typography, watermarks, or words on objects.\\n5. Length: Keep each final image prompt 80–140 words.\\n\\nReturn RAW JSON ONLY:\\n{\\n  "featured_image": {\\n    "title": "Featured Hero Image (16:9 Banner)",\\n    "context_read": ["Detail 1: location & era", "Detail 2: natural lighting & camera height", "Detail 3: non-pro snapshot context"],\\n    "prompt": "One cohesive paragraph (80-140 words) following the amateur photography, negative space, and context rules...",\\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, perfect symmetry, text, watermark, logo, words, split screen, collage",\\n    "negative_space_note": "One sentence explaining what the 40-65% empty area does emotionally or narratively.",\\n    "aspect_ratio": "16:9"\\n  },\\n  "supporting_image_1": {\\n    "title": "Supporting Image 1",\\n    "context_read": ["bullet 1", "bullet 2", "bullet 3"],\\n    "prompt": "One cohesive paragraph (80-140 words)...",\\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, text, watermark",\\n    "negative_space_note": "One sentence on the empty area.",\\n    "aspect_ratio": "16:9"\\n  },\\n  "supporting_image_2": {\\n    "title": "Supporting Image 2",\\n    "context_read": ["bullet 1", "bullet 2", "bullet 3"],\\n    "prompt": "One cohesive paragraph (80-140 words)...",\\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, text, watermark",\\n    "negative_space_note": "One sentence on the empty area.",\\n    "aspect_ratio": "16:9"\\n  },\\n  "supporting_image_3": {\\n    "title": "Supporting Image 3",\\n    "context_read": ["bullet 1", "bullet 2", "bullet 3"],\\n    "prompt": "One cohesive paragraph (80-140 words)...",\\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, text, watermark",\\n    "negative_space_note": "One sentence on the empty area.",\\n    "aspect_ratio": "16:9"\\n  }\\n}', temp:0.7, maxTokens:2600, outputFormat:'json' },
   { id:'3B', name:'Infographic Image Prompt', phase:2, model:'mimo-flash', provider:'mimo', desc:'Phase 3 — Data visualization infographic prompt (Strict 9:16 Portrait)', n8nId:'7XHZJvec379sj6U6', enabled:true,
     systemPrompt:'You are an expert visual data designer. You create vertical 9:16 infographic poster prompts with single-column layout, meaningful negative space, and clear visual hierarchy, avoiding multi-panel tiling or duplicate images.',
-    userPrompt:'Create a vertical 9:16 infographic poster prompt for an article about \\'{{keyword}}\\' based on: {{article}}.\\n\\nCRITICAL 9:16 VERTICAL POSTER RULES:\\n1. STRICT 9:16 PORTRAIT (1024×1792): The image MUST be conceived as a single continuous vertical poster. Strictly NO side-by-side columns, NO split screens, NO multi-panel triptych, and NO duplicated image tiles.\\n2. MEANINGFUL NEGATIVE SPACE: 40–50% clean resting space across the vertical poster. Clean vertical flow, generous margins, and calm background between visual blocks so key insights breathe.\\n3. CONTEXTUAL DATA HIERARCHY: Feature 3-4 structured vertical steps or comparison badges (process flow arrows, comparison gauges, clean icon callouts, milestone pills). Grounded editorial workshop chart or clean notebook infographic aesthetic.\\n4. STRICT NO SCRAMBLED TEXT: Do not attempt long written paragraphs or fine text (AI image models scramble letters). Rely on clean visual diagrams, graphic silhouettes, color-coded status badges, and geometric arrows.\\n\\nFormat your output as:\\nCONTEXT READ:\\n- Topic & core data points\\n- Vertical 9:16 layout structure\\n- Editorial visual tone\\n\\nFINAL IMAGE PROMPT:\\nA single continuous vertical 9:16 infographic poster illustrating [key concepts from article] in a top-to-bottom flow... (80–140 words)\\n\\nNEGATIVE PROMPT:\\n16:9, horizontal, split screen, multi-panel, duplicate images, side-by-side triptych, collage, scrambled text, messy clutter, 3d glossy render\\n\\nNEGATIVE-SPACE NOTE:\\nGenerous clean margins and open vertical breathing room between steps emphasize clarity and effortless scanning.', temp:0.5, maxTokens:800, outputFormat:'plain' },
+    userPrompt:'Create a vertical 9:16 infographic poster prompt for an article about \\'{{keyword}}\\' based on: {{article}}.\\n\\nCRITICAL 9:16 VERTICAL POSTER RULES:\\n1. STRICT 9:16 PORTRAIT (1024×1792): The image MUST be conceived as a single continuous vertical poster. Strictly NO side-by-side columns, NO split screens, NO multi-panel triptych, and NO duplicated image tiles.\\n2. MEANINGFUL NEGATIVE SPACE: 40–50% clean resting space across the vertical poster. Clean vertical flow, generous margins, and calm background between visual blocks so key insights breathe.\\n3. CONTEXTUAL DATA HIERARCHY: Feature 3-4 structured vertical steps or comparison badges (process flow arrows, comparison gauges, clean icon callouts, milestone pills). Grounded editorial workshop chart or clean notebook infographic aesthetic.\\n4. STRICT NO SCRAMBLED TEXT: Do not attempt long written paragraphs or fine text (AI image models scramble letters). Rely on clean visual diagrams, graphic silhouettes, color-coded status badges, and geometric arrows.\\n\\nFormat your output as:\\nCONTEXT READ:\\n- Topic & core data points\\n- Vertical 9:16 layout structure\\n- Editorial visual tone\\n\\nFINAL IMAGE PROMPT:\\nA single continuous vertical 9:16 infographic poster illustrating [key concepts from article] in a top-to-bottom flow... (80–140 words)\\n\\nNEGATIVE PROMPT:\\n16:9, horizontal, split screen, multi-panel, duplicate images, side-by-side triptych, collage, scrambled text, messy clutter, 3d glossy render\\n\\nNEGATIVE-SPACE NOTE:\\nGenerous clean margins and open vertical breathing room between steps emphasize clarity and effortless scanning.\\n\\nOUTPUT RULE (CRITICAL): Return ONLY the four labeled sections above. Do NOT write analysis, reasoning, planning, or meta commentary. Start directly with CONTEXT READ:.', temp:0.5, maxTokens:1200, outputFormat:'plain' },
   { id:'3C', name:'Alt Text Generation', phase:2, model:'mimo-flash', provider:'mimo', desc:'Phase 3 — SEO-optimized alt text for all 5 images', n8nId:'kya2SVSvbKbhrRgT', enabled:true,
     systemPrompt:'You are an SEO accessibility expert who writes alt text that is both screen-reader friendly and keyword-optimized for search engines.',
-    userPrompt:'Generate alt text for all 5 images in article about \\'{{keyword}}\\'. Image prompts: {{image_prompts}}. Infographic prompt: {{infographic_prompt}}.\\n\\nRules per alt text: max 125 characters, describe image content accurately, include keyword or natural LSI variation ONCE, format: \\"[Visual description] — [relevance to article topic]\\", do NOT use \\"image of\\" or \\"picture of\\", for data/charts describe data trend, for infographics summarize main takeaway.\\n\\nImages: 1) Featured — hero banner, main topic. 2) Supporting 1 — first key concept. 3) Supporting 2 — second key concept. 4) Supporting 3 — third key concept. 5) Infographic — data visualization with key stats.\\n\\nReturn JSON: {featured_image_alt, supporting_image_1_alt, supporting_image_2_alt, supporting_image_3_alt, infographic_alt}.', temp:0.3, maxTokens:800, outputFormat:'json' },
+    userPrompt:'Generate alt text for all 5 images in article about \\'{{keyword}}\\'. Image prompts: {{image_prompts}}. Infographic prompt: {{infographic_prompt}}.\\n\\nRules per alt text: max 125 characters, describe image content accurately, include keyword or natural LSI variation ONCE, format: \\"[Visual description] — [relevance to article topic]\\", do NOT use \\"image of\\" or \\"picture of\\", for data/charts describe data trend, for infographics summarize main takeaway.\\n\\nImages: 1) Featured — hero banner, main topic. 2) Supporting 1 — first key concept. 3) Supporting 2 — second key concept. 4) Supporting 3 — third key concept. 5) Infographic — data visualization with key stats.\\n\\nReturn JSON: {featured_image_alt, supporting_image_1_alt, supporting_image_2_alt, supporting_image_3_alt, infographic_alt}.', temp:0.3, maxTokens:1200, outputFormat:'json' },
   { id:'4A', name:'Internal Linking', phase:3, model:'mimo-flash', provider:'mimo', desc:'Phase 4 — Inject internal links', n8nId:'LJud0T3a2RQXEAtv', enabled:true,
     systemPrompt:'You are an expert Content Editor and SEO Strategist. Insert provided internal links contextually across the article using concise partial keywords and zero meta-referral language.',
     userPrompt:'Insert internal links into article: {{article}}.\\n\\nProvided internal links (may be multiple, separated by newlines or commas):\\n{{internal_links}}\\nPublishing Brand: {{brand_name}} (Domain: {{brand_domain}})\\n\\nSTRICT INTERNAL LINKING RULES:\\n1) ZERO-HALLUCINATION / EMPTY CHECK (CRITICAL): If no internal links are provided in {{internal_links}} (or if it says "None"), return the original article UNTOUCHED! Do NOT add, invent, or force ANY internal links. Strictly 0 internal links.\\n2) PARTIAL KEYWORD ANCHORS: When links ARE provided, extract concise, natural keywords from URL slugs (e.g. [saving a dying jade plant], [jade plant propagation]). Do NOT use clunky full phrases or generic words.\\n3) ZERO META / REFERRAL FRAMING (STRICTLY FORBIDDEN):\\n   - ABSOLUTELY BANNED: "guide", "guides", "resource", "resources", "tutorial", "article".\\n   - ABSOLUTELY BANNED: "check out [X]", "see our guide on [X]", "check this guide on [X]", "review resources on [X]", "if you need more details check [X]", "as emphasized on this article".\\n   - Every internal link MUST be integrated as a direct grammatical part of a substantive, declarative statement.\\n4) EMBED ALL PROVIDED LINKS: Embed EVERY link from {{internal_links}} across separate, contextually relevant sections.\\n5) If linking to homepage or company brand, anchor text MUST be strictly \\'{{brand_name}}\\' (one word, PascalCase).\\n6) Return ONLY the full revised article in Markdown starting directly with the H1 title. No commentary, no Before/After preamble. Maintain strict formatting: text, tables, and lists only. No numbered headings.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
@@ -2141,6 +2141,28 @@ function injectMissingInternalLinks(text, rawLinks, brandName) {
 }
 
 // ponytail: Robust JSON parser handling markdown wrappers, preambles, trailing commas, and raw json.
+function repairJsonClosers(str) {
+  let out = String(str || '').trim();
+  const stack = [];
+  let inStr = false, esc = false;
+  for (let i = 0; i < out.length; i++) {
+    const ch = out[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === '\\\\') esc = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"') inStr = true;
+    else if (ch === '{') stack.push('}');
+    else if (ch === '[') stack.push(']');
+    else if (ch === '}' || ch === ']') { if (stack.length && stack[stack.length - 1] === ch) stack.pop(); }
+  }
+  if (inStr) out += '"';
+  while (stack.length) out += stack.pop();
+  return out;
+}
+
 function safeParseJSON(str) {
   if (!str) return null;
   if (typeof str === 'object') return str;
@@ -2150,14 +2172,46 @@ function safeParseJSON(str) {
   // Strip trailing commas before closing braces/brackets
   const sanitized = clean.replace(/,\\s*([\\]}])/g, '$1');
   try { return JSON.parse(sanitized); } catch {}
+  // Repair outputs that stop just before the final closing brace/bracket (seen on fallback models).
+  try { return JSON.parse(repairJsonClosers(sanitized)); } catch {}
   try {
     const m = clean.match(/(\\{[\\s\\S]*\\}|\\[[\\s\\S]*\\])/);
     if (m) {
       try { return JSON.parse(m[0]); } catch {}
-      return JSON.parse(m[0].replace(/,\\s*([\\]}])/g, '$1'));
+      try { return JSON.parse(m[0].replace(/,\\s*([\\]}])/g, '$1')); } catch {}
+      return JSON.parse(repairJsonClosers(m[0].replace(/,\\s*([\\]}])/g, '$1')));
     }
   } catch {}
   return null;
+}
+
+// Fallback models can leak their chain-of-thought into message.content ("Here's a thinking process: ...").
+// Drop that preamble and keep only the deliverable text when a real output marker is present.
+function stripLeakedReasoning(text) {
+  if (!text || typeof text !== 'string') return text;
+  const t = text.trim();
+  if (!/^(here'?s (?:a |my )?(?:thinking process|analysis|reasoning)|thinking process\\s*:|\\.?\\s*let me (?:think|analyze|re-read)|the user (?:is asking|wants|asks))/i.test(t.slice(0, 200))) return text;
+  const jsonAt = t.indexOf('{');
+  if (jsonAt > 0) {
+    const candidate = t.slice(jsonAt);
+    if (/^\\{[\\s\\S]*\\}\\s*$/.test(candidate.trim()) && repairJsonClosers(candidate).trim() !== candidate.trim() || /^\\{[\\s\\S]*\\}\\s*$/.test(candidate.trim())) return candidate;
+  }
+  const markers = [/\\n\\s*CONTEXT READ\\s*:/gi, /\\n\\s*FINAL IMAGE PROMPT\\s*:/gi, /\\n#\\s+\\S/g];
+  let cut = -1;
+  for (const re of markers) {
+    let m;
+    while ((m = re.exec(t)) !== null) { if (m.index > 80 && (cut === -1 || m.index < cut)) cut = m.index; }
+  }
+  if (cut > 80) return t.slice(cut).trim();
+  return text;
+}
+
+function buildFallbackInfographicPrompt(keyword, article) {
+  const h2s = (String(article || '').match(/^##\\s+.+$/gm) || []).slice(0, 4).map(h => h.replace(/^##\\s+/, '').trim());
+  const steps = h2s.length ? h2s : ['Key methods', 'Best timing', 'Environment setup', 'What to avoid'];
+  const kw = keyword || 'the topic';
+  const prompt = 'A single continuous vertical 9:16 infographic poster on ' + kw + ', single column top-to-bottom flow with 4 numbered steps: ' + steps.join('; ') + '. Clean editorial workshop notebook style, soft neutral background, simple line icons and geometric flow arrows, 40-50% clean negative space, no long paragraphs, no scrambled text.';
+  return 'CONTEXT READ:\\n- Topic: ' + kw + '\\n- Vertical 9:16 layout structure: single column, 4 sequential steps\\n- Editorial visual tone: calm notebook infographic\\n\\nFINAL IMAGE PROMPT:\\n' + prompt + '\\n\\nNEGATIVE PROMPT:\\n16:9, horizontal, split screen, multi-panel, duplicate images, side-by-side triptych, collage, scrambled text, messy clutter, 3d glossy render\\n\\nNEGATIVE-SPACE NOTE:\\nGenerous clean margins and open vertical breathing room between steps emphasize clarity and effortless scanning.';
 }
 
 function isRefusalLikeOutput(text) {
@@ -5609,6 +5663,7 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
   }
 }
 
+let mimoBalanceWarned = false;
 async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetStepId) {
   const keys = getKeys();
   const provider = getProvider(model);
@@ -5652,7 +5707,7 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
   }
 
   // Robust retry loop: mimo-jev falls back to mimo-flash, then to pesat-flash on failure.
-  const modelsToTry = targetModel === 'mimo-jev' ? ['mimo-jev', 'mimo-flash', 'pesat-flash'] : ['mimo-flash', 'pesat-flash'];
+  const modelsToTry = targetModel === 'mimo-jev' ? ['mimo-jev', 'mimo-flash', 'pesat-lite', 'pesat-flash'] : ['mimo-flash', 'pesat-lite', 'pesat-flash'];
   let lastError = null;
 
   for (const currentModel of modelsToTry) {
@@ -5679,6 +5734,7 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
         // (1A/1B/1C took 40-120s and hit the 60s timeout; 1D2 hit 6k tokens / 130-160s).
         // Disable thinking for ALL MiMo steps so every step returns inside its timeout.
         if (useMimo) body.thinking = { type: 'disabled' };
+        if (!useMimo && typeof currentModel === 'string' && currentModel.startsWith('pesat')) body.thinking = { type: 'disabled' };
 
         const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         // Tiered timeout by step output size. Full-article rewrites on MiMo take 60-180s;
@@ -5704,6 +5760,10 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
 
         if (!res.ok) {
           const e = await res.json().catch(() => ({}));
+          if (res.status === 402 && useMimo && !mimoBalanceWarned && typeof showToast === 'function') {
+            mimoBalanceWarned = true;
+            showToast('⚠️ Key MiMo tidak cukup saldo (402). Pipeline memakai model fallback (pesat-lite/pesat-flash).', 'warning');
+          }
           throw new Error(e.error?.message || e.message || ('PesatRouter API error (' + res.status + ')'));
         }
 
@@ -5807,6 +5867,16 @@ async function showResults(result, model, elapsed, outputFormat, stepIdOverride)
   // Sanitize article content to enforce ONLY tables, lists, and text (NO ascii diagrams / arrow boxes)
   if (['1E','2C','2D','2G','2H','4A','4B'].includes(activeStepId)) {
     output = sanitizeArticleContent(output);
+  }
+  // Fallback models may leak chain-of-thought into content; strip it before validation and storage.
+  output = stripLeakedReasoning(output);
+  // 3B guard: never let a truncated/garbled infographic prompt reach the bundle or image API.
+  if (activeStepId === '3B' && typeof output === 'string' && !/FINAL IMAGE PROMPT/i.test(output)) {
+    const kw3b = (document.getElementById('ti-keyword')?.value || document.getElementById('wv-keyword')?.value || '').trim();
+    const art3b = stepOutputs['2J_article'] || getBestArticle();
+    output = buildFallbackInfographicPrompt(kw3b, art3b);
+    console.warn('[3B Guard] infographic prompt missing/leaked — deterministic fallback used');
+    if (typeof showToast === 'function') showToast('⚠️ Prompt infografis 3B tidak valid — memakai prompt fallback.', 'warning');
   }
 
   // Outline Integrity Guard (Step 1D2): refinement must never lose sections.
@@ -6056,7 +6126,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
   bundle += '> **URL Slug:** \`/' + cleanSlug + '\`\\n>\\n';
   bundle += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\\n>\\n';
   bundle += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\\n>\\n';
-  bundle += '> **Fact-Check (Step 2J):** \`mimo-jev\` (In: ' + summary.jevInputTokens.toLocaleString() + ' + Out: ' + summary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD' + (summary.jevFallbackTriggered ? ' - budget cap/fallback' : '') + ')\\n>\\n';
+  bundle += '> **Fact-Check (Step 2J):** \`mimo-jev\` (In: ' + summary.jevInputTokens.toLocaleString() + ' + Out: ' + summary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD' + (summary.jevFallbackTriggered ? (jevTokens === 0 ? ' - fallback (mimo-jev not used)' : ' - budget cap/fallback') : '') + ')\\n>\\n';
   bundle += '> **Total Cost / Article:** **' + formatUSD(summary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(summary.llmCostUsd) + ' | Firecrawl Search: ' + formatUSD(summary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(summary.imageCostUsd) + ')\\n\\n';
   bundle += '---\\n\\n';
 
