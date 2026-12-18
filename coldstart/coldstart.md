@@ -20,9 +20,11 @@
 - `repairJsonClosers()` di `safeParseJSON` (tutup `}`/`]` yang hilang); `stripLeakedReasoning()` untuk buang preamble reasoning; guard 3B `buildFallbackInfographicPrompt()` bila `FINAL IMAGE PROMPT` tidak ada; label bundle 2J `fallback (mimo-jev not used)` saat 0 token.
 - Budget token: 3A 1800→2600, 3B 800→1200 + aturan `OUTPUT RULE (CRITICAL)` (langsung `CONTEXT READ:`), 3C 800→1200.
 
-**QA:** `_audit/test-3abc-incomplete-qa.js` 8/8 PASS; `scripts/test-speed-quality-qa.js` 12/12 PASS; `scripts/test-cost-usd-breakdown.js` 7/7 PASS; `_audit/verify-worker-embedded.js` OK.
+**Fix F-01 (`ccf8b5b`):** toast akhir `runAllSteps`/`runToHere` dulu menimpa peringatan saldo dengan "Pipeline dihentikan. Cek step yang gagal di test panel." Sekarang `pipelineStopReason === 'balance'` dipertahankan sampai toast akhir dan `wv-global-status` menulis "token/saldo MiMo habis"; retry truncation di `showResults` meneruskan error 402.
 
-**Deploy:** DONE 2026-12-18 08:47Z — Worker `jdp-pipeline-admin` deployed (518345 bytes). Fallback MiMo-only; HTTP 402 menampilkan toast "Token MiMo habis" di toast akhir pipeline (tidak tertimpa "cek step gagal"; `pipelineStopReason === 'balance'`) dan menghentikan pipeline; retry truncation meneruskan error 402. **Manual:** saldo key MiMo harus diisi atau key baru dimasukkan di Settings (`jdp_key_mimo`); tanpa itu pipeline berhenti dengan peringatan token MiMo habis.
+**QA:** `_audit/test-3abc-incomplete-qa.js` 9/9 PASS; `scripts/test-speed-quality-qa.js` 12/12 PASS; `scripts/test-cost-usd-breakdown.js` 7/7 PASS; `_audit/verify-worker-embedded.js` OK.
+
+**Deploy + push:** DONE 2026-12-18 08:47Z — Worker `jdp-pipeline-admin` deployed (518345 bytes); live `https://jdpwriter.com` memuat `pipelineStopReason` 7x. Commit `ccf8b5b`, `a45f299` di-push ke `origin/main`. Fallback MiMo-only; HTTP 402 menampilkan toast "Token MiMo habis" di toast akhir pipeline (tidak tertimpa "cek step gagal"; `pipelineStopReason === 'balance'`) dan menghentikan pipeline; retry truncation meneruskan error 402. **Manual:** saldo key MiMo harus diisi atau key baru dimasukkan di Settings (`jdp_key_mimo`); tanpa itu pipeline berhenti dengan peringatan token MiMo habis.
 
 ## 📌 TL;DR — Sesi 2026-12-18 (QFO Readiness Injection)
 
