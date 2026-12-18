@@ -3,6 +3,25 @@
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
 > Status: **Production Ready** · Last Updated: **2026-12-18**
 >
+## 📌 TL;DR — Sesi 2026-12-18 (QA Output Incomplete: 3A/3B/3C + 2J Fallback)
+
+**Masalah:** Run "how to sleep fast" incomplete: prompt infografis 3B berisi bocoran reasoning model (`Here's a thinking process: ...`) dan terpotong, semua prompt gambar & alt text 3A/3C hanya placeholder `[Run Step 3A/3C to generate]`, AI Image 0 gambar, Step 2J `mimo-jev` 0/4.000 token dengan label `fallback`.
+
+**Root cause (dibuktikan lewat probe live):**
+- Key MiMo embedded mengembalikan **HTTP 402 Insufficient account balance**. Semua step jatuh ke fallback `pesat-flash`.
+- `callLLM` hanya mengirim `thinking: disabled` untuk MiMo, tidak untuk `pesat-*`. `pesat-flash` lalu membakar `max_tokens` untuk reasoning (`reasoning_tokens=800/800`) dan membocorkan `Here's a thinking process:` ke `message.content`.
+- 3A meminta 4 prompt JSON (maxTokens 1800) → terpotong/bocor; 3B maxTokens 800 → habis untuk reasoning; output JSON fallback juga kadang kehilangan `}` penutup → `safeParseJSON` gagal → placeholder & 0 gambar.
+- 2J ikut fallback ke pesat-flash (0 token di bucket mimo-jev, `jevFallbackTriggered=true`).
+
+**Fix (`admin-ui.html`):**
+- Fallback chain: `mimo-flash → pesat-lite → pesat-flash`; `mimo-jev → mimo-flash → pesat-lite → pesat-flash`. `thinking: disabled` juga dikirim ke `pesat-*`; toast peringatan saat MiMo 402.
+- `repairJsonClosers()` di `safeParseJSON` (tutup `}`/`]` yang hilang); `stripLeakedReasoning()` untuk buang preamble reasoning; guard 3B `buildFallbackInfographicPrompt()` bila `FINAL IMAGE PROMPT` tidak ada; label bundle 2J `fallback (mimo-jev not used)` saat 0 token.
+- Budget token: 3A 1800→2600, 3B 800→1200 + aturan `OUTPUT RULE (CRITICAL)` (langsung `CONTEXT READ:`), 3C 800→1200.
+
+**QA:** `_audit/test-3abc-incomplete-qa.js` 8/8 PASS; `scripts/test-speed-quality-qa.js` 12/12 PASS; `scripts/test-cost-usd-breakdown.js` 7/7 PASS; `_audit/verify-worker-embedded.js` OK; probe live `pesat-lite` 3B/3C valid, 3A ter-repair, 2J valid JSON. Worker build 520.531 bytes.
+
+**Deploy:** BELUM di-deploy (menunggu persetujuan user). **Manual:** saldo key MiMo harus diisi atau key baru dimasukkan di Settings (`jdp_key_mimo`); tanpa itu pipeline tetap jalan di fallback `pesat-lite`.
+
 ## 📌 TL;DR — Sesi 2026-12-18 (QFO Readiness Injection)
 
 **Tugas:** Inject Query Fan-Out (QFO) readiness ke pipeline JDP (QA + deploy DONE).
