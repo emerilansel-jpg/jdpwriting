@@ -7,7 +7,7 @@
 
 ## 📌 TL;DR — Sesi 2026-12-18 (QFO Readiness Injection)
 
-**Tugas:** Inject Query Fan-Out (QFO) readiness ke pipeline JDP (belum deploy).
+**Tugas:** Inject Query Fan-Out (QFO) readiness ke pipeline JDP (QA + deploy DONE).
 
 **Yang dikerjakan:**
 - `admin-ui.html`: `computeQfoReadiness(article, keyword, researchQueries)` — skor `0.30×Breadth + 0.25×Intent + 0.25×Extractability + 0.20×Entity`; `recommended_queries` utamakan data riset 1A/1C (maks 4, label `research`) lalu template celah intent (maks total 6).
@@ -15,7 +15,11 @@
 - `showResults` menyimpan `stepOutputs['qfo_readiness']`; modal Deliverable tab Skor menampilkan kartu QFO; bundle markdown menambah baris QFO.
 - Worker di-rebuild 515.668 bytes; test `scripts/test-qfo-readiness.js` PASS; `scripts/test-speed-quality-qa.js` 12/12 PASS; `_audit/verify-worker-embedded.js` OK.
 
-**Belum:** deploy worker, sync PROMPTS sheet n8n, uji UI live.
+**QA:** `scripts/test-qfo-readiness.js` 10/10 PASS; `scripts/test-speed-quality-qa.js` 12/12 PASS; `_audit/verify-worker-embedded.js` EMBEDDED MAIN SCRIPT OK.
+
+**Deploy:** DONE 2026-12-18 06:19Z — Worker `jdp-pipeline-admin` deployed (515668 bytes build / 512017 bytes upload). Live `https://jdpwriter.com` dan worker URL HTTP 200, `computeQfoReadiness` 7x.
+
+**Belum:** sync PROMPTS sheet n8n; uji UI live kartu QFO belum dilihat di browser.
 
 ---
 
