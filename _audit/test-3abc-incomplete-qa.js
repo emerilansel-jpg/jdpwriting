@@ -82,4 +82,9 @@ console.log('7. showResults guards wired: PASS');
 assert(script.includes("fallback (mimo-jev not used)"), 'bundle must explain 0/4000 mimo-jev fallback instead of hiding it');
 console.log('8. 2J fallback label: PASS');
 
+// 9. Balance warning must survive final pipeline toast (not overwritten by generic "cek step gagal")
+assert(script.includes("pipelineStopReason === 'balance'"), 'final toast must show MiMo balance warning when stopped on 402');
+assert(script.includes("if (retryErr && retryErr.isBalanceExhausted) throw retryErr;"), 'truncation retry must propagate 402 balance stop');
+console.log('9. Balance warning survives final toast: PASS');
+
 console.log('\nALL INCOMPLETE OUTPUT QA CHECKS PASSED');

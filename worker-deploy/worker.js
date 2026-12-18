@@ -4684,6 +4684,7 @@ function saveCurrentStep() {
 // ─── PIPELINE RUN (Seamless Multi-Step) ──────────────────────────────────────
 let pipelineRunning = false;
 let pipelineCancelled = false;
+let pipelineStopReason = '';
 let pipelineTargetStep = -1; // -1 = run all
 
 // QA auto-mode: when ON, all blocking confirm() dialogs return true automatically.
@@ -4816,6 +4817,7 @@ async function runAllSteps() {
 
   pipelineRunning = true;
   pipelineCancelled = false;
+  pipelineStopReason = '';
   pipelineTargetStep = -1;
   showPipelineBar(true);
 
@@ -4918,6 +4920,7 @@ async function runAllSteps() {
     } catch (err) {
       console.error(\`Step \${s.id} encountered issue:\`, err);
       if (err && err.isBalanceExhausted) {
+        pipelineStopReason = 'balance';
         showToast('⚠️ Token MiMo habis — pipeline dihentikan. Isi saldo MiMo atau ganti key di Settings.', 'warning');
         pipelineCancelled = true;
         return;
@@ -5076,8 +5079,13 @@ async function runAllSteps() {
   updateDeliverableCards();
   const wvStatus = document.getElementById('wv-global-status');
   if (pipelineCancelled) {
-    showToast('Pipeline dihentikan. Cek step yang gagal di test panel.', 'warning');
-    if (wvStatus) wvStatus.textContent = 'Pipeline dihentikan.';
+    if (pipelineStopReason === 'balance') {
+      showToast('⚠️ Token MiMo habis — pipeline dihentikan. Isi saldo MiMo atau ganti key di Settings.', 'warning');
+      if (wvStatus) wvStatus.textContent = 'Pipeline dihentikan: token/saldo MiMo habis.';
+    } else {
+      showToast('Pipeline dihentikan. Cek step yang gagal di test panel.', 'warning');
+      if (wvStatus) wvStatus.textContent = 'Pipeline dihentikan.';
+    }
   } else if (phase1Failed || !hasFinalArticle) {
     showToast('✗ Pipeline selesai tanpa artikel (0 output). Cek error step 1A-1E di test panel.', 'error');
     if (wvStatus) wvStatus.textContent = 'Gagal: tidak ada artikel yang dihasilkan.';
@@ -5173,6 +5181,7 @@ async function runToHere() {
 
   pipelineRunning = true;
   pipelineCancelled = false;
+  pipelineStopReason = '';
   pipelineTargetStep = currentStepIdx;
   showPipelineBar(true);
 
@@ -5200,6 +5209,8 @@ async function runToHere() {
       renderStepList();
     } catch (err) {
       if (err && err.isBalanceExhausted) {
+        pipelineStopReason = 'balance';
+        pipelineCancelled = true;
         showToast('⚠️ Token MiMo habis — pipeline dihentikan. Isi saldo MiMo atau ganti key di Settings.', 'warning');
         break;
       }
@@ -5234,7 +5245,11 @@ async function runToHere() {
   showPipelineBar(false);
   renderStepList();
   updateDeliverableCards();
-  showToast('✓ Pipeline run complete up to ' + stepName);
+  if (pipelineStopReason === 'balance') {
+    showToast('⚠️ Token MiMo habis — pipeline dihentikan. Isi saldo MiMo atau ganti key di Settings.', 'warning');
+  } else if (!pipelineCancelled) {
+    showToast('✓ Pipeline run complete up to ' + stepName);
+  }
 }
 // ─── END PIPELINE RUN ────────────────────────────────────────────────────────
 
@@ -5875,6 +5890,7 @@ async function showResults(result, model, elapsed, outputFormat, stepIdOverride)
         if (typeof showToast === 'function') showToast(\`✓ \${activeStepId} retry sukses (\${retryResult.outputTokens} tok)\`, 'success');
       }
     } catch (retryErr) {
+      if (retryErr && retryErr.isBalanceExhausted) throw retryErr;
       console.warn('[showResults] truncation retry failed, keeping original output:', retryErr.message);
     }
   }
