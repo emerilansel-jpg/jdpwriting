@@ -19,7 +19,9 @@
 
 **Deploy:** DONE 2026-12-18 06:19Z — Worker `jdp-pipeline-admin` deployed (515668 bytes build / 512017 bytes upload). Live `https://jdpwriter.com` dan worker URL HTTP 200, `computeQfoReadiness` 7x.
 
-**Belum:** sync PROMPTS sheet n8n; uji UI live kartu QFO belum dilihat di browser.
+**Sync PROMPTS sheet:** DONE — `node scripts/populate-prompts-direct.js` → `PROMPTS!A2:J25`, 24 rows, 240 cells.
+
+**Cek UI live:** `computeQfoReadiness` + `renderQfoReadinessHTML` jalan di `https://jdpwriter.com` (total 98, breadth 100, intent 100, extractability 91, entity 100, 6 rekomendasi; teks kartu tampil; prompt 2K memuat `{{qfo_readiness}}`). Kartu di modal setelah run pipeline penuh belum dijalankan.
 
 ---
 
