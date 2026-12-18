@@ -22,7 +22,7 @@
 
 **QA:** `_audit/test-3abc-incomplete-qa.js` 8/8 PASS; `scripts/test-speed-quality-qa.js` 12/12 PASS; `scripts/test-cost-usd-breakdown.js` 7/7 PASS; `_audit/verify-worker-embedded.js` OK.
 
-**Deploy:** DONE 2026-12-18 08:40Z — Worker `jdp-pipeline-admin` deployed (517592 bytes). Fallback MiMo-only; HTTP 402 menampilkan toast "Token MiMo habis" dan menghentikan pipeline. **Manual:** saldo key MiMo harus diisi atau key baru dimasukkan di Settings (`jdp_key_mimo`); tanpa itu pipeline berhenti dengan peringatan token MiMo habis.
+**Deploy:** DONE 2026-12-18 08:47Z — Worker `jdp-pipeline-admin` deployed (518345 bytes). Fallback MiMo-only; HTTP 402 menampilkan toast "Token MiMo habis" di toast akhir pipeline (tidak tertimpa "cek step gagal"; `pipelineStopReason === 'balance'`) dan menghentikan pipeline; retry truncation meneruskan error 402. **Manual:** saldo key MiMo harus diisi atau key baru dimasukkan di Settings (`jdp_key_mimo`); tanpa itu pipeline berhenti dengan peringatan token MiMo habis.
 
 ## 📌 TL;DR — Sesi 2026-12-18 (QFO Readiness Injection)
 
