@@ -1,7 +1,21 @@
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
-> Status: **Production Ready** · Last Updated: **2026-12-17**
+> Status: **Production Ready** · Last Updated: **2026-12-18**
+
+---
+
+## 📌 TL;DR — Sesi 2026-12-18 (QFO Readiness Injection)
+
+**Tugas:** Inject Query Fan-Out (QFO) readiness ke pipeline JDP (belum deploy).
+
+**Yang dikerjakan:**
+- `admin-ui.html`: `computeQfoReadiness(article, keyword, researchQueries)` — skor `0.30×Breadth + 0.25×Intent + 0.25×Extractability + 0.20×Entity`; `recommended_queries` utamakan data riset 1A/1C (maks 4, label `research`) lalu template celah intent (maks total 6).
+- Prompt rules: 1A `fanout_queries`, 1D `QFO (QUERY FAN-OUT) COVERAGE`, 1D2 `QFO INTENT GAP CHECK`, 1E `QFO (QUERY FAN-OUT) RULES`, 2K `{{qfo_readiness}}` + field JSON `qfo_readiness`.
+- `showResults` menyimpan `stepOutputs['qfo_readiness']`; modal Deliverable tab Skor menampilkan kartu QFO; bundle markdown menambah baris QFO.
+- Worker di-rebuild 515.668 bytes; test `scripts/test-qfo-readiness.js` PASS; `scripts/test-speed-quality-qa.js` 12/12 PASS; `_audit/verify-worker-embedded.js` OK.
+
+**Belum:** deploy worker, sync PROMPTS sheet n8n, uji UI live.
 
 ---
 

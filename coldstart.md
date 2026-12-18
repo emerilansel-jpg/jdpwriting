@@ -1,8 +1,21 @@
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
-> Status: **Production Ready** · Last Updated: **2026-12-17**
+> Status: **Production Ready** · Last Updated: **2026-12-18**
 >
+## 📌 TL;DR — Sesi 2026-12-18 (QFO Readiness Injection)
+
+**Tugas:** Inject Query Fan-Out (QFO) readiness ke pipeline JDP (belum deploy).
+
+**Yang dikerjakan:**
+- `admin-ui.html`: fungsi deterministik `computeQfoReadiness(article, keyword, researchQueries)` — skor `0.30×Breadth + 0.25×Intent + 0.25×Extractability + 0.20×Entity` (Breadth: unigram+bigram H2/H3 tanpa stopword ×6; Intent: 10 pola query di heading + 2000 char awal ×10; Extractability: % blok awal berisi angka/uang/nama; Entity: entitas kapital di body ×5 + heading ×10). Output `recommended_queries`: data riset 1A/1C dulu (maks 4, label `research`), lalu template celah intent (maks total 6, label `template`).
+- Prompt rules ditambahkan: 1A `fanout_queries`, 1D `QFO (QUERY FAN-OUT) COVERAGE`, 1D2 `QFO INTENT GAP CHECK`, 1E `QFO (QUERY FAN-OUT) RULES`, 2K pre-check `{{qfo_readiness}}` + field JSON `qfo_readiness`.
+- `showResults` menyimpan `stepOutputs['qfo_readiness']` untuk step artikel; modal Deliverable tab Skor menampilkan kartu QFO (skor + 4 bar + rekomendasi query); bundle markdown menambah baris QFO.
+- Worker di-rebuild (`scripts/build-worker.js`, 515.668 bytes). Test baru: `scripts/test-qfo-readiness.js` (PASS). `scripts/test-speed-quality-qa.js` 12/12 PASS, `_audit/verify-worker-embedded.js` OK.
+- Patch script: `_audit/patch-qfo-inject.js`.
+
+**Belum:** deploy worker, sync PROMPTS sheet (`scripts/populate-prompts-direct.js`) agar jalur n8n ikut aturan QFO, dan uji UI live.
+
 ## 📌 TL;DR — Sesi 2026-12-17 (Auth Backend Cloudflare D1)
 
 **Tugas:** Pindahkan signup/login user ke endpoint Worker dan simpan user + session di Cloudflare D1 (gratis).
