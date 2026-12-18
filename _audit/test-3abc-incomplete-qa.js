@@ -55,11 +55,12 @@ assert(fb.includes('FINAL IMAGE PROMPT:') && fb.includes('how to sleep fast'), '
 assert(fb.includes('4-7-8 Breathing'), 'fallback infographic prompt must use article headings');
 console.log('4. 3B deterministic fallback prompt: PASS');
 
-// 5. Fallback chain must prefer clean pesat-lite before reasoning-heavy pesat-flash
-assert(script.includes("const modelsToTry = targetModel === 'mimo-jev' ? ['mimo-jev', 'mimo-flash', 'pesat-lite', 'pesat-flash'] : ['mimo-flash', 'pesat-lite', 'pesat-flash'];"), 'fallback chain must include pesat-lite before pesat-flash');
-assert(script.includes("if (!useMimo && typeof currentModel === 'string' && currentModel.startsWith('pesat')) body.thinking = { type: 'disabled' };"), 'pesat fallback requests must disable thinking');
-assert(script.includes('Insufficient') || script.includes('402'), 'callLLM must handle HTTP 402 insufficient balance');
-console.log('5. Fallback chain (pesat-lite) + thinking disabled + 402 warning: PASS');
+// 5. MiMo-only fallback chain + 402 balance stop (no pesat-lite/pesat-flash writing fallback)
+assert(script.includes("const modelsToTry = targetModel === 'mimo-jev' ? ['mimo-jev', 'mimo-flash'] : ['mimo-flash'];"), 'fallback chain must stay on MiMo only (mimo-jev -> mimo-flash)');
+assert(!/modelsToTry[^\n]*pesat/.test(script), 'modelsToTry must not include pesat models');
+assert(script.includes("isBalanceExhausted = true") && script.includes("if (err && err.isBalanceExhausted) throw err;"), 'HTTP 402 must stop callLLM without provider fallback');
+assert(script.includes('Token MiMo habis'), 'HTTP 402 must warn that MiMo tokens are exhausted');
+console.log('5. MiMo-only fallback chain + 402 balance warning/stop: PASS');
 
 // 6. Phase 3 token budgets and 3B output-only rule
 const step3A = vm.runInContext("STEPS.find(s => s.id === '3A')", sandbox);

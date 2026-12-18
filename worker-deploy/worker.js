@@ -4917,6 +4917,11 @@ async function runAllSteps() {
       renderStepList();
     } catch (err) {
       console.error(\`Step \${s.id} encountered issue:\`, err);
+      if (err && err.isBalanceExhausted) {
+        showToast('⚠️ Token MiMo habis — pipeline dihentikan. Isi saldo MiMo atau ganti key di Settings.', 'warning');
+        pipelineCancelled = true;
+        return;
+      }
       // Fallback: If 2J, 2H or any article step fails, preserve best upstream article so downstream never breaks!
       if (['2J','2H','2G','2F','2E','2D','2C','2B','4A','4B'].includes(s.id)) {
         const fallbackArticle = stepOutputs['2J_article'] || stepOutputs['2H'] || stepOutputs['2G'] || stepOutputs['2F_article'] || stepOutputs['2E_article'] || stepOutputs['2D'] || stepOutputs['2C'] || stepOutputs['2B_article'] || stepOutputs['1E'];
@@ -5194,6 +5199,10 @@ async function runToHere() {
       currentProgress++;
       renderStepList();
     } catch (err) {
+      if (err && err.isBalanceExhausted) {
+        showToast('⚠️ Token MiMo habis — pipeline dihentikan. Isi saldo MiMo atau ganti key di Settings.', 'warning');
+        break;
+      }
       if (['2J','2H','2G','2F','2E','2D','2C','2B','4A','4B'].includes(stepData[i].id)) {
         const fallbackArticle = stepOutputs['2J_article'] || stepOutputs['2H'] || stepOutputs['2G'] || stepOutputs['2F_article'] || stepOutputs['2E_article'] || stepOutputs['2D'] || stepOutputs['2C'] || stepOutputs['2B_article'] || stepOutputs['1E'];
         if (fallbackArticle) {
@@ -5663,7 +5672,6 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
   }
 }
 
-let mimoBalanceWarned = false;
 async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetStepId) {
   const keys = getKeys();
   const provider = getProvider(model);
@@ -5706,8 +5714,9 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
     }
   }
 
-  // Robust retry loop: mimo-jev falls back to mimo-flash, then to pesat-flash on failure.
-  const modelsToTry = targetModel === 'mimo-jev' ? ['mimo-jev', 'mimo-flash', 'pesat-lite', 'pesat-flash'] : ['mimo-flash', 'pesat-lite', 'pesat-flash'];
+  // MiMo only: mimo-jev (2J) may fall back to mimo-flash within MiMo.
+  // No cross-provider fallback to pesat-lite/pesat-flash: not reliable for writing.
+  const modelsToTry = targetModel === 'mimo-jev' ? ['mimo-jev', 'mimo-flash'] : ['mimo-flash'];
   let lastError = null;
 
   for (const currentModel of modelsToTry) {
@@ -5760,9 +5769,13 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
 
         if (!res.ok) {
           const e = await res.json().catch(() => ({}));
-          if (res.status === 402 && useMimo && !mimoBalanceWarned && typeof showToast === 'function') {
-            mimoBalanceWarned = true;
-            showToast('⚠️ Key MiMo tidak cukup saldo (402). Pipeline memakai model fallback (pesat-lite/pesat-flash).', 'warning');
+          if (res.status === 402 && useMimo) {
+            if (typeof showToast === 'function') {
+              showToast('⚠️ Token MiMo habis (saldo 402). Isi saldo MiMo atau ganti key di Settings, lalu jalankan ulang.', 'warning');
+            }
+            const balErr = new Error('Token MiMo habis (HTTP 402: saldo tidak cukup). Isi saldo MiMo atau masukkan key baru di Settings.');
+            balErr.isBalanceExhausted = true;
+            throw balErr;
           }
           throw new Error(e.error?.message || e.message || ('PesatRouter API error (' + res.status + ')'));
         }
@@ -5804,6 +5817,8 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
           finishReason: finishReason
         };
       } catch (err) {
+        // Balance exhausted: stop at once. Do not retry or switch to another provider.
+        if (err && err.isBalanceExhausted) throw err;
         lastError = err;
         const msg = (err && (err.name === 'AbortError' || err.name === 'TimeoutError'))
           ? ('Request timeout/aborted (' + (err.message || err.name) + '). Coba lagi atau kecilkan input step ini.')

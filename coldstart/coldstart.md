@@ -16,13 +16,13 @@
 - 2J ikut fallback ke pesat-flash (0 token di bucket mimo-jev, `jevFallbackTriggered=true`).
 
 **Fix (`admin-ui.html`):**
-- Fallback chain: `mimo-flash → pesat-lite → pesat-flash`; `mimo-jev → mimo-flash → pesat-lite → pesat-flash`. `thinking: disabled` juga dikirim ke `pesat-*`; toast peringatan saat MiMo 402.
+- Fallback chain MiMo saja: `mimo-flash`; `mimo-jev → mimo-flash`. TIDAK ada fallback ke `pesat-lite`/`pesat-flash` (tidak reliable untuk writing). Saat MiMo 402 (saldo habis): toast peringatan "Token MiMo habis" + error jelas, tanpa retry/fallback, pipeline dihentikan.
 - `repairJsonClosers()` di `safeParseJSON` (tutup `}`/`]` yang hilang); `stripLeakedReasoning()` untuk buang preamble reasoning; guard 3B `buildFallbackInfographicPrompt()` bila `FINAL IMAGE PROMPT` tidak ada; label bundle 2J `fallback (mimo-jev not used)` saat 0 token.
 - Budget token: 3A 1800→2600, 3B 800→1200 + aturan `OUTPUT RULE (CRITICAL)` (langsung `CONTEXT READ:`), 3C 800→1200.
 
-**QA:** `_audit/test-3abc-incomplete-qa.js` 8/8 PASS; `scripts/test-speed-quality-qa.js` 12/12 PASS; `scripts/test-cost-usd-breakdown.js` 7/7 PASS; `_audit/verify-worker-embedded.js` OK; probe live `pesat-lite` 3B/3C valid, 3A ter-repair, 2J valid JSON. Worker build 520.531 bytes.
+**QA:** `_audit/test-3abc-incomplete-qa.js` 8/8 PASS; `scripts/test-speed-quality-qa.js` 12/12 PASS; `scripts/test-cost-usd-breakdown.js` 7/7 PASS; `_audit/verify-worker-embedded.js` OK.
 
-**Deploy:** BELUM di-deploy (menunggu persetujuan user). **Manual:** saldo key MiMo harus diisi atau key baru dimasukkan di Settings (`jdp_key_mimo`); tanpa itu pipeline tetap jalan di fallback `pesat-lite`.
+**Deploy:** BELUM di-deploy (menunggu persetujuan user). **Manual:** saldo key MiMo harus diisi atau key baru dimasukkan di Settings (`jdp_key_mimo`); tanpa itu pipeline berhenti dengan peringatan token MiMo habis.
 
 ## 📌 TL;DR — Sesi 2026-12-18 (QFO Readiness Injection)
 
