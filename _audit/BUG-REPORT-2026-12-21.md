@@ -18,6 +18,8 @@ Scope of this session: (1) remove vendor footprints from customer-facing (Writer
 | F-05 | Medium | Internal method name "SOP SF Academy 3.8" shown to customers in Writer Mode hero | Replaced with "Editorial Standard 3.8" |
 | F-06 | Low | Duplicate engine status badge in Writer Mode (static "MiMo Flash + mimo-jev (2J)" next to the live-updating 2J badge) | Static badge turned into a "24-Step Pipeline" chip |
 | F-07 | Low | Static title/aria copy on cost badge and state badge still named vendors | Neutral titles |
+| F-08 | High | Deliverable modal tab "Web Research & Sources" was dead after the FR-02 rename: the button still called `switchBundleTab('firecrawl')` while the tab key is `research`, so nothing happened. Found by live browser check 2026-12-21. | Button now calls `switchBundleTab('research')`. Guard added to `_audit/audit-dom-refs.js`: every `switchBundleTab('x')` / `switchResearchTab('x')` must match a real tab id. |
+| F-09 | Medium | Login screen said "Accounts are stored in this browser (localStorage)" while accounts now live in D1 on the Worker | Text now reads "Accounts are stored securely on the server." |
 
 Tests updated (label-only, same assertions): `scripts/test-cost-usd-breakdown.js`, `_audit/test-3abc-incomplete-qa.js`.
 
@@ -40,9 +42,25 @@ Tests updated (label-only, same assertions): `scripts/test-cost-usd-breakdown.js
 | FR-05 | Medium | ~~Per-user run quota / cost cap~~ **DONE 2026-12-21 (basic)** | D1 table `ai_usage` counts AI calls per account per day. Limit = `AI_DAILY_CALL_LIMIT` (default 1200). Over-limit accounts get HTTP 429. Admin is exempt. |
 | FR-06 | Low | **Writer Mode language consistency** | English and Indonesian strings are mixed ("Scores & Cost (USD)", "Copy Article Only", "Hasil Riset Web"). Pick one language per locale. |
 | FR-07 | Low | **First-run onboarding tip** in Writer Mode | Explains keyword → internal links → run in 3 steps. |
+| FR-09 | High | ~~Errors were not visible in History~~ **DONE 2026-12-21** | A failed step, a stopped run (quota/402) or a run that ends with no article now writes an `ERROR` entry in History. The entry holds the keyword, step, scope, HTTP status and error code, plus a collapsible `Error log (developer)` block (time, scope, step, keyword, code, status, message, stack). Error entries are capped at 5 so they cannot push articles out. Test: `_audit/test-error-history.js` (11/11). |
 | FR-08 | High | **Move pipeline internals off the browser** (still open) | Ids, handlers and storage keys are neutral now, but the inline JS still names models and search functions (`mimo-flash`, `searchFirecrawl`, `generatePesatImage`, `raw_firecrawl` step keys). Anyone can read the JS. Real hiding needs the step logic on the Worker and only neutral JSON between browser and server. |
 
-## 4. Money notes
+## 4. Live UI check — 2026-12-21 (after rename + deploy)
+
+Checked on `https://jdpwriter.com` in a real browser, logged in as `admin@jdpwriter.com` (session role `admin`):
+
+| Surface | Result |
+|---|---|
+| Login screen (Admin tab, Login as Admin) | OK — `/api/auth/login` 200, badge shows `Admin / ADMIN` |
+| Research modal sub-tabs (`sources`, `synthesis`, `raw`) | OK — each click shows its pane and moves the active underline |
+| Settings (`openSettings`) | OK — admin-only, keys load (`key-llm-primary`, `key-llm-secondary` filled) |
+| Deliverable modal tabs (`reading`, `visuals`, `raw`, `scores`) | OK |
+| Deliverable modal tab `research` | **Broken (F-08) → fixed and re-checked: pane opens and shows sources** |
+| History error entry | OK — `ERROR` card + developer log render; test entry removed after the check |
+
+Console during the check: no page errors. Only the Tailwind CDN production warning.
+
+## 5. Money notes
 
 - This session spent **$0**: no live pipeline run, no Firecrawl search, no image generation.
 - Remaining spend risk is at runtime, not from this change: the browser calls the LLM + search + image APIs directly. See FR-04 and FR-05.

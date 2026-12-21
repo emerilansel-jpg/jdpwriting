@@ -26,13 +26,23 @@ const prefixes = new Set();
 for (const m of script.matchAll(/getElementById\(`([A-Za-z0-9_-]+)-\$\{/g)) prefixes.add(m[1]);
 const missingPrefixes = [...prefixes].filter(p => !html.includes('id="' + p + '-'));
 
+// Tab switch handlers: switchBundleTab('x') / switchResearchTab('x') must point at a tab that exists.
+const missingTabs = [];
+const prefixesByFn = { Bundle: 'bundle', Research: 'research' };
+for (const m of html.matchAll(/switch(Bundle|Research)Tab\((['"])([^'"]+)\2\)/g)) {
+  const p = prefixesByFn[m[1]];
+  const t = m[3];
+  if (!ids.has(p + '-tab-' + t) || !ids.has(p + '-tab-btn-' + t)) missingTabs.push(`switch${m[1]}Tab('${t}')`);
+}
+
 console.log('html ids:', ids.size);
 console.log('missing literal ids:', missing.size);
 for (const [id, via] of missing) console.log('  MISSING', via, '->', id);
 console.log('template prefixes:', [...prefixes].join(', ') || 'none');
 console.log('missing template prefixes:', missingPrefixes.length ? missingPrefixes.join(', ') : 'none');
+console.log('missing tab targets:', missingTabs.length ? [...new Set(missingTabs)].join(', ') : 'none');
 
-if (missing.size || missingPrefixes.length) {
+if (missing.size || missingPrefixes.length || missingTabs.length) {
   process.exit(1);
 }
 console.log('DOM REFS: OK');

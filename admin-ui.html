@@ -132,7 +132,7 @@ tailwind.config = {
 
         <p id="login-error" class="text-xs text-red-400 mt-4 hidden text-center"></p>
       </div>
-      <p class="text-center text-[11px] text-slate-500 mt-4">Accounts are stored in this browser (localStorage).</p>
+      <p class="text-center text-[11px] text-slate-500 mt-4">Accounts are stored securely on the server.</p>
     </div>
   </div>
 </div>
@@ -1107,7 +1107,7 @@ tailwind.config = {
 			      <button id="bundle-tab-btn-scores" onclick="switchBundleTab('scores')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
 			        <span>📊</span> <span>Scores & Cost (USD)</span>
 			      </button>
-			      <button id="bundle-tab-btn-research" onclick="switchBundleTab('firecrawl')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
+			      <button id="bundle-tab-btn-research" onclick="switchBundleTab('research')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
 			        <span>🔍</span> <span>Web Research & Sources</span>
 			      </button>
 			    </div>
@@ -2934,6 +2934,7 @@ function saveArticleToHistory(entry) {
   if (hist.length > MAX_ARTICLE_HISTORY) {
     hist = hist.slice(0, MAX_ARTICLE_HISTORY);
   }
+  hist = trimErrorEntries(hist);
   let pruned = 0;
   while (hist.length > 0) {
     try {
@@ -3054,6 +3055,102 @@ function saveCurrentArticleToHistory() {
   }
 }
 
+// ─── ERROR LOG (pipeline failures go into History so developers can see them) ───
+const MAX_ERROR_HISTORY = 5;
+
+function getActiveKeywordForLog() {
+  const wv = document.getElementById('wv-keyword');
+  const ti = document.getElementById('ti-keyword');
+  return ((wv && wv.value.trim()) || (ti && ti.value.trim()) || 'N/A');
+}
+
+function buildPipelineErrorLog(info) {
+  info = info || {};
+  const err = info.err || {};
+  const msg = info.message || err.message || 'Unknown error';
+  const status = err.status || err.httpStatus || '';
+  const stack = err.stack ? String(err.stack).split('\n').slice(0, 6).join('\n') : '';
+  return [
+    'time: ' + new Date().toISOString(),
+    'scope: ' + (info.scope || 'pipeline'),
+    'step: ' + (info.stepId || '-'),
+    'keyword: ' + getActiveKeywordForLog(),
+    'code: ' + (err.code || info.code || '-'),
+    'status: ' + (status || '-'),
+    'message: ' + msg,
+    stack ? 'stack:\n' + stack : ''
+  ].filter(Boolean).join('\n');
+}
+
+function trimErrorEntries(hist) {
+  let seenErrors = 0;
+  const kept = [];
+  (hist || []).forEach(item => {
+    if (item && item.type === 'error') {
+      seenErrors++;
+      if (seenErrors > MAX_ERROR_HISTORY) return;
+    }
+    kept.push(item);
+  });
+  return kept;
+}
+
+function recordStepError(scope, stepId, err) {
+  try {
+    const message = (err && err.message) || String(err || 'Unknown error');
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' }) + ' ' +
+                    now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+    const entry = {
+      id: 'err_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      type: 'error',
+      timestamp: now.toISOString(),
+      dateStr: dateStr,
+      keyword: getActiveKeywordForLog(),
+      brand: (typeof getActiveBrand === 'function' ? getActiveBrand() : '') || 'Default',
+      title: 'Error: step ' + (stepId || scope),
+      slug: '',
+      status: 'Error',
+      step: stepId || '',
+      scope: scope || '',
+      error_message: message,
+      error_code: (err && err.code) || '',
+      error_log: buildPipelineErrorLog({ scope: scope, stepId: stepId, err: err, message: message }),
+      word_count: 0,
+      seo_score: 0,
+      geo_score: 0,
+      overall_score: 0
+    };
+    return saveArticleToHistory(entry);
+  } catch (e) {
+    console.warn('Could not record error to history:', e);
+    return false;
+  }
+}
+
+function renderErrorHistoryCard(item) {
+  return `
+        <div class="bg-rose-950/40 border border-rose-700/50 rounded-xl p-3.5 flex flex-col gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] font-bold text-rose-200 bg-rose-900/80 px-2 py-0.5 rounded border border-rose-600/50">ERROR</span>
+            <span class="text-[10px] font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">${escapeHtml(item.dateStr)}</span>
+            <span class="text-[10px] font-bold text-slate-200">Step ${escapeHtml(item.step || '-')}</span>
+            <span class="text-[10px] text-slate-400 font-mono truncate">${escapeHtml(item.keyword)}</span>
+          </div>
+          <p class="text-xs text-rose-200">${escapeHtml(item.error_message || 'Error')}</p>
+          <details class="text-[11px] text-slate-300">
+            <summary class="cursor-pointer font-semibold text-slate-400">Error log (developer)</summary>
+            <pre class="mt-2 whitespace-pre-wrap break-words bg-slate-950/80 border border-slate-800 rounded-lg p-2 font-mono text-[10px] text-slate-300">${escapeHtml(item.error_log || '')}</pre>
+          </details>
+          <div class="flex justify-end">
+            <button onclick="deleteArticleFromHistory('${item.id}')" class="px-2 py-1 text-xs bg-slate-900 hover:bg-rose-950/80 text-slate-400 hover:text-rose-300 border border-slate-800 hover:border-rose-700/50 rounded-lg transition cursor-pointer" title="Hapus dari riwayat">
+              <span>🗑️</span>
+            </button>
+          </div>
+        </div>
+      `;
+}
+
 function renderArticleHistoryUI(filterQuery = '') {
   const hist = loadArticleHistory();
   const query = (filterQuery || '').toLowerCase().trim();
@@ -3075,7 +3172,7 @@ function renderArticleHistoryUI(filterQuery = '') {
     if (hist.length === 0) {
       wvList.innerHTML = '<div class="text-center py-8 text-slate-500 text-xs font-mono">Belum ada riwayat artikel tersimpan. Jalankan pipeline untuk membuat artikel pertama.</div>';
     } else {
-      wvList.innerHTML = hist.slice(0, 10).map(item => `
+      wvList.innerHTML = hist.slice(0, 10).map(item => (item && item.type === 'error') ? renderErrorHistoryCard(item) : `
         <div class="bg-slate-950/70 border border-surface-border/70 hover:border-indigo-500/50 rounded-xl p-3.5 transition flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 mb-1 flex-wrap">
@@ -3117,7 +3214,7 @@ function renderArticleHistoryUI(filterQuery = '') {
       modalItems.innerHTML = '';
     } else {
       modalEmpty.classList.add('hidden');
-      modalItems.innerHTML = filtered.map(item => `
+      modalItems.innerHTML = filtered.map(item => (item && item.type === 'error') ? renderErrorHistoryCard(item) : `
         <div class="bg-slate-900/90 border border-surface-border hover:border-indigo-500/60 rounded-xl p-4 transition flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-lg">
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 mb-1.5 flex-wrap">
@@ -4832,6 +4929,7 @@ async function runAllSteps() {
       renderStepList();
     } catch (err) {
       console.error(`Step ${s.id} encountered issue:`, err);
+      recordStepError('runAllSteps', s.id, err);
       if (err && err.isBalanceExhausted) {
         pipelineStopReason = 'balance';
         showToast('⚠️ Kuota AI engine habis — pipeline dihentikan. Hubungi admin untuk mengisi ulang kuota.', 'warning');
@@ -5000,6 +5098,7 @@ async function runAllSteps() {
       if (wvStatus) wvStatus.textContent = 'Pipeline dihentikan.';
     }
   } else if (phase1Failed || !hasFinalArticle) {
+    recordStepError('runAllSteps-end', '1A-1E', new Error('Pipeline selesai tanpa artikel (0 output)'));
     showToast('✗ Pipeline selesai tanpa artikel (0 output). Cek error step 1A-1E di test panel.', 'error');
     if (wvStatus) wvStatus.textContent = 'Gagal: tidak ada artikel yang dihasilkan.';
   } else {
@@ -5122,6 +5221,7 @@ async function runToHere() {
       renderStepList();
     } catch (err) {
       if (err && err.isBalanceExhausted) {
+        recordStepError('runToHere', stepData[i].id, err);
         pipelineStopReason = 'balance';
         pipelineCancelled = true;
         showToast('⚠️ Kuota AI engine habis — pipeline dihentikan. Hubungi admin untuk mengisi ulang kuota.', 'warning');

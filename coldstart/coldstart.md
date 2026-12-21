@@ -5,6 +5,36 @@
 
 ---
 
+## 📌 TL;DR — Sesi 2026-12-21 (Live UI check after rename + error log di History)
+
+**Tugas:** buka `https://jdpwriter.com`, login admin, cek UI hasil rename (sub-tab modal riset, Settings, tab modal deliverable), perbaiki yang rusak, catat error ke History dengan error log untuk developer, lalu push commit `03f6a40` + `90cdb11`.
+
+**Hasil cek live (browser asli, sesi admin):**
+- Sub-tab modal riset (`sources` / `synthesis` / `raw`): **OK**, tiap klik menampilkan panel + underline aktif pindah.
+- Settings: **OK**, hanya admin, key `key-llm-primary` / `key-llm-secondary` termuat.
+- Tab modal deliverable `reading` / `visuals` / `raw` / `scores`: **OK**.
+- Tab modal deliverable `research`: **RUSAK** → diperbaiki.
+
+**Bug ditemukan + fix:**
+- **F-08 (High):** tombol tab `bundle-tab-btn-research` masih `onclick="switchBundleTab('firecrawl')"` padahal key tab sekarang `research`, jadi klik tidak melakukan apa-apa. Patch FR-02 hanya mengganti id, bukan argumen handler. Fix: `switchBundleTab('research')`.
+- **F-09 (Medium):** teks login "Accounts are stored in this browser (localStorage)" padahal akun sekarang di D1. Fix: "Accounts are stored securely on the server."
+
+**Fitur baru FR-09 — error masuk History:**
+- `recordStepError(scope, stepId, err)` + `buildPipelineErrorLog()` + `trimErrorEntries()` + `renderErrorHistoryCard()` di `admin-ui.html`.
+- Entry `type: 'error'`, `status: 'Error'`, berisi keyword, step, scope, `error_code`, `error_message`, dan blok `<details>` **Error log (developer)** (time, scope, step, keyword, code, status, message, stack 6 baris).
+- Batas 5 entry error (tidak mendorong artikel keluar dari riwayat): `MAX_ERROR_HISTORY = 5`.
+- Dipanggil di `runAllSteps` catch, `runToHere` (quota/402), dan saat run selesai tanpa artikel.
+
+**QA lokal:** `_audit/test-error-history.js` **11/11 PASS** (baru), `_audit/audit-dom-refs.js` OK (check baru: target tab `switchBundleTab`/`switchResearchTab` harus ada), `_audit/check-inline-syntax.js` OK, `_audit/test-history-quota.js` PASS, `scripts/test-speed-quality-qa.js` 12/12, `scripts/test-cost-usd-breakdown.js` 7/7, `scripts/test-ui-fixes.js` PASS, `_audit/verify-worker-embedded.js` OK.
+
+**Deploy:** Worker `jdp-pipeline-admin` deployed 2026-12-21T11:50:33Z (532670 bytes upload / 536416 bytes build). Cek live sesudah deploy: tab `research` modal deliverable membuka panel + menampilkan sumber; entry error tampil sebagai kartu `ERROR` dengan log; entry uji dihapus lagi.
+
+**Catatan:** `deleteArticleFromHistory()` memakai `confirm()` bawaan browser, jadi otomatis (Playwright) bisa menggantung. Untuk manusia normal (klik OK) tidak masalah.
+
+**Push:** commit `03f6a40`, `90cdb11` + commit fix sesi ini di-push ke `origin/main`.
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-18 (QA Output Incomplete: 3A/3B/3C + 2J Fallback)
 
 **Masalah:** Run "how to sleep fast" incomplete: prompt infografis 3B berisi bocoran reasoning model (`Here's a thinking process: ...`) dan terpotong, semua prompt gambar & alt text 3A/3C hanya placeholder `[Run Step 3A/3C to generate]`, AI Image 0 gambar, Step 2J `mimo-jev` 0/4.000 token dengan label `fallback`.
