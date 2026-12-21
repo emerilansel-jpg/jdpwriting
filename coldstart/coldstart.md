@@ -5,6 +5,32 @@
 
 ---
 
+## 📌 TL;DR — Sesi 2026-12-21 (FR-03 komentar netral, FR-06 bahasa Indonesia, FR-07 onboarding)
+
+**Tugas:** kerjakan FR-03 (komentar HTML), FR-06 (konsistensi bahasa Writer Mode), FR-07 (tip onboarding).
+
+**FR-03 — komentar netral (`admin-ui.html`):**
+- Script `_audit/patch-fr03-06-07.js` menetralkan nama vendor di komentar HTML (`<!-- -->`) dan komentar JS (`//`), dengan pemindai yang sadar tanda kutip.
+- Peta: Firecrawl → web search, Tavily → backup search, MiMo → AI engine, PesatRouter → AI image engine, pesat-x-jev/jev → fact-check, pesat-flash/lite → legacy model. Termasuk `<!-- STOP N8N ORCHESTRATOR EXECUTION -->` → `<!-- STOP PIPELINE EXECUTION -->`.
+- Cek live `https://jdpwriter.com`: HTML yang disajikan punya **0 komentar vendor** (HTML + JS).
+
+**FR-06 — satu bahasa (Indonesia) untuk permukaan pelanggan:**
+- 105 penggantian label: hero Writer Mode (Reset Formulir, Kata Kunci Utama, Tautan Internal, Nama Brand / Situs, Ajakan Aksi (CTA)), badge (Riset Web, Riwayat, Pipeline 24 Langkah), opsi gambar (Banner Utama/Pendukung, Lanskap/Persegi/Potret), kartu fase (Fase 1-5, Riset & Outline, Pengayaan & Audit, Penyimpanan & RIWAYAT), kartu deliverable (Output Terbaru, Total Kata, Skor SEO, Skor GEO, Aset Visual, Biaya Artikel), galeri (Visual AI, Galeri & Pratinjau Gambar AI, Unduh Semua, Buat Ulang Semua), riwayat (Arsip Lokal, Buka Riwayat Lengkap), modal deliverable (Paket Artikel Lengkap, Tampilan Baca, Markdown Mentah, Skor & Biaya (USD), Riset Web & Sumber), modal riset (Riset Web Live & Intelijen SERP, Sumber Web Terverifikasi, Sintesis SERP & Info Gain, JSON Riset Mentah, Cari Ulang Web, "n sumber ditemukan"), tab skor (Skor Keseluruhan, Pemakaian Fact-Check, Putusan Gerbang Evaluator, Frasa Sitasi GEO, Rekomendasi SEO/GEO Utama, Blocker Kritis), badge status (BELUM MULAI, LOLOS GATE, PERLU REVISI, DRAF SIAP), toast selesai pipeline.
+- Akronim teknis tetap: SEO, GEO, SERP, CTA, Markdown, JSON, Alt. Developer Mode tidak diubah.
+
+**FR-07 — tip onboarding:**
+- Kartu `#wv-onboarding-tip` di atas Writer Mode: "Mulai dalam 3 langkah" + tombol **Mengerti**.
+- `initOnboardingTip()` dipanggil di `init()`; `dismissOnboardingTip()` menyimpan `jdp_onboarding_done=1` di localStorage. Key netral.
+- Cek live: tip tampil (tanpa flag), klik Mengerti menyembunyikan tip dan menulis flag, reload dengan flag terhapus menampilkan tip lagi.
+
+**QA:** `_audit/test-fr03-06-07.js` 10/10 PASS (baru); `check-inline-syntax` OK; `audit-dom-refs` OK; speed/quality 12/12; cost 7/7; test-ui-fixes PASS; test-error-history 11/11; `verify-worker-embedded` OK.
+
+**Deploy:** Worker `jdp-pipeline-admin` 2026-12-21T12:15:15Z (534330 bytes upload / 538088 bytes build).
+
+**Catatan otomasi:** beberapa klik Playwright pertama di halaman ini kadang baru terlihat efeknya setelah interaksi berikutnya (main thread sibuk). Ini bukan bug aplikasi: pemanggilan fungsi langsung selalu berhasil.
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-21 (Live UI check after rename + error log di History)
 
 **Tugas:** buka `https://jdpwriter.com`, login admin, cek UI hasil rename (sub-tab modal riset, Settings, tab modal deliverable), perbaiki yang rusak, catat error ke History dengan error log untuk developer, lalu push commit `03f6a40` + `90cdb11`.

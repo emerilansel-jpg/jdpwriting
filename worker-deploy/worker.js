@@ -505,6 +505,20 @@ tailwind.config = {
 
 <!-- ═══════════════════════════════════════════════════════ WRITER MODE VIEW ═══ -->
 <div id="writer-view" class="flex-1 overflow-y-auto p-6 md:p-8 bg-surface space-y-6 max-w-5xl mx-auto w-full">
+<div id="wv-onboarding-tip" class="hidden bg-blue-950/40 border border-blue-700/50 rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-start gap-4">
+  <div class="w-9 h-9 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-300 text-base flex-shrink-0">💡</div>
+  <div class="flex-1 min-w-0">
+    <h3 class="text-sm font-bold text-white">Mulai dalam 3 langkah</h3>
+    <ol class="mt-2 space-y-1 text-xs text-slate-300 list-decimal ml-4">
+      <li>Isi <strong>Kata Kunci Utama</strong>. Kolom ini wajib.</li>
+      <li>Tambahkan <strong>Tautan Internal</strong> dan nama brand. Keduanya opsional, satu tautan per baris.</li>
+      <li>Klik <strong>Mulai Pipeline Sekarang</strong>. Artikel, prompt gambar, dan skor muncul otomatis.</li>
+    </ol>
+    <p class="text-[11px] text-slate-400 mt-2">Butuh pengaturan API? Buka menu pengaturan di kanan atas.</p>
+  </div>
+  <button onclick="dismissOnboardingTip()" class="px-3 py-1.5 text-xs bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold self-start cursor-pointer">Mengerti</button>
+</div>
+
   <!-- Hero Card: Target Inputs -->
   <div class="bg-surface-card border border-surface-border rounded-2xl p-6 md:p-8 shadow-xl relative overflow-hidden">
     <div class="absolute top-0 right-0 w-80 h-80 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -513,7 +527,7 @@ tailwind.config = {
         <h2 class="text-xl font-bold text-white flex items-center gap-2">
           <span>🚀</span> <span>Buat Artikel Baru</span>
           <button onclick="resetToNewArticleSession()" class="text-xs font-semibold text-slate-400 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 px-2.5 py-0.5 rounded-lg flex items-center gap-1 transition ml-2 cursor-pointer" title="Bersihkan input & mulai sesi artikel baru">
-            <span>🔄</span> <span>Reset Form</span>
+            <span>🔄</span> <span>Reset Formulir</span>
           </button>
         </h2>
         <p class="text-xs text-slate-400 mt-1">Masukkan kata kunci dan tautan internal. Pipeline 24-step akan menghasilkan artikel lengkap ~2.500 kata, 5 prompt gambar, dan skor SEO/GEO.</p>
@@ -526,7 +540,7 @@ tailwind.config = {
         </button>
         <button onclick="openSettings()" class="px-3 py-1 bg-orange-950/60 hover:bg-orange-900/60 border border-orange-700/50 text-orange-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Atur API key pencarian web live">
           <span class="w-2 h-2 rounded-full bg-orange-400 inline-block animate-pulse"></span>
-          <span>Web Search</span>
+          <span>Riset Web</span>
           <span id="wv-search-keys-badge" class="text-[10px] text-orange-400 bg-orange-900/70 px-1.5 py-0.5 rounded border border-orange-600/40">keys</span>
         </button>
         <span id="wv-factcheck-badge" class="px-3 py-1 bg-purple-950/60 border border-purple-700/50 text-purple-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm" title="Step teks memakai AI writer utama; Step 2J memakai model fact-check khusus">
@@ -539,18 +553,18 @@ tailwind.config = {
         </button>
         <button onclick="openHistoryModal()" class="px-3 py-1 bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-700/60 text-indigo-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Lihat riwayat pembuatan artikel">
           <span>📜</span>
-          <span>History</span>
+          <span>Riwayat</span>
           <span id="wv-history-badge" class="text-[10px] text-indigo-200 bg-indigo-900/90 px-1.5 py-0.5 rounded border border-indigo-500/40">0</span>
         </button>
         <span class="px-3 py-1 bg-emerald-950/60 border border-emerald-700/50 text-emerald-400 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> 24-Step Pipeline
+          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Pipeline 24 Langkah
         </span>
       </div>
     </div>
 
     <div class="space-y-4">
       <div>
-        <label class="block text-xs font-bold text-slate-200 uppercase tracking-wider mb-1.5">Target Focus Keyword <span class="text-rose-400">*</span></label>
+        <label class="block text-xs font-bold text-slate-200 uppercase tracking-wider mb-1.5">Kata Kunci Utama <span class="text-rose-400">*</span></label>
         <div class="relative">
           <input type="text" id="wv-keyword" oninput="syncInputsFromWriter()" placeholder="Contoh: how to fertilize jade plant (atau kata kunci utama Anda)" class="w-full bg-slate-950 border border-surface-border rounded-xl px-4 py-3 text-base text-white placeholder-slate-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition font-medium">
           <button onclick="document.getElementById('wv-keyword').value='how to fertilize jade plant';syncInputsFromWriter();" class="absolute right-2.5 top-2 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700">Contoh</button>
@@ -559,26 +573,26 @@ tailwind.config = {
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Internal Links <span class="text-slate-500 font-normal">(1 per baris)</span></label>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tautan Internal <span class="text-slate-500 font-normal">(1 per baris)</span></label>
           <textarea id="wv-internal-links" oninput="onInternalLinksInput();syncInputsFromWriter();" rows="2" placeholder="https://yourdomain.com/article-1&#10;https://yourdomain.com/article-2" class="w-full bg-slate-950 border border-surface-border rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 outline-none resize-y"></textarea>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Brand / Site Name <span class="text-slate-500 font-normal">(Auto dari link atau kustom)</span></label>
-          <input type="text" id="wv-brand" oninput="syncInputsFromWriter()" placeholder="e.g. KnownGarden" class="w-full bg-slate-950 border border-surface-border rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 outline-none">
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Brand / Situs <span class="text-slate-500 font-normal">(Auto dari link atau kustom)</span></label>
+          <input type="text" id="wv-brand" oninput="syncInputsFromWriter()" placeholder="mis. KnownGarden" class="w-full bg-slate-950 border border-surface-border rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 outline-none">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Call to Action (CTA) <span class="text-slate-500 font-normal">(Ditenun di penutup artikel)</span></label>
-          <input type="text" id="wv-cta" oninput="syncInputsFromWriter()" placeholder="Download our complete seasonal feeding schedule" class="w-full bg-slate-950 border border-surface-border rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 outline-none">
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Ajakan Aksi (CTA) <span class="text-slate-500 font-normal">(Ditenun di penutup artikel)</span></label>
+          <input type="text" id="wv-cta" oninput="syncInputsFromWriter()" placeholder="Unduh jadwal pemupukan lengkap kami" class="w-full bg-slate-950 border border-surface-border rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 outline-none">
         </div>
       </div>
 
-      <!-- AI Image Generation Options Bar -->
+      <!-- Pembuatan Gambar AI Options Bar -->
       <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-purple-950/80 border border-purple-700/60 flex items-center justify-center text-sm shadow-sm">🎨</div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-white uppercase tracking-wider">AI Image Generation</span>
+              <span class="text-xs font-bold text-white uppercase tracking-wider">Pembuatan Gambar AI</span>
               <span class="text-[10px] bg-purple-900/60 text-purple-300 border border-purple-700/50 px-1.5 py-0.5 rounded font-mono font-bold">AI Engine</span>
             </div>
             <p class="text-[11px] text-slate-400">Otomatis dibuat bersamaan saat klik <strong>Mulai Pipeline Sekarang</strong> (atau klik [⚡ Generate Images] untuk generate manual).</p>
@@ -586,12 +600,12 @@ tailwind.config = {
         </div>
         <div class="flex items-center gap-3 flex-wrap">
           <div class="flex items-center gap-1.5">
-            <label for="wv-image-count" class="text-xs text-slate-300 font-medium">Generate:</label>
+            <label for="wv-image-count" class="text-xs text-slate-300 font-medium">Jumlah:</label>
             <select id="wv-image-count" onchange="onImageCountChange()" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-purple-500 outline-none">
-              <option value="1">1 Gambar (Hero Banner)</option>
-              <option value="2">2 Gambar (Hero + 1 Supporting)</option>
-              <option value="3">3 Gambar (Hero + 2 Supporting)</option>
-              <option value="4" selected>4 Gambar (Hero + 3 Supporting)</option>
+              <option value="1">1 Gambar (Banner Utama)</option>
+              <option value="2">2 Gambar (Utama + 1 Pendukung)</option>
+              <option value="3">3 Gambar (Utama + 2 Pendukung)</option>
+              <option value="4" selected>4 Gambar (Utama + 3 Pendukung)</option>
               <option value="5">5 Gambar (4 Gambar + 1 Infografis)</option>
               <option value="0">0 Gambar (Hanya Prompt)</option>
             </select>
@@ -599,13 +613,13 @@ tailwind.config = {
           <div class="flex items-center gap-1.5">
             <label for="wv-image-size" class="text-xs text-slate-300 font-medium">Rasio:</label>
             <select id="wv-image-size" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-purple-500 outline-none">
-              <option value="1792x1024" selected>16:9 Landscape (1792×1024)</option>
-              <option value="1024x1024">1:1 Square (1024×1024)</option>
-              <option value="1024x1792">9:16 Portrait (1024×1792)</option>
+              <option value="1792x1024" selected>16:9 Lanskap (1792×1024)</option>
+              <option value="1024x1024">1:1 Persegi (1024×1024)</option>
+              <option value="1024x1792">9:16 Potret (1024×1792)</option>
             </select>
           </div>
           <button id="wv-btn-generate-images" onclick="generateAllImagesManual()" class="px-3 py-1.5 bg-purple-950/80 hover:bg-purple-900 text-purple-200 border border-purple-700/60 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 cursor-pointer" title="Generate atau regenerate semua gambar sekarang">
-            <span>⚡</span> <span>Generate Images</span>
+            <span>⚡</span> <span>Buat Gambar</span>
           </button>
         </div>
       </div>
@@ -618,7 +632,7 @@ tailwind.config = {
           </span>
           <span class="flex items-center gap-1.5">
             <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            5 Prompts Visual
+            5 Prompt Visual
           </span>
           <span class="flex items-center gap-1.5">
             <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
@@ -644,47 +658,47 @@ tailwind.config = {
       <!-- Phase 1 -->
       <div id="wv-phase-0" class="bg-surface-card border border-surface-border rounded-xl p-3.5 transition">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[10px] uppercase font-bold text-blue-400">Phase 1</span>
+          <span class="text-[10px] uppercase font-bold text-blue-400">Fase 1</span>
           <span id="wv-phase-dot-0" class="w-2 h-2 rounded-full bg-slate-600"></span>
         </div>
-        <p class="font-bold text-white text-xs">Research & Outline</p>
+        <p class="font-bold text-white text-xs">Riset & Outline</p>
         <p class="text-[11px] text-slate-400 mt-0.5">SERP, Info Gain, Draft</p>
       </div>
       <!-- Phase 2 -->
       <div id="wv-phase-1" class="bg-surface-card border border-surface-border rounded-xl p-3.5 transition">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[10px] uppercase font-bold text-green-400">Phase 2</span>
+          <span class="text-[10px] uppercase font-bold text-green-400">Fase 2</span>
           <span id="wv-phase-dot-1" class="w-2 h-2 rounded-full bg-slate-600"></span>
         </div>
-        <p class="font-bold text-white text-xs">Enrichment & Audit</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">Tables, Quotes, Gate</p>
+        <p class="font-bold text-white text-xs">Pengayaan & Audit</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Tabel, Kutipan, Gerbang</p>
       </div>
       <!-- Phase 3 -->
       <div id="wv-phase-2" class="bg-surface-card border border-surface-border rounded-xl p-3.5 transition">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[10px] uppercase font-bold text-purple-400">Phase 3</span>
+          <span class="text-[10px] uppercase font-bold text-purple-400">Fase 3</span>
           <span id="wv-phase-dot-2" class="w-2 h-2 rounded-full bg-slate-600"></span>
         </div>
-        <p class="font-bold text-white text-xs">Visual Assets</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">5 Prompts + Alt Text</p>
+        <p class="font-bold text-white text-xs">Aset Visual</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">5 Prompt + Teks Alt</p>
       </div>
       <!-- Phase 4 -->
       <div id="wv-phase-3" class="bg-surface-card border border-surface-border rounded-xl p-3.5 transition">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[10px] uppercase font-bold text-yellow-400">Phase 4</span>
+          <span class="text-[10px] uppercase font-bold text-yellow-400">Fase 4</span>
           <span id="wv-phase-dot-3" class="w-2 h-2 rounded-full bg-slate-600"></span>
         </div>
-        <p class="font-bold text-white text-xs">Link Injection</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">Internal + Citations</p>
+        <p class="font-bold text-white text-xs">Penyisipan Tautan</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Internal + Sitasi</p>
       </div>
       <!-- Phase 5 -->
       <div id="wv-phase-4" class="col-span-2 sm:col-span-1 bg-surface-card border border-surface-border rounded-xl p-3.5 transition">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[10px] uppercase font-bold text-orange-400">Phase 5</span>
+          <span class="text-[10px] uppercase font-bold text-orange-400">Fase 5</span>
           <span id="wv-phase-dot-4" class="w-2 h-2 rounded-full bg-slate-600"></span>
         </div>
-        <p class="font-bold text-white text-xs">Storage & HISTORY</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">Sheets HISTORY Sync</p>
+        <p class="font-bold text-white text-xs">Penyimpanan & RIWAYAT</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Sinkron Riwayat</p>
       </div>
     </div>
   </div>
@@ -694,8 +708,8 @@ tailwind.config = {
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-surface-border/60 pb-4">
       <div>
         <div class="flex items-center gap-2 mb-1">
-          <span class="px-2 py-0.5 rounded bg-purple-900/60 text-purple-300 text-xs font-bold border border-purple-700/50">Latest Output</span>
-          <span id="wv-eval-status" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-xs font-bold border border-slate-700">NOT STARTED</span>
+          <span class="px-2 py-0.5 rounded bg-purple-900/60 text-purple-300 text-xs font-bold border border-purple-700/50">Output Terbaru</span>
+          <span id="wv-eval-status" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-xs font-bold border border-slate-700">BELUM MULAI</span>
         </div>
         <h3 id="wv-article-title" class="text-lg font-bold text-white">Belum ada artikel yang dihasilkan</h3>
         <p id="wv-article-meta" class="text-xs text-slate-400 mt-0.5 font-mono">—</p>
@@ -707,15 +721,15 @@ tailwind.config = {
         </button>
         <button onclick="copyFullArticleBundle()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-surface-border rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer">
           <span>📋</span>
-          <span>Copy</span>
+          <span>Salin</span>
         </button>
         <button onclick="downloadBundleAsMd()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-surface-border rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer" title="Download naskah artikel lengkap format Markdown (.md)">
           <span>💾</span>
-          <span>Download .MD</span>
+          <span>Unduh .MD</span>
         </button>
         <button onclick="downloadAllImagesZip()" class="px-3.5 py-2 bg-purple-950/80 hover:bg-purple-900 text-purple-200 border border-purple-700/60 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 cursor-pointer" title="Download semua gambar AI dalam 1 file ZIP">
           <span>📦</span>
-          <span>Download Images (.zip)</span>
+          <span>Unduh Gambar (.zip)</span>
         </button>
       </div>
     </div>
@@ -723,23 +737,23 @@ tailwind.config = {
     <!-- Quick Stats Grid -->
     <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
       <div class="bg-slate-950/60 border border-surface-border/50 rounded-lg p-3 text-center">
-        <span class="text-[11px] text-slate-400">Total Word Count</span>
+        <span class="text-[11px] text-slate-400">Total Kata</span>
         <p id="wv-word-count" class="text-lg font-bold text-white mt-0.5">0 kata</p>
       </div>
       <div class="bg-slate-950/60 border border-surface-border/50 rounded-lg p-3 text-center">
-        <span class="text-[11px] text-slate-400">SEO Score</span>
+        <span class="text-[11px] text-slate-400">Skor SEO</span>
         <p id="wv-seo-score" class="text-lg font-bold text-emerald-400 mt-0.5">--</p>
       </div>
       <div class="bg-slate-950/60 border border-surface-border/50 rounded-lg p-3 text-center">
-        <span class="text-[11px] text-slate-400">GEO Score (AI Citation)</span>
+        <span class="text-[11px] text-slate-400">Skor GEO (Kutipan AI)</span>
         <p id="wv-geo-score" class="text-lg font-bold text-blue-400 mt-0.5">--</p>
       </div>
       <div class="bg-slate-950/60 border border-surface-border/50 rounded-lg p-3 text-center">
-        <span class="text-[11px] text-slate-400">Visual Assets</span>
-        <p id="wv-visual-assets-metric" class="text-lg font-bold text-purple-400 mt-0.5">5 Prompts</p>
+        <span class="text-[11px] text-slate-400">Aset Visual</span>
+        <p id="wv-visual-assets-metric" class="text-lg font-bold text-purple-400 mt-0.5">5 Prompt</p>
       </div>
       <div id="wv-cost-card" onclick="viewFullArticleBundle();switchBundleTab('scores');" class="col-span-2 sm:col-span-1 bg-slate-950/60 border border-amber-700/40 hover:border-amber-500/70 rounded-lg p-3 text-center cursor-pointer transition" title="Klik untuk melihat rincian biaya USD per artikel">
-        <span class="text-[11px] text-slate-400">Article Cost (USD)</span>
+        <span class="text-[11px] text-slate-400">Biaya Artikel (USD)</span>
         <p id="wv-total-cost-usd" class="text-lg font-bold text-amber-400 mt-0.5 font-mono">$0.0000</p>
         <p id="wv-total-cost-sub" class="text-[10px] text-slate-500 font-mono truncate mt-0.5">LLM $0 · Search $0 · Img $0</p>
       </div>
@@ -751,23 +765,23 @@ tailwind.config = {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-border/60 pb-4">
       <div>
         <div class="flex items-center gap-2 mb-1">
-          <span class="px-2 py-0.5 rounded bg-purple-950/80 text-purple-300 text-xs font-bold border border-purple-700/50">AI Visuals</span>
+          <span class="px-2 py-0.5 rounded bg-purple-950/80 text-purple-300 text-xs font-bold border border-purple-700/50">Visual AI</span>
           <span id="wv-images-status-badge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700">0 gambar siap</span>
         </div>
         <h3 class="text-lg font-bold text-white flex items-center gap-2">
-          <span>🎨</span> <span>Galeri & Preview Gambar AI</span>
+          <span>🎨</span> <span>Galeri & Pratinjau Gambar AI</span>
         </h3>
         <p class="text-xs text-slate-400 mt-0.5">Gambar dibuat otomatis oleh AI image engine berdasarkan prompt Step 3A & 3B. Unduh terpisah per gambar atau batch sekaligus (.zip).</p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
         <button onclick="downloadAllImagesZip()" class="px-3 py-1.5 text-xs bg-purple-700 hover:bg-purple-600 rounded-lg text-white font-semibold flex items-center gap-1.5 shadow transition cursor-pointer" title="Unduh semua gambar sekaligus dalam file ZIP">
-          <span>📦</span> <span>Download All (.zip)</span>
+          <span>📦</span> <span>Unduh Semua (.zip)</span>
         </button>
         <button onclick="downloadAllImagesSeparately()" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Unduh tiap gambar satu per satu secara terpisah">
           <span>⬇️</span> <span>Download Terpisah</span>
         </button>
         <button onclick="generateAllImagesManual()" class="px-2.5 py-1.5 text-xs bg-purple-950/80 hover:bg-purple-900 border border-purple-700/60 text-purple-200 rounded-lg font-semibold transition cursor-pointer" title="Regenerate semua gambar">
-          <span>🔄</span> <span>Regenerate All</span>
+          <span>🔄</span> <span>Buat Ulang Semua</span>
         </button>
       </div>
     </div>
@@ -785,7 +799,7 @@ tailwind.config = {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-border/60 pb-4">
       <div>
         <div class="flex items-center gap-2 mb-1">
-          <span class="px-2 py-0.5 rounded bg-indigo-950/80 text-indigo-300 text-xs font-bold border border-indigo-700/50">Local Archive</span>
+          <span class="px-2 py-0.5 rounded bg-indigo-950/80 text-indigo-300 text-xs font-bold border border-indigo-700/50">Arsip Lokal</span>
           <span id="wv-history-count-badge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700">0 artikel</span>
         </div>
         <h3 class="text-lg font-bold text-white flex items-center gap-2">
@@ -795,7 +809,7 @@ tailwind.config = {
       </div>
       <div class="flex items-center gap-2">
         <button onclick="openHistoryModal()" class="px-3 py-1.5 text-xs bg-indigo-600 hover:bg-indigo-500 rounded-lg text-white font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
-          <span>🔍</span> <span>Buka Arsip Lengkap</span>
+          <span>🔍</span> <span>Buka Riwayat Lengkap</span>
         </button>
         <button onclick="clearAllArticleHistory()" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-700 hover:border-rose-800/60 rounded-lg font-semibold transition cursor-pointer" title="Bersihkan riwayat artikel">
           <span>🗑️</span>
@@ -1034,7 +1048,7 @@ tailwind.config = {
             <div><label class="block text-xs text-slate-400 mb-1">Min HCU: <span id="hcu-val">7</span>/10</label><input type="range" id="q-hcu" min="0" max="10" step="0.5" value="7" oninput="document.getElementById('hcu-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
             <div><label class="block text-xs text-slate-400 mb-1">Min EAV: <span id="eav-val">8</span>/10</label><input type="range" id="q-eav" min="0" max="10" step="0.5" value="8" oninput="document.getElementById('eav-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
             <div><label class="block text-xs text-slate-400 mb-1">Min Quality Score: <span id="quality-val">70</span>/100</label><input type="range" id="q-quality" min="0" max="100" step="5" value="70" oninput="document.getElementById('quality-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
-            <div><label class="block text-xs text-slate-400 mb-1">Min SEO Score: <span id="seo-val">70</span>/100</label><input type="range" id="q-seo" min="0" max="100" step="5" value="70" oninput="document.getElementById('seo-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
+            <div><label class="block text-xs text-slate-400 mb-1">Min Skor SEO: <span id="seo-val">70</span>/100</label><input type="range" id="q-seo" min="0" max="100" step="5" value="70" oninput="document.getElementById('seo-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
             <div><label class="block text-xs text-slate-400 mb-1">Min GEO Score: <span id="geo-val">70</span>/100</label><input type="range" id="q-geo" min="0" max="100" step="5" value="70" oninput="document.getElementById('geo-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
             <div><label class="block text-xs text-slate-400 mb-1">Max Critical Unverified Claims: <span id="fact-val">0</span></label><input type="range" id="q-fact" min="0" max="5" step="1" value="0" oninput="document.getElementById('fact-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
           </div>
@@ -1113,7 +1127,7 @@ tailwind.config = {
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">{{brand_name}} <span class="text-slate-500">(inferred or custom)</span></label>
-          <input type="text" id="ti-brand" value="" placeholder="e.g. KnownGarden" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-sm text-white" oninput="syncInputsToWriter()">
+          <input type="text" id="ti-brand" value="" placeholder="mis. KnownGarden" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-sm text-white" oninput="syncInputsToWriter()">
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">{{internal_links}} <span class="text-slate-500">(1 per baris atau dipisah koma)</span></label>
@@ -1340,26 +1354,26 @@ tailwind.config = {
 	      <div class="flex items-center gap-3">
 	        <span class="text-xl">📄</span>
 	        <div>
-	          <h2 class="font-bold text-white text-base">Complete Deliverable Article Bundle</h2>
-	          <p class="text-xs text-slate-400">SEO & GEO Optimized Content Deliverable (Editorial Standard 3.8)</p>
+	          <h2 class="font-bold text-white text-base">Paket Artikel Lengkap</h2>
+	          <p class="text-xs text-slate-400">Artikel siap terbit, dioptimalkan untuk SEO & GEO (Standar Editorial 3.8)</p>
 	        </div>
 	      </div>
 			      <div class="flex items-center gap-2 flex-wrap">
 			        <button id="bundle-btn-download-zip" onclick="downloadAllImagesZip()" class="px-3 py-1.5 text-xs bg-purple-700 hover:bg-purple-600 rounded-lg text-white font-semibold flex items-center gap-1.5 shadow transition cursor-pointer" title="Unduh semua gambar AI dalam 1 file ZIP">
 			          <span>📦</span>
-			          <span>Download Images (.zip)</span>
+			          <span>Unduh Gambar (.zip)</span>
 			        </button>
 			        <button onclick="copyCleanArticleOnly()" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-slate-200 font-semibold flex items-center gap-1.5 shadow transition cursor-pointer" title="Copy pure markdown article only (no metadata box or visual decks)">
 			          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-			          <span>Copy Article Only</span>
+			          <span>Salin Artikel Saja</span>
 			        </button>
 			        <button onclick="copyFullArticleBundle()" class="px-3.5 py-1.5 text-xs bg-blue-600 hover:bg-blue-500 rounded-lg text-white font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
 			          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-			          <span>Copy Markdown</span>
+			          <span>Salin Markdown</span>
 			        </button>
 			        <button onclick="downloadBundleAsMd()" class="px-3.5 py-1.5 text-xs bg-emerald-700 hover:bg-emerald-600 rounded-lg text-white font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
 			          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-			          <span>Download .md</span>
+			          <span>Unduh .md</span>
 			        </button>
 			        <button onclick="closeBundleModal()" class="text-slate-400 hover:text-white text-2xl ml-2 leading-none cursor-pointer">✕</button>
 			      </div>
@@ -1368,19 +1382,19 @@ tailwind.config = {
 			    <!-- Bundle Modal Navigation Tabs -->
 			    <div class="flex border-b border-surface-border px-6 bg-slate-900/60 gap-2">
 			      <button id="bundle-tab-btn-reading" onclick="switchBundleTab('reading')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-blue-500 text-blue-400 flex items-center gap-1.5 transition">
-			        <span>📖</span> <span>Formatted Reading View</span>
+			        <span>📖</span> <span>Tampilan Baca</span>
 			      </button>
 			      <button id="bundle-tab-btn-visuals" onclick="switchBundleTab('visuals')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
-			        <span>🎨</span> <span>Visual Deck & Images (<span id="bundle-images-badge">5 Prompts</span>)</span>
+			        <span>🎨</span> <span>Visual & Gambar (<span id="bundle-images-badge">5 Prompt</span>)</span>
 			      </button>
 		      <button id="bundle-tab-btn-raw" onclick="switchBundleTab('raw')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
-		        <span>📝</span> <span>Raw Markdown</span>
+		        <span>📝</span> <span>Markdown Mentah</span>
 		      </button>
 			      <button id="bundle-tab-btn-scores" onclick="switchBundleTab('scores')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
-			        <span>📊</span> <span>Scores & Cost (USD)</span>
+			        <span>📊</span> <span>Skor & Biaya (USD)</span>
 			      </button>
 			      <button id="bundle-tab-btn-research" onclick="switchBundleTab('research')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
-			        <span>🔍</span> <span>Web Research & Sources</span>
+			        <span>🔍</span> <span>Riset Web & Sumber</span>
 			      </button>
 			    </div>
 
@@ -1394,7 +1408,7 @@ tailwind.config = {
 			      <div id="bundle-visuals-content" class="max-w-4xl mx-auto"></div>
 			    </div>
 
-			    <!-- Tab 3: Raw Markdown -->
+			    <!-- Tab 3: Markdown Mentah -->
 			    <div id="bundle-tab-raw" class="hidden p-6 overflow-y-auto flex-1 bg-slate-950/80"><pre id="bundle-content" class="font-mono text-xs text-slate-200 whitespace-pre-wrap leading-relaxed select-all"></pre></div>
 
 		    <!-- Tab 4: Scores & Audit -->
@@ -1402,14 +1416,14 @@ tailwind.config = {
 		      <div id="bundle-scores-content" class="max-w-3xl mx-auto space-y-4"></div>
 		    </div>
 
-		    <!-- Tab 5: Web Research & Sources -->
+		    <!-- Tab 5: Riset Web & Sumber -->
 		    <div id="bundle-tab-research" class="hidden p-6 md:p-8 overflow-y-auto flex-1 bg-slate-950/80">
 		      <div id="bundle-research-content" class="max-w-4xl mx-auto space-y-4"></div>
 		    </div>
 		  </div>
 		</div>
 
-	<!-- FIRECRAWL LIVE RESEARCH VIEWER MODAL -->
+	<!-- WEB SEARCH LIVE RESEARCH VIEWER MODAL -->
 	<div id="research-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-3 md:p-6">
 	  <div class="bg-surface-card border border-surface-border rounded-2xl flex flex-col w-[1050px] max-w-full max-h-[92vh] overflow-hidden shadow-2xl">
 	    <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between bg-slate-900/95">
@@ -1417,31 +1431,31 @@ tailwind.config = {
 	        <span class="w-8 h-8 rounded-lg bg-orange-950/80 border border-orange-700/60 flex items-center justify-center text-orange-400 font-bold text-sm">🔍</span>
 	        <div>
 	          <h2 class="font-bold text-white text-base flex items-center gap-2">
-	            <span>Live Web Research & SERP Intelligence</span>
+	            <span>Riset Web Live & Intelijen SERP</span>
 	            <span id="research-count-badge" class="text-[11px] font-mono bg-orange-900/60 text-orange-300 border border-orange-700/50 px-2 py-0.5 rounded-full">0 Sources</span>
 	          </h2>
-	          <p class="text-xs text-slate-400">Data live web murni dari web research API — diolah menjadi SERP analysis & information gain faktual tanpa data diubah.</p>
+	          <p class="text-xs text-slate-400">Data web live dari API riset web, diolah menjadi analisis SERP dan info gain faktual tanpa mengubah data.</p>
 	        </div>
 	      </div>
 	      <div class="flex items-center gap-2">
 	        <button onclick="runResearchSearch()" class="px-3.5 py-1.5 text-xs bg-orange-700 hover:bg-orange-600 rounded-lg text-white font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
 	          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-	          <span>Re-Search Web</span>
+	          <span>Cari Ulang Web</span>
 	        </button>
 	        <button onclick="closeResearchModal()" class="text-slate-400 hover:text-white text-2xl ml-2 leading-none cursor-pointer">✕</button>
 	      </div>
 	    </div>
 
-	    <!-- Firecrawl Sub-Tabs -->
+	    <!-- Web search Sub-Tabs -->
 	    <div class="flex border-b border-surface-border px-6 bg-slate-900/60 gap-2">
 	      <button id="research-tab-btn-sources" onclick="switchResearchTab('sources')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-orange-500 text-orange-400 flex items-center gap-1.5 transition">
-	        <span>🌐</span> <span>Verified Web Sources</span>
+	        <span>🌐</span> <span>Sumber Web Terverifikasi</span>
 	      </button>
 	      <button id="research-tab-btn-synthesis" onclick="switchResearchTab('synthesis')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
-	        <span>📊</span> <span>SERP & Info Gain Synthesis</span>
+	        <span>📊</span> <span>Sintesis SERP & Info Gain</span>
 	      </button>
 	      <button id="research-tab-btn-raw" onclick="switchResearchTab('raw')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
-	        <span>📦</span> <span>Raw Research JSON (Verbatim)</span>
+	        <span>📦</span> <span>JSON Riset Mentah (Verbatim)</span>
 	      </button>
 	    </div>
 
@@ -1455,7 +1469,7 @@ tailwind.config = {
 	    <div id="research-tab-raw" class="hidden p-6 overflow-y-auto flex-1 bg-slate-950/80">
 	      <div class="max-w-4xl mx-auto">
 	        <div class="flex justify-between items-center mb-3">
-	          <span class="text-xs text-slate-400 font-mono">Unmodified Research API Response</span>
+	          <span class="text-xs text-slate-400 font-mono">Respons API Riset Tanpa Perubahan</span>
 	          <button onclick="copyRawResearchJson()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded border border-slate-700 flex items-center gap-1 cursor-pointer">
 	            <span>📋</span> <span>Copy JSON</span>
 	          </button>
@@ -1583,7 +1597,7 @@ tailwind.config = {
       </div>
       <div class="flex items-center gap-2">
         <button id="lightbox-download-btn" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
-          <span>⬇️</span> <span>Download JPG</span>
+          <span>⬇️</span> <span>Unduh JPG</span>
         </button>
         <button onclick="closeImageLightbox()" class="text-slate-400 hover:text-white text-2xl px-2 leading-none cursor-pointer">✕</button>
       </div>
@@ -1623,8 +1637,8 @@ const PRICING = {
 };
 
 const DEFAULT_SERVICE_PRICING = {
-  firecrawlPerSearch: 0.005, // USD per Firecrawl /v2/search call (~1 credit)
-  imagePerUnit: 0.03         // USD per PesatRouter /v1/images/generations image
+  firecrawlPerSearch: 0.005, // USD per Web search /v2/search call (~1 credit)
+  imagePerUnit: 0.03         // USD per AI image engine /v1/images/generations image
 };
 
 // ─── PHASES ───────────────────────────────────────────────────────────────────
@@ -2543,17 +2557,17 @@ function updateDeliverableCards() {
     if (hasOutput && hasEval) {
       if (passed) {
         evalStatusEl.className = 'px-2 py-0.5 rounded bg-emerald-900/60 text-emerald-300 text-xs font-bold border border-emerald-700/50';
-        evalStatusEl.textContent = 'PASSED GATE (>=70)';
+        evalStatusEl.textContent = 'LOLOS GATE (>=70)';
       } else {
         evalStatusEl.className = 'px-2 py-0.5 rounded bg-amber-900/60 text-amber-300 text-xs font-bold border border-amber-700/50';
-        evalStatusEl.textContent = 'REVISION NEEDED (<70)';
+        evalStatusEl.textContent = 'PERLU REVISI (<70)';
       }
     } else if (hasOutput && bestArticle) {
       evalStatusEl.className = 'px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-xs font-bold border border-slate-700';
-      evalStatusEl.textContent = 'DRAFT READY';
+      evalStatusEl.textContent = 'DRAF SIAP';
     } else {
       evalStatusEl.className = 'px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-xs font-bold border border-slate-700';
-      evalStatusEl.textContent = 'NOT STARTED';
+      evalStatusEl.textContent = 'BELUM MULAI';
     }
   }
 
@@ -2562,8 +2576,8 @@ function updateDeliverableCards() {
   if (typeof updateArticleCostUI === 'function') updateArticleCostUI();
 }
 
-// ─── PESAT-X-JEV TESTING TOKEN LIMITER, USD COST TRACKER & ARTICLE HISTORY ───
-// ponytail: Pesat-x-jev testing token limit per article. Default 4000. Upgrade to dynamic server quota when out of testing.
+// ─── FACT-CHECK TESTING TOKEN LIMITER, USD COST TRACKER & ARTICLE HISTORY ───
+// ponytail: Fact-check testing token limit per article. Default 4000. Upgrade to dynamic server quota when out of testing.
 let pesatXJevTokensCurrentArticle = 0;
 
 function getPesatXJevLimit() {
@@ -2834,7 +2848,7 @@ function getArticleCostSummary(trackerOverride) {
     });
   }
 
-  // Fallback compatibility if pesatXJevTokensCurrentArticle > 0 but no event recorded (e.g. legacy restored item)
+  // Fallback compatibility when the token counter is > 0 but no event was recorded (e.g. legacy restored item)
   if (jevTotalTokens === 0 && !trackerOverride && pesatXJevTokensCurrentArticle > 0) {
     jevTotalTokens = pesatXJevTokensCurrentArticle;
     jevCostUsd = calculateLLMCostUSD('mimo-jev', Math.round(jevTotalTokens * 0.7), Math.round(jevTotalTokens * 0.3), 0);
@@ -2943,7 +2957,7 @@ function buildCostMarkdownSection(summary) {
   md += \`- **Pipeline LLM (Semua Step Disatukan):** \${pipeLLMTok.toLocaleString()} tokens (In: \${pipeLLMIn.toLocaleString()} | Out: \${pipeLLMOut.toLocaleString()}) — **\${formatUSD(pipeLLMCost)} USD**\\n\`;
   md += \`- **Fact-Check Step 2J (model: fact-check engine):** \${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tokens (In: \${s.jevInputTokens.toLocaleString()} | Out: \${s.jevOutputTokens.toLocaleString()}) — **\${formatUSD(s.jevCostUsd)} USD**\${s.jevFallbackTriggered ? ' (Fallback triggered)' : ''}\\n\`;
   md += \`- **Live Web Search (Web Research API):** \${s.firecrawlQueries} queries (\${s.firecrawlCredits} credits · \${s.firecrawlResults} sumber) — **\${formatUSD(s.firecrawlCostUsd)} USD**\\n\`;
-  md += \`- **AI Image Generation (AI Image Engine):** \${s.imageCount} gambar (16:9 Landscape + 9:16 Infografis) — **\${formatUSD(s.imageCostUsd)} USD**\\n\\n\`;
+  md += \`- **Pembuatan Gambar AI (AI Image Engine):** \${s.imageCount} gambar (16:9 Landscape + 9:16 Infografis) — **\${formatUSD(s.imageCostUsd)} USD**\\n\\n\`;
 
   md += '### Ringkasan Komposisi Biaya\\n\\n';
   md += '| Komponen | Detail Pemakaian | Biaya (USD) |\\n';
@@ -2951,7 +2965,7 @@ function buildCostMarkdownSection(summary) {
   md += \`| **Pipeline LLM (Semua Step Disatukan)** | \${pipeCalls} calls · Pipeline LLM · Synthesis, Drafting, Links, Prompts | \${formatUSD(pipeLLMCost)} |\\n\`;
   md += \`| **Fact-Check & Fix (Step 2J)** | \${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tok · Verifikasi fakta & auto-patching Step 2J | \${formatUSD(s.jevCostUsd)} |\\n\`;
   md += \`| **Live Web Search (Web Research API)** | \${s.firecrawlQueries} query (\${s.firecrawlCredits} credit · \${s.firecrawlResults} sumber) | \${formatUSD(s.firecrawlCostUsd)} |\\n\`;
-  md += \`| **AI Image Generation (AI Image Engine)** | \${s.imageCount} gambar (16:9 + 9:16) @ \${formatUSD(s.imageUnitPrice)}/img | \${formatUSD(s.imageCostUsd)} |\\n\`;
+  md += \`| **Pembuatan Gambar AI (AI Image Engine)** | \${s.imageCount} gambar (16:9 + 9:16) @ \${formatUSD(s.imageUnitPrice)}/img | \${formatUSD(s.imageCostUsd)} |\\n\`;
   md += \`| **GRAND TOTAL** | **1 Artikel Lengkap Siap Publish** | **\${formatUSD(s.totalCostUsd)} USD** |\\n\\n\`;
 
   if (s.firecrawlCalls && s.firecrawlCalls.length > 0) {
@@ -3423,6 +3437,23 @@ function renderErrorHistoryCard(item) {
       \`;
 }
 
+// ─── FIRST-RUN ONBOARDING TIP (FR-07) ───
+const ONBOARDING_KEY = 'jdp_onboarding_done';
+
+function initOnboardingTip() {
+  const el = document.getElementById('wv-onboarding-tip');
+  if (!el) return;
+  let done = false;
+  try { done = localStorage.getItem(ONBOARDING_KEY) === '1'; } catch (e) { done = false; }
+  el.classList.toggle('hidden', done);
+}
+
+function dismissOnboardingTip() {
+  const el = document.getElementById('wv-onboarding-tip');
+  if (el) el.classList.add('hidden');
+  try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch (e) {}
+}
+
 function renderArticleHistoryUI(filterQuery = '') {
   const hist = loadArticleHistory();
   const query = (filterQuery || '').toLowerCase().trim();
@@ -3463,7 +3494,7 @@ function renderArticleHistoryUI(filterQuery = '') {
               <span>👁</span> <span>Lihat</span>
             </button>
             <button onclick="copyHistoryArticle('\${item.id}')" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 rounded-lg font-semibold flex items-center gap-1 transition cursor-pointer" title="Salin teks artikel">
-              <span>📋</span> <span>Copy</span>
+              <span>📋</span> <span>Salin</span>
             </button>
             <button onclick="downloadHistoryArticleMd('\${item.id}')" class="px-2.5 py-1 text-xs bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 border border-emerald-700/50 rounded-lg font-semibold flex items-center gap-1 transition cursor-pointer" title="Download file .md">
               <span>⬇️</span> <span>.md</span>
@@ -3506,7 +3537,7 @@ function renderArticleHistoryUI(filterQuery = '') {
               <span>👁</span> <span>Lihat Deliverable</span>
             </button>
             <button onclick="copyHistoryArticle('\${item.id}')" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 rounded-lg font-semibold flex items-center gap-1 transition cursor-pointer" title="Salin teks artikel bersih">
-              <span>📋</span> <span>Copy</span>
+              <span>📋</span> <span>Salin</span>
             </button>
             <button onclick="downloadHistoryArticleMd('\${item.id}')" class="px-3 py-1.5 text-xs bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-semibold flex items-center gap-1 transition cursor-pointer" title="Download .md">
               <span>⬇️</span> <span>.md</span>
@@ -3552,7 +3583,7 @@ async function restoreArticleFromHistory(id) {
   const tiBrand = document.getElementById('ti-brand');
   if (tiBrand && item.brand) tiBrand.value = item.brand;
 
-  // Restore pesat-x-jev tokens & cost UI
+  // Restore fact-check tokens & cost UI
   pesatXJevTokensCurrentArticle = item.pesat_x_jev_tokens || 0;
   updatePesatXJevTokenUI();
 
@@ -3719,6 +3750,7 @@ async function init() {
   renderStepList();
   loadStep(0);
   switchUIMode(currentUIMode);
+  initOnboardingTip();
 
   // If keyword is empty on fresh page load / refresh, ensure active session is clean
   const currentKw = (document.getElementById('wv-keyword')?.value || document.getElementById('ti-keyword')?.value || '').trim();
@@ -3879,7 +3911,7 @@ function switchTab(name, btn) {
 function markDirty() { isDirty = true; document.getElementById('dirty-bar').classList.remove('hidden'); }
 function onModelChange() { const m = document.getElementById('cfg-model').value; stepData[currentStepIdx].model = m; stepData[currentStepIdx].provider = getProvider(m); renderStepList(); markDirty(); }
 function getProvider(m) { if(m.startsWith('mimo')) return 'mimo'; if(m.startsWith('pesat')) return 'pesat'; if(m.startsWith('gpt')||m.startsWith('o1')||m.startsWith('o3')) return 'openai'; if(m.startsWith('claude')) return 'anthropic'; if(m.startsWith('deepseek')) return 'deepseek'; if(m.startsWith('gemini')) return 'google'; return 'system'; }
-// Step 2J fact-check bucket: accepts both current (mimo-jev) and legacy (pesat-x-jev) model IDs.
+// Step 2J fact-check bucket: accepts the current and the legacy model IDs.
 function isJevModel(m) { return m === 'mimo-jev' || m === 'pesat-x-jev'; }
 
 function loadStepOutputs() {
@@ -4122,7 +4154,7 @@ function applyFactCheckFixes(article, parsed) {
   let fixedArticle = article;
   let appliedCount = 0;
 
-  // 1. Process explicit replacements array from pesat-x-jev
+  // 1. Process explicit replacements array from fact-check
   const replacements = Array.isArray(parsed.replacements) ? parsed.replacements : [];
   for (const rep of replacements) {
     if (!rep || !rep.original || typeof rep.fixed !== 'string') continue;
@@ -5026,7 +5058,7 @@ function showPipelineBar(show) {
 }
 
 
-// ─── STOP N8N ORCHESTRATOR EXECUTION ──────────────────────────────────────────
+// ─── STOP PIPELINE EXECUTION ──────────────────────────────────────────
 const N8N_HOST_API = 'https://n8n.jetdigitalpro.com';
 const N8N_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1MmM0YmMyYS03YmUxLTQwYzktODRjMi1lOGNmYzEyMTliNWUiLCJpc3MiOiJuOG4iLCJhdWQiOiJwdWJsaWMtYXBpIiwianRpIjoiODViYzFiODQtMThmZC00MDM2LWE5ODQtMDNhNGYyYTE0NTA5IiwiaWF0IjoxNzg4OTQ0OTgyfQ.AfeoBd9QiZ6xI6XPL_prAjc9X4mktwqbzEqJuOOqjJY';
 
@@ -5113,12 +5145,12 @@ async function runAllSteps() {
     updateImageGalleryUI();
     updateVisualAssetsCountUI();
     const fcBadge = document.getElementById('wv-research-badge');
-    if (fcBadge) { fcBadge.textContent = '0 live'; fcBadge.classList.add('hidden'); }
+    if (fcBadge) { fcBadge.textContent = '0 sumber'; fcBadge.classList.add('hidden'); }
   } else {
     stepOutputs['_last_keyword'] = kw;
   }
 
-  // Reset pesat-x-jev testing tokens & USD cost tracker for new article generation
+  // Reset fact-check testing tokens & USD cost tracker for new article generation
   resetCostTracker(kw);
 
   // Open test panel
@@ -5284,7 +5316,7 @@ async function runAllSteps() {
     if (!pipelineCancelled) await executePipelineStep('2H');
     // 2I (EEAT Audit) audits 2H
     if (!pipelineCancelled) await executePipelineStep('2I');
-    // 2J (pesat-x-jev Fact Check & Auto-Patcher) patches 2H + 2I into 2J_article
+    // 2J (fact-check Fact Check & Auto-Patcher) patches 2H + 2I into 2J_article
     if (!pipelineCancelled) await executePipelineStep('2J');
 
     // Ensure Step 2A metadata has finished before downstream tracks consume title/meta/slug
@@ -5304,7 +5336,7 @@ async function runAllSteps() {
         await executePipelineStep('4A');
         await executePipelineStep('4B');
       })(),
-      // Track 3: Visual Deck (Phase 3) + Concurrent Image Generation via PesatRouter
+      // Track 3: Visual Deck (Phase 3) + Concurrent Image Generation via AI image engine
       (async () => {
         await executePipelineStep('3A');
         // KICK OFF IMAGE GENERATION FOR 3A PROMPTS (Featured + Supporting 1..3) IMMEDIATELY
@@ -5374,7 +5406,7 @@ async function runAllSteps() {
     showToast('✗ Pipeline selesai tanpa artikel (0 output). Cek error step 1A-1E di test panel.', 'error');
     if (wvStatus) wvStatus.textContent = 'Gagal: tidak ada artikel yang dihasilkan.';
   } else {
-    showToast('✓ Pipeline complete! Artikel & prompt siap direview.', 'success');
+    showToast('✓ Pipeline selesai! Artikel & prompt siap direview.', 'success');
     if (wvStatus) wvStatus.textContent = 'Selesai! Seluruh step berhasil.';
   }
 }
@@ -5533,7 +5565,7 @@ async function runToHere() {
   if (pipelineStopReason === 'balance') {
     showToast('⚠️ Kuota AI engine habis — pipeline dihentikan. Hubungi admin untuk mengisi ulang kuota.', 'warning');
   } else if (!pipelineCancelled) {
-    showToast('✓ Pipeline run complete up to ' + stepName);
+    showToast('✓ Pipeline selesai sampai step ' + stepName);
   }
 }
 // ─── END PIPELINE RUN ────────────────────────────────────────────────────────
@@ -5620,7 +5652,7 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
 
   // 1D2 input: keep EVERY heading (H2/H3) + one short line per section + the full FAQ block.
   // The old 2000-char cap dropped headings, so 1D2 emitted fewer H2 than 1D and the guard
-  // reverted to 1D. Full verbose 1D made mimo-flash generate ~6k tokens (>130s timeout),
+  // reverted to 1D. Full verbose 1D made the model generate ~6k tokens (>130s timeout),
   // so compact the input instead of cutting sections.
   const trimOutlineFor1D2 = (t) => {
     const s = String(t || '').trim();
@@ -5740,13 +5772,13 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
     return;
   }
 
-  // Live web search via Firecrawl for Step 1A and Step 1B
+  // Live web search via Web search for Step 1A and Step 1B
   if ((s.id === '1A' || s.id === '1B') && vars.keyword) {
     let liveSearch = stepOutputs['live_search'];
     if (!liveSearch) {
       try {
         const query1 = vars.keyword;
-        // Sequential (not parallel) to avoid Firecrawl per-IP rate limits on free tier.
+        // Sequential (not parallel) to avoid Web search per-IP rate limits on free tier.
         const res1 = await searchFirecrawl(query1, 5);
         let combined = [...(res1 || [])];
         // Second query only when first result is thin — saves time and rate-limit budget.
@@ -5982,10 +6014,10 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
   }
 
   // Model mapping.
-  // Policy: text steps use mimo-flash (MiMo-V2.6-Flash) by default; mimo-jev (MiMo-V2.6-Pro) is reserved
+  // Policy: text steps use the writing model by default; the stronger model is reserved
   // for fact-check/analysis steps (2J). Direct requests for other pro/ultraspeed models are blocked and
-  // mapped to mimo-flash. Legacy IDs (pesat-flash, pesat-x-jev) resolve to the same mimo targets so old
-  // scripts/history keep working; PesatRouter remains only as transport fallback.
+  // mapped to the writing model. Legacy model IDs resolve to the same targets so old
+  // scripts/history keep working; the image engine remains only as transport fallback.
   let targetModel = 'mimo-flash';
   if (typeof model === 'string' && model.startsWith('system:')) {
     targetModel = model; // defensive
@@ -5994,11 +6026,11 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
   } else if (typeof model === 'string' && (model === 'pesat-pro' || model.endsWith('-pro') || model.endsWith('-ultraspeed'))) {
     targetModel = 'mimo-flash'; // block pro/ultraspeed direct requests
   } else {
-    // Map external/unknown models to mimo-flash (keep pipeline stable)
+    // Map external/unknown models to the writing model (keep pipeline stable)
     targetModel = 'mimo-flash';
   }
 
-  // Budget limiter for mimo-jev (fact-check). Fallback to mimo-flash if insufficient remaining budget.
+  // Budget limiter for the fact-check model. Fall back to the writing model when the remaining budget is low.
   let effectiveMaxTokens = maxTokens;
   if (targetModel === 'mimo-jev') {
     const limit = getPesatXJevLimit();
@@ -6014,8 +6046,8 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
     }
   }
 
-  // MiMo only: mimo-jev (2J) may fall back to mimo-flash within MiMo.
-  // No cross-provider fallback to pesat-lite/pesat-flash: not reliable for writing.
+  // Same provider only: the fact-check model (2J) may fall back to the writing model.
+  // No cross-provider fallback: not reliable for writing.
   const modelsToTry = targetModel === 'mimo-jev' ? ['mimo-jev', 'mimo-flash'] : ['mimo-flash'];
   let lastError = null;
 
@@ -6039,14 +6071,14 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
             { role: 'user', content: userPrompt }
           ]
         };
-        // MiMo enables deep thinking by default — hidden reasoning burns max_tokens and wall time
+        // AI engine enables deep thinking by default — hidden reasoning burns max_tokens and wall time
         // (1A/1B/1C took 40-120s and hit the 60s timeout; 1D2 hit 6k tokens / 130-160s).
-        // Disable thinking for ALL MiMo steps so every step returns inside its timeout.
+        // Disable thinking for ALL AI engine steps so every step returns inside its timeout.
         if (useMimo) body.thinking = { type: 'disabled' };
         if (!useMimo && typeof currentModel === 'string' && currentModel.startsWith('pesat')) body.thinking = { type: 'disabled' };
 
         const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-        // Tiered timeout by step output size. Full-article rewrites on MiMo take 60-180s;
+        // Tiered timeout by step output size. Full-article rewrites on AI engine take 60-180s;
         // a 60s/90s cap caused repeated timeouts and empty output (1E failed -> no article).
         const ARTICLE_TIMEOUT_STEPS = ['1E','2C','2D','2G','2H','4A','4B'];
         let timeoutMs = 60000;
@@ -6482,7 +6514,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
     const evalData = safeParseJSON(outputs['2K']);
     if (evalData) {
       bundle += '---\\n\\n## 📊 Quality & Evaluation Scores (Step 2K Gate)\\n';
-      bundle += '- **SEO Score:** ' + (evalData.seo_score || 'N/A') + '/100\\n';
+      bundle += '- **Skor SEO:** ' + (evalData.seo_score || 'N/A') + '/100\\n';
       bundle += '- **GEO Score:** ' + (evalData.geo_score || 'N/A') + '/100\\n';
       let qfo = null;
       try {
@@ -6745,7 +6777,7 @@ function renderVisualDeck(imagePrompts, infographicPrompt, altTexts) {
         </div>
         <div class="flex items-center gap-2">
           <button onclick="downloadAllImagesZip()" class="px-3 py-1.5 text-xs bg-purple-700 hover:bg-purple-600 rounded-lg text-white font-bold flex items-center gap-1.5 shadow transition cursor-pointer">
-            <span>📦</span> <span>Download All (.zip)</span>
+            <span>📦</span> <span>Unduh Semua (.zip)</span>
           </button>
           <button onclick="downloadAllImagesSeparately()" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg font-semibold flex items-center gap-1 transition cursor-pointer">
             <span>⬇️</span> <span>Download Terpisah</span>
@@ -6814,7 +6846,7 @@ function renderVisualDeck(imagePrompts, infographicPrompt, altTexts) {
           </div>\` : ''}
 
           <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 mb-2">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">AI Image Generation Prompt:</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Pembuatan Gambar AI Prompt:</span>
             <p class="text-xs text-slate-200 font-mono leading-relaxed select-all">\${escapeHtml(c.prompt) || '<span class="text-slate-500 italic">Prompt belum digenerate (Jalankan Step 3A/3B)</span>'}</p>
           </div>
 
@@ -6832,7 +6864,7 @@ function renderVisualDeck(imagePrompts, infographicPrompt, altTexts) {
           <div>
             \${isReady ? \`
               <button onclick="downloadSingleImage('\${c.id}')" class="px-2.5 py-1 text-xs bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/60 text-emerald-300 rounded-lg flex items-center gap-1 font-semibold transition active:scale-95 cursor-pointer" title="Download gambar format JPG">
-                <span>⬇️</span> <span>Download JPG</span>
+                <span>⬇️</span> <span>Unduh JPG</span>
               </button>
             \` : \`
               <button onclick="regenerateSingleImage('\${c.id}')" class="px-2.5 py-1 text-xs bg-purple-950/80 hover:bg-purple-900 border border-purple-700/60 text-purple-200 rounded-lg flex items-center gap-1 font-semibold transition active:scale-95 cursor-pointer" title="Generate gambar format JPG">
@@ -6973,31 +7005,31 @@ function viewFullArticleBundle() {
       scoresEl.innerHTML = \`
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div class="bg-slate-900 border border-surface-border rounded-xl p-4 text-center">
-            <span class="text-xs text-slate-400">SEO Score</span>
+            <span class="text-xs text-slate-400">Skor SEO</span>
             <p class="text-2xl font-extrabold text-emerald-400 mt-1">\${evalData.seo_score || 0} / 100</p>
           </div>
           <div class="bg-slate-900 border border-surface-border rounded-xl p-4 text-center">
-            <span class="text-xs text-slate-400">GEO Score (AI Citation)</span>
+            <span class="text-xs text-slate-400">Skor GEO (Kutipan AI)</span>
             <p class="text-2xl font-extrabold text-blue-400 mt-1">\${evalData.geo_score || 0} / 100</p>
           </div>
           <div class="bg-slate-900 border border-surface-border rounded-xl p-4 text-center">
-            <span class="text-xs text-slate-400">Overall Score</span>
+            <span class="text-xs text-slate-400">Skor Keseluruhan</span>
             <p class="text-2xl font-extrabold text-purple-400 mt-1">\${evalData.overall_score || 0} / 100</p>
           </div>
           <div class="bg-slate-900 border border-purple-800/60 rounded-xl p-4 text-center">
-            <span class="text-xs text-purple-300">Fact-Check Usage</span>
+            <span class="text-xs text-purple-300">Pemakaian Fact-Check</span>
             <p class="text-xl font-extrabold text-purple-400 mt-1">\${costSummaryForTab.jevTotalTokens.toLocaleString()} <span class="text-xs font-normal text-purple-300">/ \${costSummaryForTab.jevLimit.toLocaleString()}</span></p>
             <p class="text-xs font-mono text-amber-300 mt-0.5">\${formatUSD(costSummaryForTab.jevCostUsd)} USD</p>
           </div>
         </div>
         \${qfoData ? renderQfoReadinessHTML(qfoData) : ''}
         <div class="bg-slate-900 border border-surface-border rounded-xl p-5 space-y-3">
-          <h4 class="font-bold text-white text-sm">Evaluator Gate Verdict</h4>
-          <p class="text-xs text-slate-300">Status: <span class="font-bold \${evalData.pass ? 'text-emerald-400' : 'text-amber-400'}">\${evalData.pass ? '✅ PASSED QUALITY GATE (Threshold: 70)' : '⚠️ REVIEW NEEDED (<70)'}</span></p>
-          \${evalData.geo_citation_phrases && evalData.geo_citation_phrases.length ? \`<div class="mt-2"><span class="text-xs font-semibold text-slate-400">GEO Citation Phrases:</span><ul class="list-disc ml-5 text-xs text-slate-300 mt-1 space-y-1">\${evalData.geo_citation_phrases.map(p => \`<li>\${p}</li>\`).join('')}</ul></div>\` : ''}
-          \${evalData.top_3_seo_fixes && evalData.top_3_seo_fixes.length ? \`<div class="mt-3 pt-3 border-t border-slate-800"><span class="text-xs font-semibold text-emerald-400">Top SEO Recommendations:</span><ul class="list-disc ml-5 text-xs text-slate-300 mt-1 space-y-1">\${evalData.top_3_seo_fixes.map(f => \`<li>\${f}</li>\`).join('')}</ul></div>\` : ''}
-          \${evalData.top_3_geo_fixes && evalData.top_3_geo_fixes.length ? \`<div class="mt-3 pt-3 border-t border-slate-800"><span class="text-xs font-semibold text-blue-400">Top GEO Recommendations:</span><ul class="list-disc ml-5 text-xs text-slate-300 mt-1 space-y-1">\${evalData.top_3_geo_fixes.map(f => \`<li>\${f}</li>\`).join('')}</ul></div>\` : ''}
-          \${evalData.critical_blockers && evalData.critical_blockers.length ? \`<div class="mt-3 pt-3 border-t border-slate-800"><span class="text-xs font-semibold text-rose-400">Critical Blockers:</span><ul class="list-disc ml-5 text-xs text-rose-300 mt-1 space-y-1">\${evalData.critical_blockers.map(b => \`<li>\${b}</li>\`).join('')}</ul></div>\` : ''}
+          <h4 class="font-bold text-white text-sm">Putusan Gerbang Evaluator</h4>
+          <p class="text-xs text-slate-300">Status: <span class="font-bold \${evalData.pass ? 'text-emerald-400' : 'text-amber-400'}">\${evalData.pass ? '✅ LOLOS GERBANG KUALITAS (Ambang: 70)' : '⚠️ PERLU REVIEW (<70)'}</span></p>
+          \${evalData.geo_citation_phrases && evalData.geo_citation_phrases.length ? \`<div class="mt-2"><span class="text-xs font-semibold text-slate-400">Frasa Sitasi GEO:</span><ul class="list-disc ml-5 text-xs text-slate-300 mt-1 space-y-1">\${evalData.geo_citation_phrases.map(p => \`<li>\${p}</li>\`).join('')}</ul></div>\` : ''}
+          \${evalData.top_3_seo_fixes && evalData.top_3_seo_fixes.length ? \`<div class="mt-3 pt-3 border-t border-slate-800"><span class="text-xs font-semibold text-emerald-400">Rekomendasi SEO Utama:</span><ul class="list-disc ml-5 text-xs text-slate-300 mt-1 space-y-1">\${evalData.top_3_seo_fixes.map(f => \`<li>\${f}</li>\`).join('')}</ul></div>\` : ''}
+          \${evalData.top_3_geo_fixes && evalData.top_3_geo_fixes.length ? \`<div class="mt-3 pt-3 border-t border-slate-800"><span class="text-xs font-semibold text-blue-400">Rekomendasi GEO Utama:</span><ul class="list-disc ml-5 text-xs text-slate-300 mt-1 space-y-1">\${evalData.top_3_geo_fixes.map(f => \`<li>\${f}</li>\`).join('')}</ul></div>\` : ''}
+          \${evalData.critical_blockers && evalData.critical_blockers.length ? \`<div class="mt-3 pt-3 border-t border-slate-800"><span class="text-xs font-semibold text-rose-400">Blocker Kritis:</span><ul class="list-disc ml-5 text-xs text-rose-300 mt-1 space-y-1">\${evalData.critical_blockers.map(b => \`<li>\${b}</li>\`).join('')}</ul></div>\` : ''}
         </div>
         \${costBreakdownHtml}
       \`;
@@ -7013,7 +7045,7 @@ function viewFullArticleBundle() {
     }
   }
 
-  // Populate Tab 5: Firecrawl Research
+  // Populate Tab 5: Web search Research
   const fcEl = document.getElementById('bundle-research-content');
   if (fcEl) {
     fcEl.innerHTML = buildResearchSourcesHTML();
@@ -7152,7 +7184,7 @@ async function loadPersistedImages(key) {
   });
 }
 
-// ─── PESATROUTER IMAGE GENERATION & VISUAL ASSETS ──────────────────────────────
+// ─── AI IMAGE ENGINE IMAGE GENERATION & VISUAL ASSETS ──────────────────────────────
 
 function onImageCountChange() {
   const el = document.getElementById('wv-image-count');
@@ -7847,7 +7879,7 @@ function updateImageGalleryUI() {
           <div>
             \${isReady ? \`
               <button onclick="downloadSingleImage('\${target.id}')" class="px-2.5 py-1 text-[11px] bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/60 text-emerald-300 rounded-lg flex items-center gap-1 font-semibold transition active:scale-95 cursor-pointer" title="Download gambar format JPG">
-                <span>⬇️</span> <span>Download JPG</span>
+                <span>⬇️</span> <span>Unduh JPG</span>
               </button>
             \` : ''}
           </div>
@@ -7885,7 +7917,7 @@ function renderDeliverableVisualDeckIfOpen() {
   }
 }
 
-// ─── FIRECRAWL MODAL & RESEARCH VIEWER ───────────────────────────────────────
+// ─── WEB SEARCH MODAL & RESEARCH VIEWER ───────────────────────────────────────
 function openResearchModal() {
   renderResearchModal();
   const m = document.getElementById('research-modal');
@@ -8003,12 +8035,12 @@ function buildResearchSourcesHTML() {
 function renderResearchModal() {
   const sources = getResearchSourcesList();
   const badgeEl = document.getElementById('research-count-badge');
-  if (badgeEl) badgeEl.textContent = \`\${sources.length} Sources Found\`;
+  if (badgeEl) badgeEl.textContent = \`\${sources.length} sumber ditemukan\`;
 
   const wvBadge = document.getElementById('wv-research-badge');
   if (wvBadge) {
     if (sources.length > 0) {
-      wvBadge.textContent = \`\${sources.length} live\`;
+      wvBadge.textContent = \`\${sources.length} sumber\`;
       wvBadge.classList.remove('hidden');
     } else {
       wvBadge.classList.add('hidden');
@@ -8097,7 +8129,7 @@ function getKeys() {
   const seen = new Set();
   const uniqFc = [];
   for (const k of [...extKeys, ...intKeys]) { if (!seen.has(k)) { seen.add(k); uniqFc.push(k); } }
-  // Tavily: external dulu, internal sebagai cadangan
+  // Backup search: external dulu, internal sebagai cadangan
   const tavilyExt = (localStorage.getItem('jdp_key_research_backup')||'').trim();
   const ikTav = (typeof ik.tavily === 'string') ? ik.tavily.trim() : '';
   return {
@@ -8116,7 +8148,7 @@ function getKeys() {
     gemini: localStorage.getItem('jdp_key_gemini')||''
   };
 }
-// Key Firecrawl yang sedang hangus (insufficient_credits) beserta waktu reset plan-nya.
+// Key Web search yang sedang hangus (insufficient_credits) beserta waktu reset plan-nya.
 // Dipersist ke localStorage agar failover bertahan lintas sesi.
 function getDeadFirecrawlKeys() {
   try {
@@ -8221,7 +8253,7 @@ function saveKeys() {
   showToast('✓ API keys, limits & pricing saved');
 }
 
-// ─── LIVE WEB SEARCH (Firecrawl multi-key + Tavily fallback) ─────────────────
+// ─── LIVE WEB SEARCH (Web search multi-key + Backup search fallback) ─────────────────
 // Bentuk hasil standar: [{ title, url, description }] — dipakai seluruh pipeline (1A/1B/4B).
 function normalizeSearchResults(arr) {
   if (!Array.isArray(arr)) return [];
@@ -8240,7 +8272,7 @@ function normalizeSearchResults(arr) {
 
 async function searchDuckDuckGoFallback(query, limit = 5) {
   // Browser-safe fallback: ask our Worker proxy to scrape DuckDuckGo HTML results (no API key).
-  // Then summarize/normalize via mimo-flash so downstream steps get clean JSON evidence.
+  // Then summarize/normalize with the writing model so downstream steps get clean JSON evidence.
   try {
     const origin = (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : '';
     const endpoint = (origin && origin !== 'null' && !origin.startsWith('file:'))
@@ -8267,7 +8299,7 @@ async function searchDuckDuckGoFallback(query, limit = 5) {
     // If we have no results, return null so pipeline can continue with model knowledge (graceful degrade).
     if (!results.length) return null;
 
-    // Normalize shape to Firecrawl-like items
+    // Normalize shape to Web search-like items
     const normalized = results.slice(0, limit).map(r => ({
       url: r.url || r.href || '',
       title: r.title || '',
@@ -8277,7 +8309,7 @@ async function searchDuckDuckGoFallback(query, limit = 5) {
 
     if (!normalized.length) return null;
 
-    // Summarize with mimo-flash for cleaner, compact evidence (best-effort).
+    // Summarize with the writing model for cleaner, compact evidence (best-effort).
     try {
       const keys = (typeof getKeys === 'function') ? getKeys() : {};
       const mimoKey = ((keys && keys.mimo) ? String(keys.mimo) : '').trim();
@@ -8335,7 +8367,7 @@ async function searchTavily(query, limit = 5) {
     const json = await res.json();
     const list = normalizeSearchResults(json && json.results);
     if (list.length > 0) {
-      // Tavily free tier = $0 (rate terpisah bila diatur; default 0)
+      // Backup search free tier = $0 (rate terpisah bila diatur; default 0)
       recordFirecrawlCost({
         query,
         limit,
@@ -8361,9 +8393,9 @@ async function searchFirecrawl(query, limit = 5) {
   const pool = (keys.firecrawlKeys && keys.firecrawlKeys.length)
     ? keys.firecrawlKeys
     : (keys.firecrawl ? [keys.firecrawl] : []);
-  // 1) Coba tiap key Firecrawl yang belum hangus (auto-failover).
-  // Retry-on-429: rate-limit per-IP (11 req/min free) BUKAN alasan fallback ke Tavily —
-  // bila SEMUA key kena 429 (tanpa 402/401), tunggu retry_after lalu 1× retry sebelum Tavily.
+  // 1) Coba tiap key Web search yang belum hangus (auto-failover).
+  // Retry-on-429: rate-limit per-IP (11 req/min free) BUKAN alasan fallback ke Backup search —
+  // bila SEMUA key kena 429 (tanpa 402/401), tunggu retry_after lalu 1× retry sebelum Backup search.
   let sawRateLimit = false;
   let maxRetryAfter = 0;
   let retried = false;
@@ -8374,7 +8406,7 @@ async function searchFirecrawl(query, limit = 5) {
     let timeoutId = null;
     try {
       const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      // Firecrawl v2 search can take ~10-12s; a 10s cap caused aborts and cascaded to Tavily/DDG fallbacks.
+      // Web search v2 search can take ~10-12s; a 10s cap caused aborts and cascaded to Backup search/DDG fallbacks.
       if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Search timeout (20s)', 'TimeoutError')), 20000);
       const res = await fetch('https://api.firecrawl.dev/v2/search', {
         method: 'POST',
@@ -8442,7 +8474,7 @@ async function searchFirecrawl(query, limit = 5) {
   }
 
   // Semua key kena 429 (rate-limit per-IP, bukan kuota habis) & belum pernah retry
-  // -> tunggu singkat (max 2s) lalu 1× retry, SEBELUM fallback Tavily/DDG.
+  // -> tunggu singkat (max 2s) lalu 1× retry, SEBELUM fallback Backup search/DDG.
   if (sawRateLimit && !retried) {
     retried = true;
     const waitMs = Math.max(500, Math.min((maxRetryAfter || 1) * 1000, 2000));
@@ -8453,13 +8485,13 @@ async function searchFirecrawl(query, limit = 5) {
   break;
   } while (retried);
 
-  // 2) Semua key Firecrawl habis/none -> fallback Tavily (gratis)
+  // 2) Semua key Web search habis/none -> fallback Backup search (gratis)
   const tav = await searchTavily(query, limit);
   if (tav && tav.length > 0) {
     console.info('Live web search served by Tavily fallback (all Firecrawl keys exhausted).');
     return tav;
   }
-  // 3) Final fallback: DuckDuckGo (no API key) via Worker proxy + mimo-flash summarizer
+  // 3) Final fallback: DuckDuckGo (no API key) via Worker proxy + writing model summarizer
   try {
     const ddg = await searchDuckDuckGoFallback(query, limit);
     if (ddg && ddg.length > 0) {
