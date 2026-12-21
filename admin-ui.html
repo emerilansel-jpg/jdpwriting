@@ -185,20 +185,7 @@ tailwind.config = {
     </button>
 
     <!-- Dev Only Controls (visible only in Dev Mode) -->
-    <div id="dev-header-actions" class="hidden items-center gap-2">
-      <button onclick="toggleTestPanel()" id="test-toggle-btn" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-800/60 rounded-lg flex items-center gap-1.5 font-semibold">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
-        <span>Test</span>
-      </button>
-      <button id="save-btn" onclick="saveCurrentStep()" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-blue-300 border border-blue-800/60 rounded-lg font-semibold flex items-center gap-1">
-        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-        <span>Save</span>
-      </button>
-      <button onclick="stopN8nExecution()" id="stop-n8n-btn" class="px-2 py-1.5 text-xs bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/40 rounded-lg flex items-center gap-1 font-semibold" title="Stop VPS n8n run">
-        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-        <span class="hidden sm:inline">Stop</span>
-      </button>
-    </div>
+    <div id="dev-header-mount" class="hidden items-center gap-2"></div>
 
     <!-- Settings & Lock -->
     <button onclick="openHistoryModal()" class="px-2.5 py-1 text-xs bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-700/60 text-indigo-300 rounded-lg font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Riwayat Pembuatan Artikel (Minimal 10 Artikel Terakhir)">
@@ -552,524 +539,8 @@ tailwind.config = {
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════ DEVELOPER MODE VIEW ═══ -->
-<div id="dev-view" class="hidden flex flex-1 overflow-hidden" style="height:calc(100vh - 57px)">
-
-<!-- LEFT SIDEBAR: Step List -->
-<aside class="w-56 bg-surface-card border-r border-surface-border flex flex-col overflow-y-auto flex-shrink-0">
-  <div class="px-4 py-3 border-b border-surface-border">
-    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Pipeline Steps</p>
-  </div>
-  <div id="step-list" class="flex-1 py-1"></div>
-  <div class="p-3 border-t border-surface-border text-xs text-slate-500 space-y-1">
-    <div class="flex justify-between"><span>Active</span><span id="stat-active" class="text-green-400">23</span></div>
-    <div class="flex justify-between"><span>Steps cached</span><span id="stat-output-count" class="text-emerald-400">0</span></div>
-    <div class="flex justify-between"><span>Total cost/run</span><span id="stat-run-cost" class="text-amber-400 font-mono">$0.0000</span></div>
-    <div class="flex justify-between"><span>Last SEO score</span><span class="text-yellow-400">92</span></div>
-  </div>
-</aside>
-
-<!-- MAIN EDITOR PANEL -->
-<main class="flex-1 overflow-y-auto p-5" id="editor-panel">
-  <div class="max-w-3xl mx-auto">
-
-    <!-- Step Header -->
-    <div class="flex items-start justify-between mb-5">
-      <div>
-        <div class="flex items-center gap-3 mb-1 flex-wrap">
-          <span id="step-badge" class="text-xs font-bold px-2 py-0.5 rounded badge-deepseek text-white">1A</span>
-          <h1 id="step-title-display" class="text-xl font-bold text-white">Generate Article</h1>
-          <span id="step-search-engine-badge" class="hidden text-xs bg-orange-950/80 border border-orange-700/60 text-orange-300 px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1.5 shadow-sm">
-            <span class="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse"></span>
-            <span>Web Search: Firecrawl API Active</span>
-          </span>
-          <label class="flex items-center gap-1.5 ml-3">
-            <input type="checkbox" id="step-enabled" checked onchange="markDirty()" class="w-4 h-4 accent-blue-500">
-            <span class="text-xs text-slate-400">Enabled</span>
-          </label>
-        </div>
-        <p id="step-desc" class="text-sm text-slate-400">Phase 1 — Article Generation</p>
-      </div>
-      <div class="flex gap-2">
-        <button onclick="runTestFromHeader()" class="px-3 py-1.5 text-xs bg-emerald-800 hover:bg-emerald-700 text-emerald-200 rounded font-semibold flex items-center gap-1">
-          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-          Test Step
-        </button>
-        <button onclick="runToHere()" class="px-3 py-1.5 text-xs bg-indigo-800 hover:bg-indigo-700 text-indigo-200 rounded font-semibold flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
-          Run to Here
-        </button>
-        <button onclick="resetStep()" class="px-2.5 py-1.5 text-xs bg-slate-700 hover:bg-slate-600 rounded text-slate-300">Reset</button>
-      </div>
-    </div>
-
-    <!-- TABS -->
-    <div class="flex border-b border-surface-border mb-5 gap-1">
-      <button class="tab-btn active px-4 py-2 text-sm font-medium rounded-t" onclick="switchTab('core', this)">Core</button>
-      <button class="tab-btn px-4 py-2 text-sm font-medium rounded-t text-slate-400" onclick="switchTab('seo', this)">SEO/GEO</button>
-      <button class="tab-btn px-4 py-2 text-sm font-medium rounded-t text-slate-400" onclick="switchTab('quality', this)">Quality Gates</button>
-      <button class="tab-btn px-4 py-2 text-sm font-medium rounded-t text-slate-400" onclick="switchTab('advanced', this)">Advanced</button>
-    </div>
-
-    <!-- TAB: CORE -->
-    <div id="tab-core">
-      <div class="grid grid-cols-3 gap-4 mb-5">
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-semibold text-slate-300">LLM Synthesis Model</label>
-            <span id="cfg-web-search-tag" class="hidden text-[11px] text-orange-400 font-mono font-medium">+ Firecrawl Search</span>
-          </div>
-          <select id="cfg-model" onchange="onModelChange()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-white">
-            <optgroup label="PesatRouter (Unified AI)">
-              <option value="mimo-flash">mimo-flash (MiMo-V2.6-Flash · High Quality / Fast)</option>
-              <option value="mimo-jev">mimo-jev (MiMo-V2.6-Pro · Fact-Check & Fix)</option>
-              <option value="pesat-flash">pesat-flash (PesatRouter fallback)</option>
-            </optgroup>
-            <optgroup label="OpenAI">
-              <option value="gpt-4o">gpt-4o</option>
-              <option value="gpt-4o-mini">gpt-4o-mini</option>
-              <option value="o1-preview">o1-preview</option>
-              <option value="o3-mini">o3-mini</option>
-            </optgroup>
-            <optgroup label="Anthropic">
-              <option value="claude-sonnet-4-6">claude-sonnet-4-6</option>
-              <option value="claude-opus-4-8">claude-opus-4-8</option>
-              <option value="claude-haiku-4-5">claude-haiku-4-5</option>
-            </optgroup>
-            <optgroup label="DeepSeek">
-              <option value="deepseek-chat">deepseek-chat</option>
-              <option value="deepseek-reasoner">deepseek-reasoner</option>
-            </optgroup>
-            <optgroup label="Google">
-              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-            </optgroup>
-            <optgroup label="System">
-              <option value="system:wordpress">system:wordpress</option>
-              <option value="system:google-index">system:google-index</option>
-            </optgroup>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Temperature: <span id="temp-display">0.7</span></label>
-          <input type="range" id="cfg-temp" min="0" max="1" step="0.05" value="0.7" oninput="document.getElementById('temp-display').textContent=this.value;markDirty()" class="w-full accent-blue-500 mt-2">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Max Tokens</label>
-          <input type="number" id="cfg-max-tokens" value="4000" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-white">
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-4 mb-5">
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Output Format</label>
-          <select id="cfg-output-format" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-white">
-            <option value="markdown">Markdown</option>
-            <option value="html">HTML</option>
-            <option value="json">JSON</option>
-            <option value="plain">Plain Text</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Output Destination</label>
-          <select id="cfg-output-dest" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-white">
-            <option value="sheets:TRACKING">Google Sheets — TRACKING</option>
-            <option value="sheets:HISTORY">Google Sheets — HISTORY</option>
-            <option value="gdocs">Google Docs</option>
-            <option value="wordpress">WordPress Draft</option>
-            <option value="passthrough">Pass to next step only</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="mb-4">
-        <div class="flex items-center justify-between mb-1.5">
-          <label class="text-xs font-semibold text-slate-300">System Prompt</label>
-        </div>
-        <textarea id="cfg-system-prompt" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200" rows="3" placeholder="You are an expert SEO content writer..."></textarea>
-      </div>
-
-      <div class="mb-4">
-        <div class="flex items-center justify-between mb-1.5">
-          <label class="text-xs font-semibold text-slate-300">User Prompt Template</label>
-          <div class="flex gap-1 flex-wrap">
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{keyword}}')">{{keyword}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{article}}')">{{article}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{cta}}')">{{cta}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{internal_links}}')">{{internal_links}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{external_links}}')">{{external_links}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{serp_data}}')">{{serp_data}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{info_gain}}')">{{info_gain}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{lsi_keywords}}')">{{lsi_keywords}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{outline}}')">{{outline}}</span>
-            <span class="text-xs bg-orange-950/80 border border-orange-700/60 px-1.5 py-0.5 rounded cursor-pointer hover:bg-orange-900 text-orange-300 font-semibold" onclick="insertVar('{{live_search_data}}')">{{live_search_data}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{prev_output}}')">{{prev_output}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{eeat_hcu_eav_analysis}}')">{{eeat_hcu_eav_analysis}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{quality_fact_check}}')">{{quality_fact_check}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{seo_geo_evaluator}}')">{{seo_geo_evaluator}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{image_prompts}}')">{{image_prompts}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{infographic_prompt}}')">{{infographic_prompt}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{alt_texts}}')">{{alt_texts}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{title}}')">{{title}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{meta_description}}')">{{meta_description}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{slug}}')">{{slug}}</span>
-            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{post_url}}')">{{post_url}}</span>
-          </div>
-        </div>
-        <textarea id="cfg-user-prompt" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200" rows="9" placeholder="Write a comprehensive article about {{keyword}}..."></textarea>
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Post-Processing Rules <span class="text-slate-500 font-normal">(regex:::replacement per line)</span></label>
-        <textarea id="cfg-post-process" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200 font-mono" rows="2" placeholder="```json\n{}\n```:::{}`"></textarea>
-      </div>
-    </div>
-
-    <!-- TAB: SEO/GEO -->
-    <div id="tab-seo" class="hidden">
-      <div class="bg-blue-950 border border-blue-800 rounded-lg p-3 mb-4 text-xs text-blue-300">
-        <strong>GEO = Generative Engine Optimization</strong> — optimizes to be cited by ChatGPT, Perplexity, Gemini, Copilot.
-      </div>
-      <div class="mb-4">
-        <h3 class="text-sm font-semibold text-slate-200 mb-3">E-E-A-T Signals</h3>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs text-slate-400 mb-1">Experience Signal</label><textarea id="seo-eeat-experience" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-xs text-slate-200" rows="2" placeholder="Based on testing 50+ methods..."></textarea></div>
-          <div><label class="block text-xs text-slate-400 mb-1">Expertise Markers</label><textarea id="seo-eeat-expertise" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-xs text-slate-200" rows="2" placeholder="Cite PubMed, NIH, DOI..."></textarea></div>
-          <div><label class="block text-xs text-slate-400 mb-1">Authority Entities</label><input type="text" id="seo-eeat-authority" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-xs text-slate-200" placeholder="Harvard, Mayo Clinic, WHO"></div>
-          <div><label class="block text-xs text-slate-400 mb-1">Trust Signals</label><input type="text" id="seo-eeat-trust" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-xs text-slate-200" placeholder="peer-reviewed, FDA approved..."></div>
-        </div>
-      </div>
-      <div class="mb-4">
-        <h3 class="text-sm font-semibold text-slate-200 mb-2">GEO — AI Citation Phrases</h3>
-        <textarea id="seo-geo-citation" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-xs text-slate-200" rows="3" placeholder="According to [site], the fastest way to..."></textarea>
-        <div class="mt-2 grid grid-cols-3 gap-2">
-          <div><label class="block text-xs text-slate-400 mb-1">AI Target</label><select id="seo-geo-target" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-2 py-1.5 text-xs text-slate-200"><option value="all">All AI engines</option><option value="chatgpt">ChatGPT/Bing</option><option value="perplexity">Perplexity</option><option value="gemini">Gemini</option><option value="copilot">Copilot</option></select></div>
-          <div><label class="block text-xs text-slate-400 mb-1">Citation Style</label><select id="seo-geo-style" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-2 py-1.5 text-xs text-slate-200"><option value="statistic">Statistic-led</option><option value="definition">Definition</option><option value="study">Study reference</option></select></div>
-          <div><label class="block text-xs text-slate-400 mb-1">Snippet Format</label><select id="seo-snippet-pos" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-2 py-1.5 text-xs text-slate-200"><option value="paragraph">Paragraph</option><option value="list">List</option><option value="table">Table</option></select></div>
-        </div>
-      </div>
-      <div class="mb-4">
-        <h3 class="text-sm font-semibold text-slate-200 mb-2">Semantic SEO & Entities</h3>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs text-slate-400 mb-1">LSI Keywords</label><textarea id="seo-lsi" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-xs text-slate-200" rows="3" placeholder="sleep hygiene, circadian rhythm..."></textarea></div>
-          <div><label class="block text-xs text-slate-400 mb-1">Named Entities</label><textarea id="seo-entities" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-xs text-slate-200" rows="3" placeholder="Matthew Walker, Stanford..."></textarea></div>
-        </div>
-      </div>
-      <div>
-        <h3 class="text-sm font-semibold text-slate-200 mb-2">Content Specs</h3>
-        <div class="grid grid-cols-4 gap-3">
-          <div><label class="block text-xs text-slate-400 mb-1">Min Words</label><input type="number" id="seo-min-words" value="800" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-xs text-slate-200"></div>
-          <div><label class="block text-xs text-slate-400 mb-1">Max Words</label><input type="number" id="seo-max-words" value="2500" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-xs text-slate-200"></div>
-          <div><label class="block text-xs text-slate-400 mb-1">Reading Level</label><select id="seo-reading-level" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-2 py-1.5 text-xs text-slate-200"><option value="grade6">Grade 6</option><option value="grade8">Grade 8</option><option value="grade10">Grade 10</option></select></div>
-          <div><label class="block text-xs text-slate-400 mb-1">Schema Type</label><select id="seo-schema" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-2 py-1.5 text-xs text-slate-200"><option value="Article">Article</option><option value="HowTo">HowTo</option><option value="FAQPage">FAQPage</option><option value="BlogPosting">BlogPosting</option></select></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB: QUALITY GATES -->
-    <div id="tab-quality" class="hidden">
-      <div class="grid grid-cols-2 gap-6">
-        <div>
-          <h3 class="text-sm font-semibold text-slate-200 mb-3">Quality Thresholds</h3>
-          <div class="space-y-3">
-            <div><label class="block text-xs text-slate-400 mb-1">Min EEAT: <span id="eeat-val">7</span>/10</label><input type="range" id="q-eeat" min="0" max="10" step="0.5" value="7" oninput="document.getElementById('eeat-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
-            <div><label class="block text-xs text-slate-400 mb-1">Min HCU: <span id="hcu-val">7</span>/10</label><input type="range" id="q-hcu" min="0" max="10" step="0.5" value="7" oninput="document.getElementById('hcu-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
-            <div><label class="block text-xs text-slate-400 mb-1">Min EAV: <span id="eav-val">8</span>/10</label><input type="range" id="q-eav" min="0" max="10" step="0.5" value="8" oninput="document.getElementById('eav-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
-            <div><label class="block text-xs text-slate-400 mb-1">Min Quality Score: <span id="quality-val">70</span>/100</label><input type="range" id="q-quality" min="0" max="100" step="5" value="70" oninput="document.getElementById('quality-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
-            <div><label class="block text-xs text-slate-400 mb-1">Min Skor SEO: <span id="seo-val">70</span>/100</label><input type="range" id="q-seo" min="0" max="100" step="5" value="70" oninput="document.getElementById('seo-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
-            <div><label class="block text-xs text-slate-400 mb-1">Min GEO Score: <span id="geo-val">70</span>/100</label><input type="range" id="q-geo" min="0" max="100" step="5" value="70" oninput="document.getElementById('geo-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
-            <div><label class="block text-xs text-slate-400 mb-1">Max Critical Unverified Claims: <span id="fact-val">0</span></label><input type="range" id="q-fact" min="0" max="5" step="1" value="0" oninput="document.getElementById('fact-val').textContent=this.value;markDirty()" class="w-full accent-blue-500"></div>
-          </div>
-        </div>
-        <div>
-          <h3 class="text-sm font-semibold text-slate-200 mb-3">Retry & Fallback</h3>
-          <div class="space-y-3">
-            <div><label class="block text-xs text-slate-400 mb-1">Max Retries</label><input type="number" id="q-retries" value="2" min="0" max="5" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-xs text-slate-200"></div>
-            <div><label class="block text-xs text-slate-400 mb-1">Fallback Model</label><select id="q-fallback-model" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-2 py-1.5 text-xs text-slate-200"><option value="none">None — fail hard</option><option value="gpt-4o-mini">gpt-4o-mini</option><option value="deepseek-chat">deepseek-chat</option></select></div>
-            <div><label class="block text-xs text-slate-400 mb-1">On Quality Fail</label><select id="q-fail-action" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-2 py-1.5 text-xs text-slate-200"><option value="retry">Retry same prompt</option><option value="retry-enhanced">Retry enhanced prompt</option><option value="skip">Skip step</option><option value="halt">Halt pipeline</option><option value="human">Flag for human review</option></select></div>
-            <div><label class="block text-xs text-slate-400 mb-1">Timeout (s)</label><input type="number" id="q-timeout" value="120" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-xs text-slate-200"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB: ADVANCED -->
-    <div id="tab-advanced" class="hidden">
-      <div class="space-y-4">
-        <div class="grid grid-cols-2 gap-4">
-          <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Step Label</label><input type="text" id="adv-label" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200"></div>
-          <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">n8n Workflow ID</label><input type="text" id="adv-workflow-id" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200 font-mono"></div>
-        </div>
-        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Extra Context JSON</label><textarea id="adv-context-json" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200 font-mono" rows="3" placeholder='{"tone":"professional","brand":"SF Academy"}'></textarea></div>
-        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Output Variables to Extract</label><input type="text" id="adv-output-vars" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200 font-mono" placeholder="title, meta_description, slug, word_count"></div>
-        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Internal Notes</label><textarea id="adv-notes" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200" rows="3"></textarea></div>
-        <div class="border border-red-900 rounded-lg p-4 bg-red-950/30">
-          <h4 class="text-sm font-semibold text-red-400 mb-3">Danger Zone</h4>
-          <div class="flex gap-3">
-            <button onclick="deleteStep()" class="px-3 py-1.5 text-xs bg-red-900 hover:bg-red-800 text-red-200 rounded">Delete Step</button>
-            <button onclick="resetStep()" class="px-3 py-1.5 text-xs bg-slate-700 hover:bg-slate-600 text-slate-300 rounded">Reset Defaults</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Dirty bar -->
-    <div id="dirty-bar" class="hidden mt-4 p-3 bg-yellow-950 border border-yellow-800 rounded text-xs text-yellow-400 flex items-center justify-between">
-      <span>⚠ Unsaved changes</span>
-      <button onclick="saveCurrentStep()" class="px-3 py-1 bg-yellow-700 hover:bg-yellow-600 rounded text-yellow-100">Save now</button>
-    </div>
-
-  </div>
-</main>
-
-<!-- ═══════════════════════════════════════════════════════ TEST PANEL ═══ -->
-<aside id="test-panel" class="w-96 bg-slate-900 border-l border-surface-border flex flex-col overflow-y-auto flex-shrink-0">
-
-  <div class="px-4 py-3 border-b border-surface-border flex items-center justify-between sticky top-0 bg-slate-900 z-10">
-    <div class="flex items-center gap-2">
-      <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-      <span class="font-semibold text-sm text-white">Test: <span id="test-step-label">Step 1A</span></span>
-    </div>
-    <button onclick="toggleTestPanel()" class="text-slate-500 hover:text-slate-300 text-lg leading-none">×</button>
-  </div>
-
-  <div class="p-4 space-y-4 flex-1">
-
-    <!-- Test Inputs -->
-    <div>
-      <div class="flex items-center justify-between mb-2">
-        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Test Inputs</p>
-        <div class="flex gap-2">
-          <button onclick="autoFillTestInputs(stepData[currentStepIdx].id)" class="text-xs bg-blue-900 hover:bg-blue-800 text-blue-200 px-2 py-1 rounded">↻ Auto-fill from previous steps</button>
-          <button onclick="clearStepOutputs()" class="text-xs text-slate-500 hover:text-slate-300">Clear cache</button>
-        </div>
-      </div>
-      <div class="space-y-2">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{keyword}}</label>
-          <input type="text" id="ti-keyword" value="" placeholder="e.g. how to fertilize jade plant" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-sm text-white">
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{cta}}</label>
-          <input type="text" id="ti-cta" value="" placeholder="e.g. Download our complete seasonal feeding schedule" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-sm text-white">
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{brand_name}} <span class="text-slate-500">(inferred or custom)</span></label>
-          <input type="text" id="ti-brand" value="" placeholder="mis. KnownGarden" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-sm text-white" oninput="syncInputsToWriter()">
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{internal_links}} <span class="text-slate-500">(1 per baris atau dipisah koma)</span></label>
-          <textarea id="ti-links" rows="2" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-white resize-y" placeholder="https://yourdomain.com/article-1&#10;https://yourdomain.com/article-2"></textarea>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{external_links}}</label>
-          <input type="text" id="ti-external-links" value="" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-sm text-white" placeholder="Comma-separated authority URLs">
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{article}} <span class="text-slate-600">(paste article for optimization steps)</span></label>
-          <textarea id="ti-article" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="4" placeholder="Paste article text here for steps 2A-6A..."></textarea>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{prev_output}} <span class="text-slate-600">(output from previous step)</span></label>
-          <textarea id="ti-prev" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="2" placeholder="Optional: previous step output..."></textarea>
-        </div>
-      </div>
-    </div>
-
-    <!-- Research Context Inputs -->
-    <div>
-      <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Research Context</p>
-      <div class="space-y-2">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{serp_data}}</label>
-          <textarea id="ti-serp" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="3" placeholder="AI will analyze SERP based on Firecrawl results automatically. Paste here only if you want to override."></textarea>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs text-orange-400 font-semibold">{{live_search_data}} <span class="text-slate-500">(Firecrawl Web Results)</span></label>
-            <div class="flex items-center gap-1.5">
-              <button onclick="openResearchModal()" type="button" class="text-[10px] bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm transition cursor-pointer" title="Buka panel inspect data Firecrawl & raw JSON">
-                <span>👁</span> <span>View Results & JSON</span>
-              </button>
-              <button onclick="runResearchSearch()" type="button" class="admin-only-tool text-[10px] bg-orange-950 hover:bg-orange-900 border border-orange-700/60 text-orange-300 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm transition cursor-pointer">
-                <span>🔍</span> <span>Search with Firecrawl</span>
-              </button>
-            </div>
-          </div>
-          <textarea id="ti-live-search" class="w-full bg-surface-input border border-orange-500/40 rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="3" placeholder="Click 'Search with Firecrawl' to fetch live web data or let pipeline auto-fetch..."></textarea>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{info_gain}}</label>
-          <textarea id="ti-info-gain" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="2" placeholder="Paste information gain JSON here..."></textarea>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{lsi_keywords}}</label>
-          <textarea id="ti-lsi" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="2" placeholder="Paste LSI keywords JSON here..."></textarea>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{outline}}</label>
-          <textarea id="ti-outline" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="4" placeholder="Paste article outline here..."></textarea>
-        </div>
-      </div>
-    </div>
-
-    <!-- Analysis Context Inputs -->
-    <div>
-      <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Analysis Context</p>
-      <div class="space-y-2">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{eeat_hcu_eav_analysis}}</label>
-          <textarea id="ti-eeat" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="2" placeholder="Paste EEAT+HCU+EAV analysis JSON here..."></textarea>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{quality_fact_check}}</label>
-          <textarea id="ti-quality" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="2" placeholder="Paste quality + fact check JSON here..."></textarea>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{seo_geo_evaluator}}</label>
-          <textarea id="ti-evaluator" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="2" placeholder="Paste SEO/GEO evaluator JSON here..."></textarea>
-        </div>
-      </div>
-    </div>
-
-    <!-- Image Context Inputs -->
-    <div>
-      <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Image Context</p>
-      <div class="space-y-2">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{image_prompts}}</label>
-          <textarea id="ti-image-prompts" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="2" placeholder="Paste image prompts JSON here..."></textarea>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{infographic_prompt}}</label>
-          <textarea id="ti-infographic" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="2" placeholder="Paste infographic prompt here..."></textarea>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{alt_texts}}</label>
-          <textarea id="ti-alt-texts" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="2" placeholder="Paste alt texts JSON here..."></textarea>
-        </div>
-      </div>
-    </div>
-
-    <!-- Publish Context Inputs -->
-    <div>
-      <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Publish Context</p>
-      <div class="space-y-2">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{title}}</label>
-          <input type="text" id="ti-title" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-sm text-white" placeholder="Article title">
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{meta_description}}</label>
-          <input type="text" id="ti-meta-description" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-sm text-white" placeholder="Meta description">
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{slug}}</label>
-          <input type="text" id="ti-slug" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-sm text-white" placeholder="url-slug">
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">{{post_url}}</label>
-          <input type="text" id="ti-post-url" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-sm text-white" placeholder="https://...">
-        </div>
-      </div>
-    </div>
-
-    <!-- Token Budget Limiter -->
-    <div class="bg-slate-800 rounded-lg p-3">
-      <div class="flex items-center justify-between mb-2">
-        <label class="text-xs font-semibold text-slate-300">Token Budget</label>
-        <span id="budget-label" class="text-xs text-blue-400">500 tokens</span>
-      </div>
-      <input type="range" id="ti-token-budget" min="100" max="4000" step="100" value="500"
-        oninput="document.getElementById('budget-label').textContent=this.value+' tokens'"
-        class="w-full accent-blue-500">
-      <p class="text-xs text-slate-500 mt-1">Cap output to limit cost during testing</p>
-    </div>
-
-    <!-- Run Button -->
-    <button onclick="runTest()" id="run-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded text-white font-semibold text-sm flex items-center justify-center gap-2">
-      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-      Run This Step
-    </button>
-
-    <!-- Running indicator -->
-    <div id="test-running" class="hidden flex items-center gap-2 text-xs text-emerald-400">
-      <span class="pulse-dot w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-      <span id="running-label">Calling <span id="running-model">gpt-4o</span>...</span>
-    </div>
-
-    <!-- RESULTS -->
-    <div id="test-results" class="hidden space-y-3">
-
-      <!-- Stats row -->
-      <div class="grid grid-cols-3 gap-2" id="test-stats-row">
-        <div class="bg-slate-800 rounded p-2 text-center">
-          <p class="text-xs text-slate-400">Input tokens</p>
-          <p id="stat-input-tokens" class="text-sm font-bold text-white">—</p>
-        </div>
-        <div class="bg-slate-800 rounded p-2 text-center">
-          <p class="text-xs text-slate-400">Output tokens</p>
-          <p id="stat-output-tokens" class="text-sm font-bold text-white">—</p>
-        </div>
-        <div class="bg-slate-800 rounded p-2 text-center">
-          <p class="text-xs text-slate-400">Est. cost</p>
-          <p id="stat-cost" class="text-sm font-bold text-emerald-400">—</p>
-        </div>
-      </div>
-
-      <!-- Time + model -->
-      <div class="flex items-center justify-between text-xs text-slate-500">
-        <span>⏱ <span id="stat-time">—</span>ms</span>
-        <span class="cost-chip" id="stat-model-chip">gpt-4o</span>
-        <span id="stat-status" class="text-green-400">✓ Success</span>
-      </div>
-
-      <!-- Prompt preview (collapsed) -->
-      <details class="text-xs">
-        <summary class="text-slate-400 cursor-pointer hover:text-slate-300">Show rendered prompt</summary>
-        <pre id="rendered-prompt" class="output-box mt-2 text-slate-400 text-xs" style="max-height:150px"></pre>
-      </details>
-
-      <!-- Output -->
-      <div>
-        <div class="flex items-center justify-between mb-1">
-          <p class="text-xs font-semibold text-slate-300">Output</p>
-          <div class="flex gap-2">
-            <button onclick="copyOutput()" class="text-xs text-slate-500 hover:text-slate-300">Copy Step</button>
-            <button onclick="copyFullArticleBundle()" class="text-xs bg-purple-900/70 hover:bg-purple-800 text-purple-200 px-2 py-0.5 rounded font-medium">📦 Copy Full Article Bundle</button>
-            <button onclick="useAsArticle()" class="text-xs text-blue-400 hover:text-blue-300">Use as {{article}}</button>
-          </div>
-        </div>
-        <div id="test-output" class="output-box text-slate-200"></div>
-      </div>
-
-      <!-- Word count -->
-      <div class="flex gap-3 text-xs text-slate-500">
-        <span>Words: <span id="stat-words" class="text-slate-300">—</span></span>
-        <span>Chars: <span id="stat-chars" class="text-slate-300">—</span></span>
-      </div>
-
-      <!-- JSON parse check (for JSON output steps) -->
-      <div id="json-check" class="hidden">
-        <div id="json-valid" class="hidden text-xs text-green-400 bg-green-950 border border-green-800 rounded p-2">✓ Valid JSON — keys: <span id="json-keys"></span></div>
-        <div id="json-invalid" class="hidden text-xs text-red-400 bg-red-950 border border-red-800 rounded p-2">✗ Invalid JSON — raw output shown above</div>
-      </div>
-
-      <!-- Action buttons -->
-      <div class="flex gap-2">
-        <button onclick="runTest()" class="flex-1 py-1.5 text-xs bg-slate-700 hover:bg-slate-600 rounded text-slate-300">Re-run</button>
-        <button onclick="clearResults()" class="px-3 py-1.5 text-xs bg-slate-700 hover:bg-slate-600 rounded text-slate-300">Clear</button>
-      </div>
-
-    </div>
-
-    <!-- Error box -->
-    <div id="test-error" class="hidden bg-red-950 border border-red-800 rounded p-3 text-xs text-red-300"><span id="test-error-msg"></span></div>
-
-  </div>
-</aside>
-
-</div>
+<!-- Developer tools are injected by the server for admins only -->
+<div id="dev-view-mount"></div>
 
 <!-- TOAST -->
 <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 border border-slate-600 text-white text-sm px-4 py-2.5 rounded shadow-lg hidden z-50 max-w-xs"></div>
@@ -1654,6 +1125,46 @@ function hideAuthScreen() {
   modal.classList.add('hidden');
 }
 
+// ─── DEV TOOLS SHELL (G-6): markup is served by the Worker to admins only ───
+let devShellLoading = false;
+
+async function loadDevShell(session) {
+  if (document.getElementById('dev-view') || devShellLoading) return;
+  const stored = (typeof readStoredSession === 'function' ? readStoredSession() : null) || session || {};
+  const token = (session && session.token) || stored.token || '';
+  if (!token) return;
+  devShellLoading = true;
+  try {
+    const res = await fetch('/api/ui/dev-shell', { headers: { Authorization: 'Bearer ' + token } });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || !data.ok) return;
+    const headerMount = document.getElementById('dev-header-mount');
+    if (headerMount && data.headerActions) headerMount.outerHTML = data.headerActions;
+    const viewMount = document.getElementById('dev-view-mount');
+    if (viewMount && data.devView) viewMount.outerHTML = data.devView;
+    initDevShellUI();
+  } catch (e) {
+    console.warn('Dev tools not loaded:', e);
+  } finally {
+    devShellLoading = false;
+  }
+}
+
+function clearDevShell() {
+  const devHeader = document.getElementById('dev-header-actions');
+  if (devHeader) devHeader.outerHTML = '<div id="dev-header-mount" class="hidden items-center gap-2"></div>';
+  const devView = document.getElementById('dev-view');
+  if (devView) devView.outerHTML = '<div id="dev-view-mount"></div>';
+}
+
+function initDevShellUI() {
+  try { renderStepList(); } catch (e) {}
+  try { if (document.getElementById('step-badge')) loadStep(currentStepIdx || 0); } catch (e) {}
+  try { switchUIMode(currentUIMode); } catch (e) {}
+  try { updateDeliverableCards(); } catch (e) {}
+}
+
 function applyAuthUI(session) {
   const badge = document.getElementById('user-badge');
   if (badge) {
@@ -1692,6 +1203,12 @@ function applyAuthUI(session) {
         try { switchResearchTab('sources'); } catch (e) {}
       }
     }
+  }
+  // G-6: Developer Mode markup is fetched only for an admin session.
+  if (isAdmin && session) {
+    loadDevShell(session);
+  } else {
+    clearDevShell();
   }
 }
 
@@ -3508,7 +3025,7 @@ async function init() {
     if (el) el.value = savedCount;
   }
   renderStepList();
-  loadStep(0);
+  if (document.getElementById('dev-view')) loadStep(0);
   switchUIMode(currentUIMode);
   initOnboardingTip();
 
@@ -3609,6 +3126,7 @@ function renderStepList() {
 function loadStep(idx) {
   currentStepIdx = idx;
   const s = stepData[idx];
+  if (!s || !document.getElementById('step-badge')) return; // dev markup not loaded yet
   document.querySelectorAll('.step-item').forEach((el, i) => el.classList.toggle('active', i===idx));
 
   const pc = {mimo:'badge-mimo',pesat:'badge-pesat',openai:'badge-openai',deepseek:'badge-deepseek',anthropic:'badge-anthropic',system:'badge-system',google:'badge-google'}[s.provider]||'badge-system';

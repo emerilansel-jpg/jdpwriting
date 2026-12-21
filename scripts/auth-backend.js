@@ -1,5 +1,5 @@
     // ─── AUTH API (Cloudflare D1) ────────────────────────────────────────────
-    if (url.pathname.indexOf('/api/auth/') === 0) {
+    if (url.pathname.indexOf('/api/auth/') === 0 || url.pathname === '/api/ui/dev-shell') {
       const json = (obj, status) => new Response(JSON.stringify(obj), { status: status || 200, headers: cors });
       if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type,authorization' } });
@@ -116,6 +116,15 @@
             try { await db.prepare('DELETE FROM sessions WHERE token = ?').bind(token).run(); } catch {}
           }
           return json({ ok: true });
+        }
+
+        // G-6: Developer Mode markup is served to an admin session only.
+        if (url.pathname === '/api/ui/dev-shell') {
+          const found = await requireSession();
+          if (!found) return json({ ok: false, error: 'Login required.' }, 401);
+          if (found.session.role !== 'admin') return json({ ok: false, error: 'Admin only.' }, 403);
+          const shell = (typeof DEV_SHELL === 'object' && DEV_SHELL) ? DEV_SHELL : { headerActions: '', devView: '' };
+          return json({ ok: true, headerActions: shell.headerActions, devView: shell.devView });
         }
 
         return json({ ok: false, error: 'Not found.' }, 404);

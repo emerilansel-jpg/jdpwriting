@@ -12,7 +12,8 @@ check(/async function runResearchSearch\(\) \{\r?\n\s*\/\/ G-1[\s\S]{0,200}isAdm
 const researchButtons = (html.match(/onclick="runResearchSearch\(\)"/g) || []).length;
 const markedButtons = (html.match(/class="admin-only-tool[^"]*"[^>]*>\s*|onclick="runResearchSearch\(\)" class="admin-only-tool/g) || []).length;
 check(researchButtons > 0, 'web research buttons exist (' + researchButtons + ')');
-check(html.includes('admin-only-tool px-3.5') && html.includes('admin-only-tool mt-4') && html.includes('admin-only-tool text-[10px]'), 'all web research buttons carry the admin-only class');
+const allMarkup = html + '\n' + fs.readFileSync(path.join(__dirname, '..', 'scripts', 'dev-shell.html'), 'utf8');
+check(allMarkup.includes('admin-only-tool px-3.5') && allMarkup.includes('admin-only-tool mt-4') && allMarkup.includes('admin-only-tool text-[10px]'), 'all web research buttons carry the admin-only class');
 
 // G-1/G-2: applyAuthUI hides the admin-only tools and the internal research tabs.
 check(/querySelectorAll\('\.admin-only-tool'\)/.test(html), 'applyAuthUI hides admin-only tools');

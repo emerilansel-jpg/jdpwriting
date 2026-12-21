@@ -5,6 +5,30 @@
 
 ---
 
+## 📌 TL;DR — Sesi 2026-12-21 (G-6: markup Developer Mode hanya untuk admin)
+
+**Tugas:** sajikan markup Developer Mode dari Worker hanya ke admin, supaya writer tidak bisa membacanya di DOM. Deploy + cek sebagai user biasa.
+
+**Perubahan:**
+- `_audit/extract-dev-shell.js` memindahkan `#dev-header-actions` (Test/Save/Stop) dan seluruh `#dev-view` (sidebar step, editor, test panel) ke `scripts/dev-shell.html` (43 KB). Di `admin-ui.html` hanya tersisa `<div id="dev-view-mount">` dan `<div id="dev-header-mount">`. HTML publik turun dari 516 KB ke 473 KB.
+- `scripts/build-worker.js` membaca `dev-shell.html` (penanda `HEADER_ACTIONS_START/END`, `DEV_VIEW_START/END`) dan menanamkannya sebagai `const DEV_SHELL = {...}` di worker. Worker tidak pernah menyajikan file JS-nya, jadi markup ini tidak sampai ke browser non-admin.
+- `scripts/auth-backend.js`: route baru `GET /api/ui/dev-shell`. Tanpa token → 401, token user → 403 `Admin only.`, token admin → 200 dengan `headerActions` + `devView`.
+- `admin-ui.html`: `loadDevShell(session)` (token diambil dari session atau storage), `clearDevShell()`, `initDevShellUI()` (renderStepList + loadStep + switchUIMode). `applyAuthUI()` memuat shell hanya untuk admin dan membersihkannya untuk non-admin. `init()` hanya memanggil `loadStep(0)` bila `#dev-view` ada; `loadStep()` punya guard tambahan.
+
+**QA:** `_audit/test-g6-devshell.js` 19/19 PASS (baru); `_audit/test-auth-d1.js` 23/23 PASS (3 cek baru untuk route dev-shell); `test-p1-gating` PASS; `scripts/test-cost-usd-breakdown.js` 7/7 PASS (test membaca `dev-shell.html` untuk `stat-run-cost`); `audit-dom-refs` OK (id dari dev-shell ikut dibaca); `audit-onclick-refs` OK; speed/quality 12/12; test-ui-fixes PASS; test-error-history PASS; test-fr03-06-07 PASS; `verify-worker-embedded` OK.
+
+**Deploy:** Worker `jdp-pipeline-admin` 2026-12-21T12:57:48Z (539693 bytes upload / 543381 bytes build).
+
+**Cek live — admin:** reload → `#dev-view` ada di DOM, 24 item step di sidebar, Developer Mode bisa dibuka, Test Panel ada, tombol Test/Save/Stop tampil.
+
+**Cek live — user biasa (`g6check.<ts>@example.com`):** HTML yang disajikan tanpa `#dev-view` / `#step-list` / `#test-panel` / `#dev-header-actions`; DOM tanpa `#dev-view`; `GET /api/ui/dev-shell` → **403 Admin only.**; `switchUIMode('developer')` tetap writer; tombol dev tersembunyi; modal riset hanya tab Sumber; tombol riset web admin-only (toast). Akun tes + session dihapus dari D1, sesi browser dikembalikan ke admin.
+
+**Catatan:** klik pointer dari otomasi browser kadang tidak sampai (fokus panel). Handler diverifikasi lewat DOM click (`element.click()`) dan pemanggilan fungsi; hasilnya benar.
+
+**Sisa:** FR-08 P2–P6 (prompt, model map, fungsi pencarian masih di JS).
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-21 (P1: gating tool internal + hapus komentar HTML)
 
 **Tugas:** P1 dari rencana FR-08. Tutup G-1..G-4 dan hapus komentar HTML saat build. Jangan sentuh mesin pipeline.

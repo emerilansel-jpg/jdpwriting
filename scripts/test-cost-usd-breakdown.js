@@ -5,7 +5,8 @@ const vm = require('vm');
 console.log('=== TEST SUITE: DETAILED USD COST BREAKDOWN PER ARTICLE & MARKDOWN EXPORT ===\n');
 
 const html = fs.readFileSync('admin-ui.html', 'utf8');
-const beforeScript = html.slice(0, html.lastIndexOf('<script>'));
+// G-6: the Developer Mode sidebar (incl. live run cost stat) is served from scripts/dev-shell.html.
+const beforeScript = html.slice(0, html.lastIndexOf('<script>')) + '\n' + fs.readFileSync('scripts/dev-shell.html', 'utf8');
 const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
 // 1. Audit checks (Syntax + No duplicate id= on same tag + Raw tab container fix)

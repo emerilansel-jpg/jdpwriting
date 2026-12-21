@@ -7,6 +7,12 @@ const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</
 
 const ids = new Set();
 for (const m of html.matchAll(/\bid="([^"]+)"/g)) ids.add(m[1]);
+// G-6: Developer Mode markup is served from scripts/dev-shell.html (admin only).
+const devShellPath = require('path').join(__dirname, '..', 'scripts', 'dev-shell.html');
+if (fs.existsSync(devShellPath)) {
+  const devShell = fs.readFileSync(devShellPath, 'utf8');
+  for (const m of devShell.matchAll(/\bid="([^"]+)"/g)) ids.add(m[1]);
+}
 
 const missing = new Map();
 function check(id, via) {

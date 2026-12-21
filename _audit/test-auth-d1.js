@@ -126,6 +126,14 @@ class MockD1 {
   check('me after logout 401', r.status === 401);
   check('admin session still valid', (await call('/api/auth/me', { method: 'GET', headers: auth(adminToken) })).status === 200);
 
+  // G-6: Developer Mode markup is served to admins only.
+  r = await call('/api/ui/dev-shell', { method: 'GET' });
+  check('dev-shell without token -> 401', r.status === 401);
+  r = await call('/api/ui/dev-shell', { method: 'GET', headers: auth(userToken) });
+  check('dev-shell with user token -> 403', r.status === 403, JSON.stringify(r));
+  r = await call('/api/ui/dev-shell', { method: 'GET', headers: auth(adminToken) });
+  check('dev-shell with admin token -> 200 and markup', r.status === 200 && r.data.ok && typeof r.data.devView === 'string' && r.data.devView.includes('id="dev-view"') && r.data.headerActions.includes('id="dev-header-actions"'), JSON.stringify({ status: r.status, ok: r.data && r.data.ok }));
+
   // missing DB binding
   const resNoDb = await worker.fetch(new Request('https://jdpwriter.com/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }), {});
   check('missing D1 binding -> 503', resNoDb.status === 503);

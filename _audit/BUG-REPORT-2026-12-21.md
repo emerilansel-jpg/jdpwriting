@@ -60,7 +60,7 @@ Checked on `https://jdpwriter.com` in a real browser, logged in as `admin@jdpwri
 
 Console during the check: no page errors. Only the Tailwind CDN production warning.
 
-## 6. P1 gating — 2026-12-21 (SELESAI)
+## 5. P1 gating — 2026-12-21 (SELESAI)
 
 | ID | Fix | Bukti |
 |---|---|---|
@@ -72,7 +72,20 @@ Console during the check: no page errors. Only the Tailwind CDN production warni
 
 Test: `_audit/test-p1-gating.js` 17/17 PASS; `_audit/test-error-history.js` 13/13 PASS (diperbarui: writer vs admin).
 
-**Masih terbuka:** G-6 — markup Developer Mode masih ada di DOM untuk semua user (tersembunyi, tapi bisa dibaca). Perlu shell per-role dari Worker.
+## 6. G-6 — markup Developer Mode dari Worker (SELESAI 2026-12-21)
+
+| Hal | Sebelum | Sesudah |
+|---|---|---|
+| Markup `#dev-view`, `#test-panel`, `#step-list`, `#dev-header-actions` | Ada di HTML publik | Dipindah ke `scripts/dev-shell.html`; halaman publik hanya punya `#dev-view-mount` dan `#dev-header-mount` |
+| Cara browser dapat markup | Langsung dari HTML | `GET /api/ui/dev-shell` dengan token session. Tanpa token → 401, token user → 403, token admin → 200 + markup |
+| Pemuatan di client | — | `applyAuthUI()` memanggil `loadDevShell()` hanya untuk admin; non-admin memanggil `clearDevShell()` untuk membuang markup yang tersisa |
+| `init()` | Selalu `loadStep(0)` | `loadStep(0)` hanya bila `#dev-view` ada; `loadStep()` juga dijaga |
+
+Bukti cek live sebagai user biasa: DOM tidak punya `#dev-view` / `#dev-header-actions`, `/api/ui/dev-shell` → 403 `Admin only.`, `switchUIMode('developer')` tetap balik ke writer, HTML yang disajikan tanpa markup dev. Sebagai admin: 24 item step tampil, Developer Mode bisa dibuka, Test Panel ada.
+
+Test: `_audit/test-g6-devshell.js` 19/19 PASS (baru); `_audit/test-auth-d1.js` 23/23 PASS (tambah 3 cek route dev-shell). `_audit/audit-dom-refs.js` sekarang membaca id dari `dev-shell.html` juga.
+
+**Masih terbuka:** FR-08 P2–P6 (logika step, prompt, dan nama model masih di JS).
 
 ## 7. Money notes
 

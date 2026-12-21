@@ -57,6 +57,27 @@ const authBackend = fs.readFileSync('scripts/auth-backend.js', 'utf8');
 
 // AI proxy keys stay server-side: injected into the worker, never served to the browser.
 const AI_KEYS_MARKER = 'const AI_PROXY_KEYS = null; // BUILD_INJECT_AI_KEYS';
+// G-6: Developer Mode markup lives in scripts/dev-shell.html and is served only to an admin session.
+const shellSrc = fs.readFileSync('scripts/dev-shell.html', 'utf8');
+function shellBlock(startMark, endMark) {
+  const i = shellSrc.indexOf(startMark);
+  const j = shellSrc.indexOf(endMark);
+  if (i < 0 || j < 0 || j < i) {
+    console.error('ERROR: marker not found in scripts/dev-shell.html: ' + startMark);
+    process.exit(1);
+  }
+  return shellSrc.slice(i + startMark.length, j).trim();
+}
+const devShell = {
+  headerActions: shellBlock('<!--HEADER_ACTIONS_START-->', '<!--HEADER_ACTIONS_END-->'),
+  devView: shellBlock('<!--DEV_VIEW_START-->', '<!--DEV_VIEW_END-->')
+};
+if (!devShell.devView.includes('id="dev-view"') || !devShell.headerActions.includes('id="dev-header-actions"')) {
+  console.error('ERROR: dev shell blocks look wrong');
+  process.exit(1);
+}
+console.log('Dev shell injected (view:', devShell.devView.length + ' bytes, header:', devShell.headerActions.length + ' bytes)');
+
 const aiKeys = {
   chat: {
     writer: { url: 'https://api.xiaomimimo.com/v1/chat/completions', model: 'mimo-v2.6-flash', key: (env.MIMO_API_KEY || '').trim() },
@@ -73,6 +94,7 @@ aiProxy = aiProxy.replace(AI_KEYS_MARKER, 'const AI_PROXY_KEYS = ' + JSON.string
 console.log('AI proxy keys injected (chat:', (aiKeys.chat.writer.key ? 'yes' : 'no') + ', image:', (aiKeys.image.key ? 'yes' : 'no') + ')');
 
 const worker = [
+  "const DEV_SHELL = " + JSON.stringify(devShell) + ";",
   "export default {",
   "  async fetch(request, env, ctx) {",
   "    const url = new URL(request.url);",
