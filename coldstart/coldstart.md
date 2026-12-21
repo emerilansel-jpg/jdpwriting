@@ -5,6 +5,28 @@
 
 ---
 
+## 📌 TL;DR — Sesi 2026-12-21 (P1: gating tool internal + hapus komentar HTML)
+
+**Tugas:** P1 dari rencana FR-08. Tutup G-1..G-4 dan hapus komentar HTML saat build. Jangan sentuh mesin pipeline.
+
+**Perubahan (`admin-ui.html`):**
+- **G-1:** `runResearchSearch()` dijaga `isAdminSession()` (toast "Riset web manual hanya untuk admin"). Tiga tombol `runResearchSearch()` diberi class `admin-only-tool` dan disembunyikan `applyAuthUI()`.
+- **G-2:** `applyAuthUI()` menyembunyikan tombol + panel `research-tab-btn-synthesis`, `research-tab-btn-raw`, `research-tab-synthesis`, `research-tab-raw` untuk non-admin, dan memaksa tab `sources`. `renderResearchModal()` tidak mengisi output step 1A/1B atau JSON mentah untuk writer. `copyRawResearchJson()` dijaga.
+- **G-3:** kartu token + USD fact-check pindah ke `renderFactCheckUsageCard()` dengan cek `canSeeCosts()`.
+- **G-4:** `renderErrorHistoryCard()` hanya menampilkan id step + blok "Error log (developer)" untuk admin. Writer melihat pesan singkat.
+
+**Build (`scripts/build-worker.js`):** `stripHtmlComments()` menghapus komentar HTML di luar blok `<script>` sebelum HTML di-embed ke worker. 74 dari 79 komentar dihapus; 5 sisa `<!--` hanya teks prompt di dalam JS.
+
+**QA:** `_audit/test-p1-gating.js` 17/17 PASS (baru); `_audit/test-error-history.js` 13/13 PASS (diperbarui untuk writer vs admin); `check-inline-syntax` OK; `audit-dom-refs` OK; speed/quality 12/12; cost 7/7; test-ui-fixes PASS; `verify-worker-embedded` OK.
+
+**Deploy:** Worker `jdp-pipeline-admin` 2026-12-21T12:36:44Z (533849 bytes).
+
+**Uji sebagai user biasa (akun tes `p1check.<ts>@example.com`):** Developer Mode tersembunyi, 0 tombol Settings, 0 tombol riset web terlihat, `runResearchSearch()` menolak dengan toast, modal riset hanya tab Sumber, panel sintesis/mentah berisi pesan admin-only, tab skor tanpa kartu fact-check/USD, kartu error tanpa step/log. Akun tes + session-nya sudah dihapus dari D1 (`users`, `sessions`). Sesi browser dikembalikan ke admin.
+
+**Masih terbuka:** G-6 (markup dev view ada di DOM), sisa FR-08 (P2–P6).
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-21 (FR-03 komentar netral, FR-06 bahasa Indonesia, FR-07 onboarding)
 
 **Tugas:** kerjakan FR-03 (komentar HTML), FR-06 (konsistensi bahasa Writer Mode), FR-07 (tip onboarding).

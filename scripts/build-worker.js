@@ -3,7 +3,19 @@
 // Internal search keys (Firecrawl/Tavily) di-inject dari .env sebagai JSON ke placeholder
 const fs = require('fs');
 
-const html = fs.readFileSync('admin-ui.html', 'utf8');
+// P1: strip HTML comments from the served page so writers cannot read internal notes.
+// Only outside <script> blocks: prompt text may contain HTML-like strings.
+function stripHtmlComments(src) {
+  return src.split(/(<script[\s\S]*?<\/script>)/i)
+    .map((chunk, i) => (i % 2 === 1 ? chunk : chunk.replace(/<!--[\s\S]*?-->/g, '')))
+    .join('');
+}
+
+const rawHtml = fs.readFileSync('admin-ui.html', 'utf8');
+const html = stripHtmlComments(rawHtml);
+const htmlComments = (rawHtml.match(/<!--/g) || []).length;
+const commentsLeft = (html.match(/<!--/g) || []).length;
+console.log('HTML comments stripped:', htmlComments - commentsLeft, 'of', htmlComments);
 
 function loadEnv() {
   const out = {};

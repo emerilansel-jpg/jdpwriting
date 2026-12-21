@@ -323,7 +323,7 @@ tailwind.config = {
 </head>
 <body class="min-h-screen flex flex-col">
 
-<!-- AUTH DASHBOARD: LOGIN / SIGNUP -->
+
 <div id="login-modal" class="fixed inset-0 z-50 overflow-y-auto" style="display:none;background:radial-gradient(circle at 20% 10%, #1e3a5f 0%, #0f172a 55%, #050b16 100%);">
   <div class="min-h-full flex items-center justify-center p-4">
     <div class="w-full max-w-[420px]">
@@ -336,20 +336,20 @@ tailwind.config = {
       </div>
 
       <div class="bg-surface-card border border-surface-border rounded-2xl p-6 shadow-2xl">
-        <!-- Role Tabs -->
+        
         <div class="grid grid-cols-2 gap-1 bg-slate-900/90 border border-surface-border rounded-lg p-1 mb-5 text-xs">
           <button id="auth-role-user-btn" type="button" onclick="switchAuthRole('user')" class="px-3 py-2 rounded-md font-semibold transition-all bg-blue-600 text-white">User</button>
           <button id="auth-role-admin-btn" type="button" onclick="switchAuthRole('admin')" class="px-3 py-2 rounded-md font-semibold transition-all text-slate-400 hover:text-slate-200">Admin</button>
         </div>
 
-        <!-- USER PANEL -->
+        
         <div id="auth-panel-user">
           <div class="grid grid-cols-2 gap-1 bg-slate-900/70 border border-surface-border rounded-lg p-1 mb-4 text-xs">
             <button id="auth-user-login-tab" type="button" onclick="switchAuthMode('login')" class="px-3 py-1.5 rounded-md font-semibold transition-all bg-slate-700 text-white">Login</button>
             <button id="auth-user-signup-tab" type="button" onclick="switchAuthMode('signup')" class="px-3 py-1.5 rounded-md font-semibold transition-all text-slate-400 hover:text-slate-200">Sign Up</button>
           </div>
 
-          <!-- User Login -->
+          
           <div id="auth-user-login-form" class="space-y-3">
             <div>
               <label class="block text-xs text-slate-400 mb-1">Email</label>
@@ -363,7 +363,7 @@ tailwind.config = {
             <p class="text-center text-xs text-slate-400">No account yet? <button type="button" onclick="switchAuthMode('signup')" class="text-blue-400 hover:text-blue-300 font-semibold underline">Sign up</button></p>
           </div>
 
-          <!-- User Signup -->
+          
           <div id="auth-user-signup-form" class="space-y-3 hidden">
             <div>
               <label class="block text-xs text-slate-400 mb-1">Full Name</label>
@@ -386,7 +386,7 @@ tailwind.config = {
           </div>
         </div>
 
-        <!-- ADMIN PANEL (login only, default admin already exists) -->
+        
         <div id="auth-panel-admin" class="hidden space-y-3">
           <div class="bg-amber-950/40 border border-amber-800/50 rounded-lg px-3 py-2 text-[11px] text-amber-300">
             Admin sign up is disabled. Use the default admin account.
@@ -409,7 +409,7 @@ tailwind.config = {
   </div>
 </div>
 
-<!-- TOP BAR -->
+
 <header class="bg-surface-card border-b border-surface-border px-5 py-2.5 flex items-center justify-between sticky top-0 z-40">
   <div class="flex items-center gap-4">
     <div class="flex items-center gap-2.5">
@@ -425,7 +425,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Mode Switcher Tabs -->
+    
     <div class="bg-slate-900/90 border border-surface-border rounded-lg p-0.5 flex items-center text-xs ml-1 sm:ml-3">
       <button id="mode-writer-btn" onclick="switchUIMode('writer')" class="px-3 py-1 rounded-md font-medium transition-all bg-blue-600 text-white shadow-sm flex items-center gap-1.5">
         <span>✍️</span> <span class="hidden sm:inline">Writer Mode</span><span class="sm:hidden">Writer</span>
@@ -437,26 +437,26 @@ tailwind.config = {
   </div>
 
   <div class="flex items-center gap-2.5">
-    <!-- Status Indicator -->
+    
     <div id="sync-status" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/60 border border-surface-border text-xs text-slate-300">
       <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block"></span>
       <span class="font-medium">Sheets Connected</span>
     </div>
 
-    <!-- Primary CTA: Run All -->
+    
     <button onclick="runAllSteps()" id="run-all-btn" class="px-3.5 py-1.5 text-xs bg-blue-600 hover:bg-blue-500 text-white rounded-lg flex items-center gap-1.5 font-bold shadow-md shadow-blue-600/20 transition active:scale-95">
       <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
       <span>Run Pipeline</span>
     </button>
 
-    <!-- Full Article Deliverable Button -->
+    
     <button onclick="viewFullArticleBundle()" id="view-bundle-btn" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 text-purple-200 rounded-lg flex items-center gap-1.5 font-semibold transition" title="Buka dan review artikel lengkap beserta 5 prompt gambar">
       <span>📄</span>
       <span class="hidden sm:inline">Full Article</span>
       <span id="badge-word-count" class="hidden bg-purple-900/80 text-purple-300 text-[10px] px-1.5 py-0.2 rounded font-mono">0w</span>
     </button>
 
-    <!-- Dev Only Controls (visible only in Dev Mode) -->
+    
     <div id="dev-header-actions" class="hidden items-center gap-2">
       <button onclick="toggleTestPanel()" id="test-toggle-btn" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-800/60 rounded-lg flex items-center gap-1.5 font-semibold">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
@@ -472,7 +472,7 @@ tailwind.config = {
       </button>
     </div>
 
-    <!-- Settings & Lock -->
+    
     <button onclick="openHistoryModal()" class="px-2.5 py-1 text-xs bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-700/60 text-indigo-300 rounded-lg font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Riwayat Pembuatan Artikel (Minimal 10 Artikel Terakhir)">
       <span>📜</span>
       <span class="hidden sm:inline">History</span>
@@ -481,7 +481,7 @@ tailwind.config = {
     <button onclick="openSettings()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition" title="API Keys & Settings">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
     </button>
-    <!-- Signed-in user badge -->
+    
     <span id="user-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/70 border border-surface-border text-xs text-slate-300" title="Signed in"></span>
     <button onclick="doLogout()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition" title="Lock session">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
@@ -489,7 +489,7 @@ tailwind.config = {
   </div>
 </header>
 
-<!-- PIPELINE PROGRESS BAR (hidden by default) -->
+
 <div id="pipeline-bar" class="hidden bg-slate-900 border-b border-surface-border px-6 py-2.5 flex items-center gap-4 text-xs z-30">
   <div class="flex items-center gap-2 text-blue-400 font-bold whitespace-nowrap">
     <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping inline-block"></span>
@@ -503,7 +503,7 @@ tailwind.config = {
   <button onclick="cancelPipeline()" class="text-red-400 hover:text-red-300 font-semibold whitespace-nowrap px-2 py-0.5 rounded bg-red-950/40 border border-red-800/50">✕ Cancel</button>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════ WRITER MODE VIEW ═══ -->
+
 <div id="writer-view" class="flex-1 overflow-y-auto p-6 md:p-8 bg-surface space-y-6 max-w-5xl mx-auto w-full">
 <div id="wv-onboarding-tip" class="hidden bg-blue-950/40 border border-blue-700/50 rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-start gap-4">
   <div class="w-9 h-9 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-300 text-base flex-shrink-0">💡</div>
@@ -519,7 +519,7 @@ tailwind.config = {
   <button onclick="dismissOnboardingTip()" class="px-3 py-1.5 text-xs bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold self-start cursor-pointer">Mengerti</button>
 </div>
 
-  <!-- Hero Card: Target Inputs -->
+  
   <div class="bg-surface-card border border-surface-border rounded-2xl p-6 md:p-8 shadow-xl relative overflow-hidden">
     <div class="absolute top-0 right-0 w-80 h-80 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
@@ -586,7 +586,7 @@ tailwind.config = {
         </div>
       </div>
 
-      <!-- Pembuatan Gambar AI Options Bar -->
+      
       <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-purple-950/80 border border-purple-700/60 flex items-center justify-center text-sm shadow-sm">🎨</div>
@@ -648,14 +648,14 @@ tailwind.config = {
     </div>
   </div>
 
-  <!-- Realtime Pipeline Phase Cards -->
+  
   <div class="space-y-3">
     <div class="flex items-center justify-between">
       <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Status Alur 5 Fase Pipeline</h3>
       <span id="wv-global-status" class="text-xs text-slate-400">Siap dieksekusi</span>
     </div>
     <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="wv-phases-grid">
-      <!-- Phase 1 -->
+      
       <div id="wv-phase-0" class="bg-surface-card border border-surface-border rounded-xl p-3.5 transition">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[10px] uppercase font-bold text-blue-400">Fase 1</span>
@@ -664,7 +664,7 @@ tailwind.config = {
         <p class="font-bold text-white text-xs">Riset & Outline</p>
         <p class="text-[11px] text-slate-400 mt-0.5">SERP, Info Gain, Draft</p>
       </div>
-      <!-- Phase 2 -->
+      
       <div id="wv-phase-1" class="bg-surface-card border border-surface-border rounded-xl p-3.5 transition">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[10px] uppercase font-bold text-green-400">Fase 2</span>
@@ -673,7 +673,7 @@ tailwind.config = {
         <p class="font-bold text-white text-xs">Pengayaan & Audit</p>
         <p class="text-[11px] text-slate-400 mt-0.5">Tabel, Kutipan, Gerbang</p>
       </div>
-      <!-- Phase 3 -->
+      
       <div id="wv-phase-2" class="bg-surface-card border border-surface-border rounded-xl p-3.5 transition">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[10px] uppercase font-bold text-purple-400">Fase 3</span>
@@ -682,7 +682,7 @@ tailwind.config = {
         <p class="font-bold text-white text-xs">Aset Visual</p>
         <p class="text-[11px] text-slate-400 mt-0.5">5 Prompt + Teks Alt</p>
       </div>
-      <!-- Phase 4 -->
+      
       <div id="wv-phase-3" class="bg-surface-card border border-surface-border rounded-xl p-3.5 transition">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[10px] uppercase font-bold text-yellow-400">Fase 4</span>
@@ -691,7 +691,7 @@ tailwind.config = {
         <p class="font-bold text-white text-xs">Penyisipan Tautan</p>
         <p class="text-[11px] text-slate-400 mt-0.5">Internal + Sitasi</p>
       </div>
-      <!-- Phase 5 -->
+      
       <div id="wv-phase-4" class="col-span-2 sm:col-span-1 bg-surface-card border border-surface-border rounded-xl p-3.5 transition">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[10px] uppercase font-bold text-orange-400">Fase 5</span>
@@ -703,7 +703,7 @@ tailwind.config = {
     </div>
   </div>
 
-  <!-- Deliverable Card (When Article is ready) -->
+  
   <div id="wv-deliverable-card" class="bg-gradient-to-br from-surface-card to-slate-900 border border-surface-border rounded-2xl p-6 shadow-xl space-y-4">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-surface-border/60 pb-4">
       <div>
@@ -734,7 +734,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Quick Stats Grid -->
+    
     <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
       <div class="bg-slate-950/60 border border-surface-border/50 rounded-lg p-3 text-center">
         <span class="text-[11px] text-slate-400">Total Kata</span>
@@ -760,7 +760,7 @@ tailwind.config = {
     </div>
   </div>
 
-  <!-- AI Generated Images Gallery & Previews Card -->
+  
   <div id="wv-image-gallery-card" class="bg-surface-card border border-surface-border rounded-2xl p-6 shadow-xl space-y-4">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-border/60 pb-4">
       <div>
@@ -786,7 +786,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Gallery Grid -->
+    
     <div id="wv-image-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="col-span-full py-8 text-center text-slate-500 text-xs font-mono bg-slate-950/40 rounded-xl border border-slate-800/60">
         Belum ada gambar yang digenerate. Jalankan pipeline atau klik <strong>[⚡ Generate Images]</strong> setelah Step 3A selesai.
@@ -794,7 +794,7 @@ tailwind.config = {
     </div>
   </div>
 
-  <!-- History Card: Last >= 10 Articles Generated -->
+  
   <div id="wv-history-card" class="bg-surface-card border border-surface-border rounded-2xl p-6 shadow-xl space-y-4">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-border/60 pb-4">
       <div>
@@ -817,17 +817,17 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- History Quick Table / List Container -->
+    
     <div id="wv-history-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
       <div class="text-center py-8 text-slate-500 text-xs font-mono">Belum ada riwayat artikel tersimpan. Jalankan pipeline untuk membuat artikel pertama.</div>
     </div>
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════ DEVELOPER MODE VIEW ═══ -->
+
 <div id="dev-view" class="hidden flex flex-1 overflow-hidden" style="height:calc(100vh - 57px)">
 
-<!-- LEFT SIDEBAR: Step List -->
+
 <aside class="w-56 bg-surface-card border-r border-surface-border flex flex-col overflow-y-auto flex-shrink-0">
   <div class="px-4 py-3 border-b border-surface-border">
     <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Pipeline Steps</p>
@@ -841,11 +841,11 @@ tailwind.config = {
   </div>
 </aside>
 
-<!-- MAIN EDITOR PANEL -->
+
 <main class="flex-1 overflow-y-auto p-5" id="editor-panel">
   <div class="max-w-3xl mx-auto">
 
-    <!-- Step Header -->
+    
     <div class="flex items-start justify-between mb-5">
       <div>
         <div class="flex items-center gap-3 mb-1 flex-wrap">
@@ -875,7 +875,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- TABS -->
+    
     <div class="flex border-b border-surface-border mb-5 gap-1">
       <button class="tab-btn active px-4 py-2 text-sm font-medium rounded-t" onclick="switchTab('core', this)">Core</button>
       <button class="tab-btn px-4 py-2 text-sm font-medium rounded-t text-slate-400" onclick="switchTab('seo', this)">SEO/GEO</button>
@@ -883,7 +883,7 @@ tailwind.config = {
       <button class="tab-btn px-4 py-2 text-sm font-medium rounded-t text-slate-400" onclick="switchTab('advanced', this)">Advanced</button>
     </div>
 
-    <!-- TAB: CORE -->
+    
     <div id="tab-core">
       <div class="grid grid-cols-3 gap-4 mb-5">
         <div>
@@ -997,7 +997,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- TAB: SEO/GEO -->
+    
     <div id="tab-seo" class="hidden">
       <div class="bg-blue-950 border border-blue-800 rounded-lg p-3 mb-4 text-xs text-blue-300">
         <strong>GEO = Generative Engine Optimization</strong> — optimizes to be cited by ChatGPT, Perplexity, Gemini, Copilot.
@@ -1038,7 +1038,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- TAB: QUALITY GATES -->
+    
     <div id="tab-quality" class="hidden">
       <div class="grid grid-cols-2 gap-6">
         <div>
@@ -1065,7 +1065,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- TAB: ADVANCED -->
+    
     <div id="tab-advanced" class="hidden">
       <div class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
@@ -1085,7 +1085,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Dirty bar -->
+    
     <div id="dirty-bar" class="hidden mt-4 p-3 bg-yellow-950 border border-yellow-800 rounded text-xs text-yellow-400 flex items-center justify-between">
       <span>⚠ Unsaved changes</span>
       <button onclick="saveCurrentStep()" class="px-3 py-1 bg-yellow-700 hover:bg-yellow-600 rounded text-yellow-100">Save now</button>
@@ -1094,7 +1094,7 @@ tailwind.config = {
   </div>
 </main>
 
-<!-- ═══════════════════════════════════════════════════════ TEST PANEL ═══ -->
+
 <aside id="test-panel" class="w-96 bg-slate-900 border-l border-surface-border flex flex-col overflow-y-auto flex-shrink-0">
 
   <div class="px-4 py-3 border-b border-surface-border flex items-center justify-between sticky top-0 bg-slate-900 z-10">
@@ -1107,7 +1107,7 @@ tailwind.config = {
 
   <div class="p-4 space-y-4 flex-1">
 
-    <!-- Test Inputs -->
+    
     <div>
       <div class="flex items-center justify-between mb-2">
         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Test Inputs</p>
@@ -1148,7 +1148,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Research Context Inputs -->
+    
     <div>
       <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Research Context</p>
       <div class="space-y-2">
@@ -1163,7 +1163,7 @@ tailwind.config = {
               <button onclick="openResearchModal()" type="button" class="text-[10px] bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm transition cursor-pointer" title="Buka panel inspect data Firecrawl & raw JSON">
                 <span>👁</span> <span>View Results & JSON</span>
               </button>
-              <button onclick="runResearchSearch()" type="button" class="text-[10px] bg-orange-950 hover:bg-orange-900 border border-orange-700/60 text-orange-300 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm transition cursor-pointer">
+              <button onclick="runResearchSearch()" type="button" class="admin-only-tool text-[10px] bg-orange-950 hover:bg-orange-900 border border-orange-700/60 text-orange-300 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm transition cursor-pointer">
                 <span>🔍</span> <span>Search with Firecrawl</span>
               </button>
             </div>
@@ -1185,7 +1185,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Analysis Context Inputs -->
+    
     <div>
       <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Analysis Context</p>
       <div class="space-y-2">
@@ -1204,7 +1204,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Image Context Inputs -->
+    
     <div>
       <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Image Context</p>
       <div class="space-y-2">
@@ -1223,7 +1223,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Publish Context Inputs -->
+    
     <div>
       <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Publish Context</p>
       <div class="space-y-2">
@@ -1246,7 +1246,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Token Budget Limiter -->
+    
     <div class="bg-slate-800 rounded-lg p-3">
       <div class="flex items-center justify-between mb-2">
         <label class="text-xs font-semibold text-slate-300">Token Budget</label>
@@ -1258,22 +1258,22 @@ tailwind.config = {
       <p class="text-xs text-slate-500 mt-1">Cap output to limit cost during testing</p>
     </div>
 
-    <!-- Run Button -->
+    
     <button onclick="runTest()" id="run-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded text-white font-semibold text-sm flex items-center justify-center gap-2">
       <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
       Run This Step
     </button>
 
-    <!-- Running indicator -->
+    
     <div id="test-running" class="hidden flex items-center gap-2 text-xs text-emerald-400">
       <span class="pulse-dot w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
       <span id="running-label">Calling <span id="running-model">gpt-4o</span>...</span>
     </div>
 
-    <!-- RESULTS -->
+    
     <div id="test-results" class="hidden space-y-3">
 
-      <!-- Stats row -->
+      
       <div class="grid grid-cols-3 gap-2" id="test-stats-row">
         <div class="bg-slate-800 rounded p-2 text-center">
           <p class="text-xs text-slate-400">Input tokens</p>
@@ -1289,20 +1289,20 @@ tailwind.config = {
         </div>
       </div>
 
-      <!-- Time + model -->
+      
       <div class="flex items-center justify-between text-xs text-slate-500">
         <span>⏱ <span id="stat-time">—</span>ms</span>
         <span class="cost-chip" id="stat-model-chip">gpt-4o</span>
         <span id="stat-status" class="text-green-400">✓ Success</span>
       </div>
 
-      <!-- Prompt preview (collapsed) -->
+      
       <details class="text-xs">
         <summary class="text-slate-400 cursor-pointer hover:text-slate-300">Show rendered prompt</summary>
         <pre id="rendered-prompt" class="output-box mt-2 text-slate-400 text-xs" style="max-height:150px"></pre>
       </details>
 
-      <!-- Output -->
+      
       <div>
         <div class="flex items-center justify-between mb-1">
           <p class="text-xs font-semibold text-slate-300">Output</p>
@@ -1315,19 +1315,19 @@ tailwind.config = {
         <div id="test-output" class="output-box text-slate-200"></div>
       </div>
 
-      <!-- Word count -->
+      
       <div class="flex gap-3 text-xs text-slate-500">
         <span>Words: <span id="stat-words" class="text-slate-300">—</span></span>
         <span>Chars: <span id="stat-chars" class="text-slate-300">—</span></span>
       </div>
 
-      <!-- JSON parse check (for JSON output steps) -->
+      
       <div id="json-check" class="hidden">
         <div id="json-valid" class="hidden text-xs text-green-400 bg-green-950 border border-green-800 rounded p-2">✓ Valid JSON — keys: <span id="json-keys"></span></div>
         <div id="json-invalid" class="hidden text-xs text-red-400 bg-red-950 border border-red-800 rounded p-2">✗ Invalid JSON — raw output shown above</div>
       </div>
 
-      <!-- Action buttons -->
+      
       <div class="flex gap-2">
         <button onclick="runTest()" class="flex-1 py-1.5 text-xs bg-slate-700 hover:bg-slate-600 rounded text-slate-300">Re-run</button>
         <button onclick="clearResults()" class="px-3 py-1.5 text-xs bg-slate-700 hover:bg-slate-600 rounded text-slate-300">Clear</button>
@@ -1335,7 +1335,7 @@ tailwind.config = {
 
     </div>
 
-    <!-- Error box -->
+    
     <div id="test-error" class="hidden bg-red-950 border border-red-800 rounded p-3 text-xs text-red-300"><span id="test-error-msg"></span></div>
 
   </div>
@@ -1343,11 +1343,11 @@ tailwind.config = {
 
 </div>
 
-<!-- TOAST -->
+
 <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 border border-slate-600 text-white text-sm px-4 py-2.5 rounded shadow-lg hidden z-50 max-w-xs"></div>
 
 
-	<!-- FULL ARTICLE BUNDLE MODAL -->
+	
 	<div id="bundle-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-3 md:p-6">
 	  <div class="bg-surface-card border border-surface-border rounded-2xl flex flex-col w-[1050px] max-w-full max-h-[92vh] overflow-hidden shadow-2xl">
 	    <div class="px-6 py-3.5 border-b border-surface-border flex items-center justify-between bg-slate-900/90">
@@ -1379,7 +1379,7 @@ tailwind.config = {
 			      </div>
 			    </div>
 
-			    <!-- Bundle Modal Navigation Tabs -->
+			    
 			    <div class="flex border-b border-surface-border px-6 bg-slate-900/60 gap-2">
 			      <button id="bundle-tab-btn-reading" onclick="switchBundleTab('reading')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-blue-500 text-blue-400 flex items-center gap-1.5 transition">
 			        <span>📖</span> <span>Tampilan Baca</span>
@@ -1398,32 +1398,32 @@ tailwind.config = {
 			      </button>
 			    </div>
 
-			    <!-- Tab 1: Reading View (Rendered HTML) -->
+			    
 			    <div id="bundle-tab-reading" class="p-6 md:p-8 overflow-y-auto flex-1 bg-slate-950/80">
 			      <div id="bundle-rendered-content" class="max-w-3xl mx-auto"></div>
 			    </div>
 
-			    <!-- Tab 2: Visual Deck -->
+			    
 			    <div id="bundle-tab-visuals" class="hidden p-6 md:p-8 overflow-y-auto flex-1 bg-slate-950/80">
 			      <div id="bundle-visuals-content" class="max-w-4xl mx-auto"></div>
 			    </div>
 
-			    <!-- Tab 3: Markdown Mentah -->
+			    
 			    <div id="bundle-tab-raw" class="hidden p-6 overflow-y-auto flex-1 bg-slate-950/80"><pre id="bundle-content" class="font-mono text-xs text-slate-200 whitespace-pre-wrap leading-relaxed select-all"></pre></div>
 
-		    <!-- Tab 4: Scores & Audit -->
+		    
 		    <div id="bundle-tab-scores" class="hidden p-6 md:p-8 overflow-y-auto flex-1 bg-slate-950/80">
 		      <div id="bundle-scores-content" class="max-w-3xl mx-auto space-y-4"></div>
 		    </div>
 
-		    <!-- Tab 5: Riset Web & Sumber -->
+		    
 		    <div id="bundle-tab-research" class="hidden p-6 md:p-8 overflow-y-auto flex-1 bg-slate-950/80">
 		      <div id="bundle-research-content" class="max-w-4xl mx-auto space-y-4"></div>
 		    </div>
 		  </div>
 		</div>
 
-	<!-- WEB SEARCH LIVE RESEARCH VIEWER MODAL -->
+	
 	<div id="research-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-3 md:p-6">
 	  <div class="bg-surface-card border border-surface-border rounded-2xl flex flex-col w-[1050px] max-w-full max-h-[92vh] overflow-hidden shadow-2xl">
 	    <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between bg-slate-900/95">
@@ -1438,7 +1438,7 @@ tailwind.config = {
 	        </div>
 	      </div>
 	      <div class="flex items-center gap-2">
-	        <button onclick="runResearchSearch()" class="px-3.5 py-1.5 text-xs bg-orange-700 hover:bg-orange-600 rounded-lg text-white font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+	        <button onclick="runResearchSearch()" class="admin-only-tool px-3.5 py-1.5 text-xs bg-orange-700 hover:bg-orange-600 rounded-lg text-white font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
 	          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
 	          <span>Cari Ulang Web</span>
 	        </button>
@@ -1446,7 +1446,7 @@ tailwind.config = {
 	      </div>
 	    </div>
 
-	    <!-- Web search Sub-Tabs -->
+	    
 	    <div class="flex border-b border-surface-border px-6 bg-slate-900/60 gap-2">
 	      <button id="research-tab-btn-sources" onclick="switchResearchTab('sources')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-orange-500 text-orange-400 flex items-center gap-1.5 transition">
 	        <span>🌐</span> <span>Sumber Web Terverifikasi</span>
@@ -1459,7 +1459,7 @@ tailwind.config = {
 	      </button>
 	    </div>
 
-	    <!-- Content Panes -->
+	    
 	    <div id="research-tab-sources" class="p-6 overflow-y-auto flex-1 bg-slate-950/80 space-y-4">
 	      <div id="research-sources-list" class="max-w-4xl mx-auto space-y-3"></div>
 	    </div>
@@ -1480,7 +1480,7 @@ tailwind.config = {
 	  </div>
 	</div>
 
-<!-- SETTINGS MODAL (API Keys) -->
+
 <div id="settings-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center">
   <div class="bg-surface-card border border-surface-border rounded-xl p-6 w-[480px] max-w-full mx-4">
     <div class="flex items-center justify-between mb-5">
@@ -1547,7 +1547,7 @@ tailwind.config = {
   </div>
 </div>
 
-<!-- ARTICLE HISTORY MODAL -->
+
 <div id="history-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-3 md:p-6">
   <div class="bg-surface-card border border-surface-border rounded-2xl flex flex-col w-[1000px] max-w-full max-h-[90vh] overflow-hidden shadow-2xl">
     <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between bg-slate-900/90">
@@ -1566,7 +1566,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Search & Filter Bar -->
+    
     <div class="px-6 py-3 border-b border-surface-border bg-slate-900/50 flex flex-col sm:flex-row items-center justify-between gap-3">
       <div class="relative w-full sm:w-80">
         <input type="text" id="history-search-input" oninput="filterHistoryList()" placeholder="Cari keyword atau judul..." class="w-full bg-surface-input border border-surface-border rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 outline-none">
@@ -1577,7 +1577,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Modal History List Container -->
+    
     <div id="modal-history-table-container" class="p-6 overflow-y-auto flex-1 bg-slate-950/70">
       <div id="modal-history-empty" class="text-center py-16 text-slate-500 text-sm font-mono">
         Belum ada riwayat artikel tersimpan.
@@ -1587,7 +1587,7 @@ tailwind.config = {
   </div>
 </div>
 
-<!-- IMAGE PREVIEW LIGHTBOX MODAL -->
+
 <div id="image-lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 md:p-6" onclick="if(event.target===this)closeImageLightbox()">
   <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl relative">
     <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/90">
@@ -1947,6 +1947,23 @@ function applyAuthUI(session) {
     document.querySelectorAll('button[onclick="openSettings()"]').forEach(btn => {
       btn.style.display = isAdmin ? '' : 'none';
     });
+    // G-1/G-2: internal tools (paid web research, raw JSON, step outputs) are admin only.
+    document.querySelectorAll('.admin-only-tool').forEach(el => {
+      el.style.display = isAdmin ? '' : 'none';
+    });
+    ['research-tab-btn-synthesis', 'research-tab-btn-raw'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = isAdmin ? '' : 'none';
+    });
+    if (!isAdmin) {
+      ['research-tab-synthesis', 'research-tab-raw'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      if (typeof currentResearchTab === 'string' && currentResearchTab !== 'sources') {
+        try { switchResearchTab('sources'); } catch (e) {}
+      }
+    }
   }
 }
 
@@ -2991,6 +3008,17 @@ function buildCostMarkdownSection(summary) {
   return md;
 }
 
+// G-3: fact-check token and USD usage is admin only.
+function renderFactCheckUsageCard(summary) {
+  if (!canSeeCosts() || !summary) return '';
+  return \`
+          <div class="bg-slate-900 border border-purple-800/60 rounded-xl p-4 text-center">
+            <span class="text-xs text-purple-300">Pemakaian Fact-Check</span>
+            <p class="text-xl font-extrabold text-purple-400 mt-1">\${summary.jevTotalTokens.toLocaleString()} <span class="text-xs font-normal text-purple-300">/ \${summary.jevLimit.toLocaleString()}</span></p>
+            <p class="text-xs font-mono text-amber-300 mt-0.5">\${formatUSD(summary.jevCostUsd)} USD</p>
+          </div>\`;
+}
+
 function buildCostBreakdownHTML(summary) {
   if (!canSeeCosts()) return '';
   const s = summary || getArticleCostSummary();
@@ -3415,19 +3443,23 @@ function recordStepError(scope, stepId, err) {
 }
 
 function renderErrorHistoryCard(item) {
+  // G-4: the developer log (step, scope, stack) is admin only.
+  const isAdmin = isAdminSession();
   return \`
         <div class="bg-rose-950/40 border border-rose-700/50 rounded-xl p-3.5 flex flex-col gap-2">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-[10px] font-bold text-rose-200 bg-rose-900/80 px-2 py-0.5 rounded border border-rose-600/50">ERROR</span>
             <span class="text-[10px] font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">\${escapeHtml(item.dateStr)}</span>
-            <span class="text-[10px] font-bold text-slate-200">Step \${escapeHtml(item.step || '-')}</span>
+            \${isAdmin ? \`<span class="text-[10px] font-bold text-slate-200">Step \${escapeHtml(item.step || '-')}</span>\` : ''}
             <span class="text-[10px] text-slate-400 font-mono truncate">\${escapeHtml(item.keyword)}</span>
           </div>
           <p class="text-xs text-rose-200">\${escapeHtml(item.error_message || 'Error')}</p>
-          <details class="text-[11px] text-slate-300">
+          \${isAdmin
+            ? \`<details class="text-[11px] text-slate-300">
             <summary class="cursor-pointer font-semibold text-slate-400">Error log (developer)</summary>
             <pre class="mt-2 whitespace-pre-wrap break-words bg-slate-950/80 border border-slate-800 rounded-lg p-2 font-mono text-[10px] text-slate-300">\${escapeHtml(item.error_log || '')}</pre>
-          </details>
+          </details>\`
+            : '<p class="text-[11px] text-slate-400">Bila masalah ini berulang, hubungi admin.</p>'}
           <div class="flex justify-end">
             <button onclick="deleteArticleFromHistory('\${item.id}')" class="px-2 py-1 text-xs bg-slate-900 hover:bg-rose-950/80 text-slate-400 hover:text-rose-300 border border-slate-800 hover:border-rose-700/50 rounded-lg transition cursor-pointer" title="Hapus dari riwayat">
               <span>🗑️</span>
@@ -5589,6 +5621,8 @@ async function runTest() {
 }
 
 async function runResearchSearch() {
+  // G-1: manual web research costs money, so it stays admin-only.
+  if (!isAdminSession()) { showToast('⚠ Riset web manual hanya untuk admin', 'warning'); return; }
   const kw = (document.getElementById('ti-keyword') ? document.getElementById('ti-keyword').value.trim() : '') ||
              (document.getElementById('wv-keyword') ? document.getElementById('wv-keyword').value.trim() : '');
   if (!kw) {
@@ -7016,11 +7050,7 @@ function viewFullArticleBundle() {
             <span class="text-xs text-slate-400">Skor Keseluruhan</span>
             <p class="text-2xl font-extrabold text-purple-400 mt-1">\${evalData.overall_score || 0} / 100</p>
           </div>
-          <div class="bg-slate-900 border border-purple-800/60 rounded-xl p-4 text-center">
-            <span class="text-xs text-purple-300">Pemakaian Fact-Check</span>
-            <p class="text-xl font-extrabold text-purple-400 mt-1">\${costSummaryForTab.jevTotalTokens.toLocaleString()} <span class="text-xs font-normal text-purple-300">/ \${costSummaryForTab.jevLimit.toLocaleString()}</span></p>
-            <p class="text-xs font-mono text-amber-300 mt-0.5">\${formatUSD(costSummaryForTab.jevCostUsd)} USD</p>
-          </div>
+          \${renderFactCheckUsageCard(costSummaryForTab)}
         </div>
         \${qfoData ? renderQfoReadinessHTML(qfoData) : ''}
         <div class="bg-slate-900 border border-surface-border rounded-xl p-5 space-y-3">
@@ -7991,7 +8021,7 @@ function buildResearchSourcesHTML() {
         <span class="text-3xl">🔍</span>
         <h4 class="text-base font-bold text-white mt-3">Belum Ada Data Riset Web</h4>
         <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">Klik tombol <strong>"Cari Web"</strong> di atas atau jalankan pipeline untuk mengambil hasil pencarian web live.</p>
-        <button onclick="runResearchSearch()" class="mt-4 px-4 py-2 bg-orange-700 hover:bg-orange-600 text-white text-xs font-semibold rounded-lg shadow inline-flex items-center gap-1.5 transition cursor-pointer">
+        <button onclick="runResearchSearch()" class="admin-only-tool mt-4 px-4 py-2 bg-orange-700 hover:bg-orange-600 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition cursor-pointer">
           <span>🔍</span> <span>Cari Web Sekarang</span>
         </button>
       </div>
@@ -8055,7 +8085,9 @@ function renderResearchModal() {
 
   // Synthesis tab
   const synthEl = document.getElementById('research-synthesis-content');
-  if (synthEl) {
+  if (synthEl && !isAdminSession()) {
+    synthEl.innerHTML = '<p class="text-xs text-slate-400">Ringkasan riset hanya tersedia untuk admin.</p>';
+  } else if (synthEl) {
     const s1A = stepOutputs['1A'];
     const s1B = stepOutputs['1B'];
     synthEl.innerHTML = \`
@@ -8078,15 +8110,20 @@ function renderResearchModal() {
     \`;
   }
 
-  // Raw JSON tab
+  // Raw JSON tab (admin only)
   const rawEl = document.getElementById('research-raw-json');
   if (rawEl) {
-    const rawData = stepOutputs['raw_firecrawl'] || JSON.stringify(sources, null, 2) || '[]';
-    rawEl.textContent = rawData;
+    if (!isAdminSession()) {
+      rawEl.textContent = 'Data mentah hanya tersedia untuk admin.';
+    } else {
+      const rawData = stepOutputs['raw_firecrawl'] || JSON.stringify(sources, null, 2) || '[]';
+      rawEl.textContent = rawData;
+    }
   }
 }
 
 function copyRawResearchJson() {
+  if (!isAdminSession()) { showToast('⚠ Data mentah hanya untuk admin', 'warning'); return; }
   const sources = getResearchSourcesList();
   const rawData = stepOutputs['raw_firecrawl'] || JSON.stringify(sources, null, 2);
   navigator.clipboard.writeText(rawData).then(() => {

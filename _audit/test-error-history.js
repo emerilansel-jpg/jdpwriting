@@ -51,10 +51,15 @@ const errCount = hist.filter(h => h.type === 'error').length;
 check(errCount <= 5, 'error entries capped at 5 (got ' + errCount + ')');
 check(hist.some(h => h.id === 'art_1'), 'article entry is kept alongside error entries');
 
-// 3. UI renders error cards with escaped log.
+// 3. UI renders error cards: writer sees a short message, admin sees the developer log.
 const card = sandbox.renderErrorHistoryCard({ id: 'err_1', dateStr: 'now', step: '1E', keyword: 'k', error_message: '<b>bad</b>', error_log: 'line1\nline2' });
-check(card.includes('ERROR') && card.includes('Error log (developer)'), 'error card shows badge and log details');
+check(card.includes('ERROR') && !card.includes('Error log (developer)') && card.includes('hubungi admin'), 'writer error card hides the developer log');
+check(!card.includes('Step 1E'), 'writer error card hides the internal step id');
 check(card.includes('&lt;b&gt;bad&lt;/b&gt;') && !card.includes('<b>bad</b>'), 'error card escapes HTML');
+store['jdp_auth_session_v1'] = JSON.stringify({ role: 'admin', email: 'admin@jdpwriter.com', name: 'Admin', token: 't', expiresAt: Date.now() + 3600000 });
+const adminCard = sandbox.renderErrorHistoryCard({ id: 'err_1', dateStr: 'now', step: '1E', keyword: 'k', error_message: 'bad', error_log: 'line1\nline2' });
+check(adminCard.includes('Error log (developer)') && adminCard.includes('line1') && adminCard.includes('Step 1E'), 'admin error card shows step and developer log');
+delete store['jdp_auth_session_v1'];
 
 // 4. Deliverable modal research tab handler matches the tab key.
 check(html.includes("id=\"bundle-tab-btn-research\" onclick=\"switchBundleTab('research')\""), 'bundle research tab uses switchBundleTab(research)');

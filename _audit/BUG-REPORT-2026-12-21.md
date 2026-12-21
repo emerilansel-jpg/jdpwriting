@@ -60,7 +60,21 @@ Checked on `https://jdpwriter.com` in a real browser, logged in as `admin@jdpwri
 
 Console during the check: no page errors. Only the Tailwind CDN production warning.
 
-## 5. Money notes
+## 6. P1 gating — 2026-12-21 (SELESAI)
+
+| ID | Fix | Bukti |
+|---|---|---|
+| G-1 | `runResearchSearch()` sekarang menolak non-admin (toast "Riset web manual hanya untuk admin"). Ketiga tombolnya diberi class `admin-only-tool` dan disembunyikan `applyAuthUI` | Cek sebagai user biasa: 0 tombol riset terlihat, 0 request riset terkirim |
+| G-2 | Tombol dan panel tab **Sintesis SERP & Info Gain** dan **JSON Riset Mentah** disembunyikan untuk non-admin. Isinya juga tidak dirender: "Ringkasan riset hanya tersedia untuk admin." / "Data mentah hanya tersedia untuk admin." `copyRawResearchJson()` dijaga | Cek sebagai user biasa: hanya tab **Sumber Web Terverifikasi** yang tampil |
+| G-3 | Kartu token + USD fact-check dipindah ke `renderFactCheckUsageCard()` yang dijaga `canSeeCosts()` | Cek sebagai user biasa: tab skor tanpa kartu fact-check dan tanpa USD |
+| G-4 | Log error developer hanya untuk admin. Writer melihat pesan singkat "Bila masalah ini berulang, hubungi admin." dan tanpa id step internal | Cek sebagai user biasa: kartu error tanpa step dan tanpa log |
+| — | Komentar HTML dihapus saat build (`stripHtmlComments` di `scripts/build-worker.js`), hanya di luar blok `<script>` | HTML yang disajikan: **0 komentar**. 5 sisa `<!--` hanya teks prompt di dalam JS |
+
+Test: `_audit/test-p1-gating.js` 17/17 PASS; `_audit/test-error-history.js` 13/13 PASS (diperbarui: writer vs admin).
+
+**Masih terbuka:** G-6 — markup Developer Mode masih ada di DOM untuk semua user (tersembunyi, tapi bisa dibaca). Perlu shell per-role dari Worker.
+
+## 7. Money notes
 
 - This session spent **$0**: no live pipeline run, no Firecrawl search, no image generation.
 - Remaining spend risk is at runtime, not from this change: the browser calls the LLM + search + image APIs directly. See FR-04 and FR-05.
