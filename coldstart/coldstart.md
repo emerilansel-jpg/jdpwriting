@@ -921,3 +921,26 @@ Pengujian end-to-end 3 keyword niche berbeda dengan Firecrawl Live Search API & 
 - **Build/QA:** `node scripts/build-worker.js` OK (438708); `node --check worker-deploy/worker.js` PASS; `node scripts/qa-pipeline-tool.js` PASS 9/9.
 - **Issues:** E2E script initially failed due DOM stub missing `style.setProperty`; fixed in `scripts/e2e-qa-one-article.js`. This was test harness, not pipeline runtime.
 - **Next:** If needed, run the same flow in real browser UI for full UX verification; consider adding CI smoke that validates 2J=x-jev policy.
+
+---
+
+## 📌 TL;DR — Sesi 2026-12-21 (White-label UI + Audit-Fix)
+
+**Tugas:** baca coldstart + feedback; buat bug report/feature request; optimasi sampai tidak ada bug; hemat biaya; hilangkan footprint vendor (Firecrawl, MiMo, mimo-jev, PesatRouter) dari UI customer. Developer Mode + Settings (admin-only) tetap memakai nama asli.
+
+**Bug report:** `_audit/BUG-REPORT-2026-12-21.md` (F-01..F-07 fixed, FR-01..FR-07 manual/decision).
+
+**Fix (`admin-ui.html`):**
+- F-01: badge & label Writer Mode dinetralkan ("Hasil Riset Web", "Web Search", "AI Engine aktif", "AI Engine", "AI Visuals").
+- F-02: Deliverable modal & Firecrawl viewer modal ("Web Research & Sources", "Raw Research JSON", "Web Research API", "Fact-Check Engine", "AI Image Engine").
+- F-03: bundle Markdown (metadata + cost breakdown) bebas nama vendor.
+- F-04: toast (kuota AI engine, riset web, AI Engine).
+- F-05: "SOP SF Academy 3.8" → "Editorial Standard 3.8".
+- F-06: badge engine duplikat → chip "24-Step Pipeline".
+- F-07: title/aria badge biaya & status.
+
+**QA (lokal, tanpa panggilan API berbayar / $0):** `node --check` inline script OK; duplicate DOM id 0; handler onclick 0 hilang (`_audit/audit-onclick-refs.js`); `scripts/test-cost-usd-breakdown.js` 7/7 PASS; `_audit/test-3abc-incomplete-qa.js` PASS; `scripts/test-speed-quality-qa.js` 12/12 PASS; `_audit/test-2h-verbatim-quote.js` PASS; `_audit/test-2e-faq-h3.js` PASS; `scripts/test-qfo-readiness.js` 10/10 PASS; `_audit/test-auth-d1.js` 20/20 PASS; `_audit/test-history-quota.js` PASS; `scripts/test-ui-fixes.js` PASS; worker build OK (521746 bytes) + `_audit/verify-worker-embedded.js` EMBEDDED MAIN SCRIPT OK.
+
+**Status:** belum di-deploy, belum di-commit. Menunggu keputusan user.
+
+**Next (manual, lihat FR di bug report):** sembunyikan biaya USD per artikel dari customer (FR-01), rename id/identifier yang terlihat di view-source (FR-02), proxy API lewat Worker (FR-04), quota per user (FR-05).

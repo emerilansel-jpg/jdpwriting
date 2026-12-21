@@ -79,7 +79,7 @@ assert(script.includes("buildFallbackInfographicPrompt(kw3b, art3b)"), '3B guard
 console.log('7. showResults guards wired: PASS');
 
 // 8. 2J fallback label reports missing mimo-jev clearly
-assert(script.includes("fallback (mimo-jev not used)"), 'bundle must explain 0/4000 mimo-jev fallback instead of hiding it');
+assert(script.includes("fallback (fact-check model not used)"), 'bundle must explain 0/4000 fact-check fallback instead of hiding it');
 console.log('8. 2J fallback label: PASS');
 
 // 9. Balance warning must survive final pipeline toast (not overwritten by generic "cek step gagal")

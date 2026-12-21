@@ -1,0 +1,47 @@
+# Bug Report & Feature Requests — jdpwriter.com (2026-12-21)
+
+Audit method: static audit of `admin-ui.html` (8109 lines) + `worker-deploy/worker.js`, local tests only.
+**No live LLM, web-search or image call was made in this session** (cost = $0). All checks are local.
+
+Scope of this session: (1) remove vendor footprints from customer-facing (Writer Mode) UI, (2) fix bugs found by static audit, (3) list remaining items as feature requests.
+
+---
+
+## 1. Findings — fixed in this session
+
+| ID | Severity | Finding | Fix |
+|---|---|---|---|
+| F-01 | High | Writer Mode (customer-facing) showed vendor names: "Hasil Firecrawl", "Web Search: Firecrawl", "mimo-flash default · 2J=mimo-jev", "MiMo Flash + mimo-jev (2J)", "PesatRouter" tags, "PesatRouter Visuals" | Renamed to neutral copy: "Hasil Riset Web", "Web Search", "AI Engine aktif", "24-Step Pipeline", "AI Engine", "AI Visuals" |
+| F-02 | High | Deliverable modal (customer download) leaked vendors: tab "Firecrawl Research & Sources", "Raw Firecrawl JSON", "Unmodified Firecrawl API Response", cost table cells "Pesat Flash & Lite", "mimo-jev (Step 2J)", "Firecrawl Search API", "PesatRouter Images API" | Renamed to "Web Research & Sources", "Raw Research JSON", "Web Research API", "Fact-Check Engine", "AI Image Engine" |
+| F-03 | High | Downloaded article bundle (Markdown) leaked vendors: metadata `mimo-jev`, "Firecrawl Search", headings "(PesatRouter)", "Detail Panggilan Firecrawl Search", "mimo-jev Fact Check Usage" | Renamed to `fact-check engine`, "Web Research", "AI Image Engine", "Fact Check Usage" |
+| F-04 | Medium | Writer Mode toasts leaked vendors: "Token MiMo habis — Isi saldo MiMo atau ganti key di Settings", "Firecrawl menemukan ...", "PesatRouter: Men-generate ..." | Neutral copy: "Kuota AI engine habis — hubungi admin", "Riset web menemukan ...", "AI Engine: Men-generate ..." |
+| F-05 | Medium | Internal method name "SOP SF Academy 3.8" shown to customers in Writer Mode hero | Replaced with "Editorial Standard 3.8" |
+| F-06 | Low | Duplicate engine status badge in Writer Mode (static "MiMo Flash + mimo-jev (2J)" next to the live-updating 2J badge) | Static badge turned into a "24-Step Pipeline" chip |
+| F-07 | Low | Static title/aria copy on cost badge and state badge still named vendors | Neutral titles |
+
+Tests updated (label-only, same assertions): `scripts/test-cost-usd-breakdown.js`, `_audit/test-3abc-incomplete-qa.js`.
+
+## 2. Audit checks that passed (no bug)
+
+- Duplicate DOM `id` check: **0 duplicates**.
+- Inline script parse (`node --check`): **OK**.
+- Inline `onclick`/`onchange`/`oninput` handler references: **0 missing functions** (`_audit/audit-onclick-refs.js`).
+- Double-run guard: `pipelineRunning` flag blocks a second pipeline run (no double spend on double click).
+- Non-admin users cannot open Settings or Developer Mode (`applyAuthUI`, `openSettings` guard).
+
+## 3. Feature requests (manual / needs a decision — NOT built)
+
+| ID | Priority | Request | Why |
+|---|---|---|---|
+| FR-01 | High | **Hide per-article USD cost from customers** (or show "credits" instead) | Writer Mode shows `Cost: $0.1362 USD` with a full cost table. For a public product this exposes unit economics and margin. Keep the real USD table only for admin/dev. |
+| FR-02 | High | **Rename DOM ids / JS identifiers exposed in view-source** (`wv-pesat-jev-badge`, `firecrawl-modal`, `bundle-tab-firecrawl`, `key-mimo`, ...) | Copy is neutral now, but a customer who opens DevTools still sees the names. Needs a coordinated rename (HTML + JS + tests). |
+| FR-03 | Medium | **Neutralize `admin-ui.html` HTML comments** | Comments like `<!-- PESAT-X-JEV TESTING TOKEN LIMITER -->` are visible in view-source. |
+| FR-04 | Medium | **Remove API provider hints from network requests visible to customers** (worker proxy instead of direct browser calls) | The browser currently calls provider hosts directly; DevTools shows the host. A Worker proxy hides it and also protects keys. |
+| FR-05 | Medium | **Per-user run quota / cost cap** before public launch | One run costs real money. Add a server-side limit per account per day. |
+| FR-06 | Low | **Writer Mode language consistency** | English and Indonesian strings are mixed ("Scores & Cost (USD)", "Copy Article Only", "Hasil Riset Web"). Pick one language per locale. |
+| FR-07 | Low | **First-run onboarding tip** in Writer Mode | Explains keyword → internal links → run in 3 steps. |
+
+## 4. Money notes
+
+- This session spent **$0**: no live pipeline run, no Firecrawl search, no image generation.
+- Remaining spend risk is at runtime, not from this change: the browser calls the LLM + search + image APIs directly. See FR-04 and FR-05.

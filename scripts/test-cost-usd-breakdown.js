@@ -207,12 +207,12 @@ console.log('4. Live UI Badges, Deliverable Card & Sidebar Cost Sync: ✅ PASS')
 // agar hasActiveArticleOutput() guard aktif saat getArticleCostSummary() dipanggil.
 
 const bundleMd = sandbox.buildFullArticleBundle();
-assert(bundleMd.includes('> **Fact-Check (Step 2J):** `mimo-jev` (In: 2,400 + Out: 800 = 3,200 / 4,000 tokens — $0.0017 USD - budget cap/fallback)'), 'Markdown metadata box must include detailed mimo-jev input/output/USD');
-assert(bundleMd.includes('> **Total Cost / Article:** **$0.1362 USD** (LLM: $0.0062 | Firecrawl Search: $0.0100 | AI Images: $0.1200)'), 'Markdown metadata box must include Total Cost / Article');
+assert(bundleMd.includes('> **Fact-Check (Step 2J):** `fact-check engine` (In: 2,400 + Out: 800 = 3,200 / 4,000 tokens — $0.0017 USD - budget cap/fallback)'), 'Markdown metadata box must include detailed fact-check input/output/USD');
+assert(bundleMd.includes('> **Total Cost / Article:** **$0.1362 USD** (LLM: $0.0062 | Web Research: $0.0100 | AI Images: $0.1200)'), 'Markdown metadata box must include Total Cost / Article');
 assert(bundleMd.includes('## 💵 Cost Breakdown (USD per Article)'), 'Markdown output must include dedicated Cost Breakdown section');
 assert(bundleMd.includes('### Ringkasan Komposisi Biaya'), 'Markdown output must include component summary table');
-assert(bundleMd.includes('### Detail Panggilan Firecrawl Search'), 'Markdown output must include Firecrawl query breakdown table');
-assert(bundleMd.includes('### Detail Generasi Gambar AI (PesatRouter)'), 'Markdown output must include AI Image generation breakdown table');
+assert(bundleMd.includes('### Detail Panggilan Web Research'), 'Markdown output must include web research query breakdown table');
+assert(bundleMd.includes('### Detail Generasi Gambar AI (AI Image Engine)'), 'Markdown output must include AI Image generation breakdown table');
 assert(bundleMd.includes('| **GRAND TOTAL** | **1 Artikel Lengkap Siap Publish** | **$0.1362 USD** |'), 'Markdown summary table must show GRAND TOTAL USD');
 
 // Verify viewFullArticleBundle populates Tab 1, Tab 3 (#bundle-content), Tab 4 (#bundle-scores-content)

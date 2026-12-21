@@ -409,21 +409,21 @@ tailwind.config = {
         <p class="text-xs text-slate-400 mt-1">Masukkan kata kunci dan tautan internal. Pipeline 24-step akan menghasilkan artikel lengkap ~2.500 kata, 5 prompt gambar, dan skor SEO/GEO.</p>
       </div>
       <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-        <button onclick="openFirecrawlModal()" class="px-3 py-1 bg-orange-950/70 hover:bg-orange-900 border border-orange-700/60 text-orange-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Lihat hasil pencarian web live Firecrawl">
+        <button onclick="openFirecrawlModal()" class="px-3 py-1 bg-orange-950/70 hover:bg-orange-900 border border-orange-700/60 text-orange-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Lihat hasil riset web live">
           <span>🔍</span>
-          <span>Hasil Firecrawl</span>
+          <span>Hasil Riset Web</span>
           <span id="wv-fc-badge" class="text-[10px] text-orange-300 bg-orange-900/80 px-1.5 py-0.5 rounded border border-orange-600/40 hidden">0 live</span>
         </button>
-        <button onclick="openSettings()" class="px-3 py-1 bg-orange-950/60 hover:bg-orange-900/60 border border-orange-700/50 text-orange-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Atur API key pencarian web live (Firecrawl multi-key + Tavily fallback)">
+        <button onclick="openSettings()" class="px-3 py-1 bg-orange-950/60 hover:bg-orange-900/60 border border-orange-700/50 text-orange-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Atur API key pencarian web live">
           <span class="w-2 h-2 rounded-full bg-orange-400 inline-block animate-pulse"></span>
-          <span>Web Search: Firecrawl</span>
+          <span>Web Search</span>
           <span id="wv-search-keys-badge" class="text-[10px] text-orange-400 bg-orange-900/70 px-1.5 py-0.5 rounded border border-orange-600/40">keys</span>
         </button>
-        <span id="wv-pesat-jev-badge" class="px-3 py-1 bg-purple-950/60 border border-purple-700/50 text-purple-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm" title="Text steps default mimo-flash (mimo-v2.6-flash); Step 2J fact-check pakai mimo-jev (mimo-v2.6-pro)">
+        <span id="wv-pesat-jev-badge" class="px-3 py-1 bg-purple-950/60 border border-purple-700/50 text-purple-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm" title="Step teks memakai AI writer utama; Step 2J memakai model fact-check khusus">
           <span class="w-2 h-2 rounded-full bg-purple-400 inline-block animate-pulse"></span>
-          <span>mimo-flash default · 2J=mimo-jev</span>
+          <span>AI Engine aktif</span>
         </span>
-        <button id="wv-article-cost-badge" onclick="viewFullArticleBundle();switchBundleTab('scores');" class="px-3 py-1 bg-amber-950/70 hover:bg-amber-900 border border-amber-700/60 text-amber-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Klik untuk lihat rincian biaya USD per artikel (LLM + Firecrawl + Gambar)">
+        <button id="wv-article-cost-badge" onclick="viewFullArticleBundle();switchBundleTab('scores');" class="px-3 py-1 bg-amber-950/70 hover:bg-amber-900 border border-amber-700/60 text-amber-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Klik untuk lihat rincian biaya USD per artikel (LLM + Riset Web + Gambar)">
           <span>💵</span>
           <span>Cost: $0.0000 USD</span>
         </button>
@@ -433,7 +433,7 @@ tailwind.config = {
           <span id="wv-history-badge" class="text-[10px] text-indigo-200 bg-indigo-900/90 px-1.5 py-0.5 rounded border border-indigo-500/40">0</span>
         </button>
         <span class="px-3 py-1 bg-emerald-950/60 border border-emerald-700/50 text-emerald-400 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> MiMo Flash + mimo-jev (2J)
+          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> 24-Step Pipeline
         </span>
       </div>
     </div>
@@ -462,14 +462,14 @@ tailwind.config = {
         </div>
       </div>
 
-      <!-- AI Image Generation Options Bar (PesatRouter) -->
+      <!-- AI Image Generation Options Bar -->
       <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-purple-950/80 border border-purple-700/60 flex items-center justify-center text-sm shadow-sm">🎨</div>
           <div>
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold text-white uppercase tracking-wider">AI Image Generation</span>
-              <span class="text-[10px] bg-purple-900/60 text-purple-300 border border-purple-700/50 px-1.5 py-0.5 rounded font-mono font-bold">PesatRouter</span>
+              <span class="text-[10px] bg-purple-900/60 text-purple-300 border border-purple-700/50 px-1.5 py-0.5 rounded font-mono font-bold">AI Engine</span>
             </div>
             <p class="text-[11px] text-slate-400">Otomatis dibuat bersamaan saat klik <strong>Mulai Pipeline Sekarang</strong> (atau klik [⚡ Generate Images] untuk generate manual).</p>
           </div>
@@ -504,7 +504,7 @@ tailwind.config = {
         <div class="flex items-center gap-4 text-xs text-slate-400 flex-wrap">
           <span class="flex items-center gap-1.5">
             <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            SOP SF Academy 3.8
+            Editorial Standard 3.8
           </span>
           <span class="flex items-center gap-1.5">
             <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -641,13 +641,13 @@ tailwind.config = {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-border/60 pb-4">
       <div>
         <div class="flex items-center gap-2 mb-1">
-          <span class="px-2 py-0.5 rounded bg-purple-950/80 text-purple-300 text-xs font-bold border border-purple-700/50">PesatRouter Visuals</span>
+          <span class="px-2 py-0.5 rounded bg-purple-950/80 text-purple-300 text-xs font-bold border border-purple-700/50">AI Visuals</span>
           <span id="wv-images-status-badge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700">0 gambar siap</span>
         </div>
         <h3 class="text-lg font-bold text-white flex items-center gap-2">
           <span>🎨</span> <span>Galeri & Preview Gambar AI</span>
         </h3>
-        <p class="text-xs text-slate-400 mt-0.5">Gambar dibuat otomatis oleh PesatRouter berdasarkan prompt Step 3A & 3B. Unduh terpisah per gambar atau batch sekaligus (.zip).</p>
+        <p class="text-xs text-slate-400 mt-0.5">Gambar dibuat otomatis oleh AI image engine berdasarkan prompt Step 3A & 3B. Unduh terpisah per gambar atau batch sekaligus (.zip).</p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
         <button onclick="downloadAllImagesZip()" class="px-3 py-1.5 text-xs bg-purple-700 hover:bg-purple-600 rounded-lg text-white font-semibold flex items-center gap-1.5 shadow transition cursor-pointer" title="Unduh semua gambar sekaligus dalam file ZIP">
@@ -1270,7 +1270,7 @@ tailwind.config = {
 			        <span>📊</span> <span>Scores & Cost (USD)</span>
 			      </button>
 			      <button id="bundle-tab-btn-firecrawl" onclick="switchBundleTab('firecrawl')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
-			        <span>🔍</span> <span>Firecrawl Research & Sources</span>
+			        <span>🔍</span> <span>Web Research & Sources</span>
 			      </button>
 			    </div>
 
@@ -1292,7 +1292,7 @@ tailwind.config = {
 		      <div id="bundle-scores-content" class="max-w-3xl mx-auto space-y-4"></div>
 		    </div>
 
-		    <!-- Tab 5: Firecrawl Research & Sources -->
+		    <!-- Tab 5: Web Research & Sources -->
 		    <div id="bundle-tab-firecrawl" class="hidden p-6 md:p-8 overflow-y-auto flex-1 bg-slate-950/80">
 		      <div id="bundle-firecrawl-content" class="max-w-4xl mx-auto space-y-4"></div>
 		    </div>
@@ -1307,10 +1307,10 @@ tailwind.config = {
 	        <span class="w-8 h-8 rounded-lg bg-orange-950/80 border border-orange-700/60 flex items-center justify-center text-orange-400 font-bold text-sm">🔍</span>
 	        <div>
 	          <h2 class="font-bold text-white text-base flex items-center gap-2">
-	            <span>Firecrawl Live Web Research & SERP Intelligence</span>
+	            <span>Live Web Research & SERP Intelligence</span>
 	            <span id="fc-modal-count-badge" class="text-[11px] font-mono bg-orange-900/60 text-orange-300 border border-orange-700/50 px-2 py-0.5 rounded-full">0 Sources</span>
 	          </h2>
-	          <p class="text-xs text-slate-400">Data live web murni dari Firecrawl API — diolah menjadi SERP analysis & information gain faktual tanpa data diubah.</p>
+	          <p class="text-xs text-slate-400">Data live web murni dari web research API — diolah menjadi SERP analysis & information gain faktual tanpa data diubah.</p>
 	        </div>
 	      </div>
 	      <div class="flex items-center gap-2">
@@ -1331,7 +1331,7 @@ tailwind.config = {
 	        <span>📊</span> <span>SERP & Info Gain Synthesis</span>
 	      </button>
 	      <button id="fc-tab-btn-raw" onclick="switchFirecrawlTab('raw')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
-	        <span>📦</span> <span>Raw Firecrawl JSON (Verbatim)</span>
+	        <span>📦</span> <span>Raw Research JSON (Verbatim)</span>
 	      </button>
 	    </div>
 
@@ -1345,7 +1345,7 @@ tailwind.config = {
 	    <div id="fc-tab-raw" class="hidden p-6 overflow-y-auto flex-1 bg-slate-950/80">
 	      <div class="max-w-4xl mx-auto">
 	        <div class="flex justify-between items-center mb-3">
-	          <span class="text-xs text-slate-400 font-mono">Unmodified Firecrawl API Response</span>
+	          <span class="text-xs text-slate-400 font-mono">Unmodified Research API Response</span>
 	          <button onclick="copyRawFirecrawlJson()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded border border-slate-700 flex items-center gap-1 cursor-pointer">
 	            <span>📋</span> <span>Copy JSON</span>
 	          </button>
@@ -2788,21 +2788,21 @@ function buildCostMarkdownSection(summary) {
   md += '## 💵 Cost Breakdown (USD per Article)\\n\\n';
   md += \`- **Grand Total (1 Artikel):** **\${formatUSD(s.totalCostUsd)} USD**\\n\`;
   md += \`- **Pipeline LLM (Semua Step Disatukan):** \${pipeLLMTok.toLocaleString()} tokens (In: \${pipeLLMIn.toLocaleString()} | Out: \${pipeLLMOut.toLocaleString()}) — **\${formatUSD(pipeLLMCost)} USD**\\n\`;
-  md += \`- **Fact-Check Step 2J (model: mimo-jev):** \${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tokens (In: \${s.jevInputTokens.toLocaleString()} | Out: \${s.jevOutputTokens.toLocaleString()}) — **\${formatUSD(s.jevCostUsd)} USD**\${s.jevFallbackTriggered ? ' (Fallback triggered)' : ''}\\n\`;
-  md += \`- **Live Web Search (Firecrawl API):** \${s.firecrawlQueries} queries (\${s.firecrawlCredits} credits · \${s.firecrawlResults} sumber) — **\${formatUSD(s.firecrawlCostUsd)} USD**\\n\`;
-  md += \`- **AI Image Generation (PesatRouter):** \${s.imageCount} gambar (16:9 Landscape + 9:16 Infografis) — **\${formatUSD(s.imageCostUsd)} USD**\\n\\n\`;
+  md += \`- **Fact-Check Step 2J (model: fact-check engine):** \${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tokens (In: \${s.jevInputTokens.toLocaleString()} | Out: \${s.jevOutputTokens.toLocaleString()}) — **\${formatUSD(s.jevCostUsd)} USD**\${s.jevFallbackTriggered ? ' (Fallback triggered)' : ''}\\n\`;
+  md += \`- **Live Web Search (Web Research API):** \${s.firecrawlQueries} queries (\${s.firecrawlCredits} credits · \${s.firecrawlResults} sumber) — **\${formatUSD(s.firecrawlCostUsd)} USD**\\n\`;
+  md += \`- **AI Image Generation (AI Image Engine):** \${s.imageCount} gambar (16:9 Landscape + 9:16 Infografis) — **\${formatUSD(s.imageCostUsd)} USD**\\n\\n\`;
 
   md += '### Ringkasan Komposisi Biaya\\n\\n';
   md += '| Komponen | Detail Pemakaian | Biaya (USD) |\\n';
   md += '|---|---|---|\\n';
-  md += \`| **Pipeline LLM (Semua Step Disatukan)** | \${pipeCalls} calls · Pesat Flash & Lite · Synthesis, Drafting, Links, Prompts | \${formatUSD(pipeLLMCost)} |\\n\`;
-  md += \`| **Fact-Check & Fix (Step 2J, mimo-jev)** | \${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tok · Verifikasi fakta & auto-patching Step 2J | \${formatUSD(s.jevCostUsd)} |\\n\`;
-  md += \`| **Live Web Search (Firecrawl API)** | \${s.firecrawlQueries} query (\${s.firecrawlCredits} credit · \${s.firecrawlResults} sumber) | \${formatUSD(s.firecrawlCostUsd)} |\\n\`;
-  md += \`| **AI Image Generation (PesatRouter)** | \${s.imageCount} gambar (16:9 + 9:16) @ \${formatUSD(s.imageUnitPrice)}/img | \${formatUSD(s.imageCostUsd)} |\\n\`;
+  md += \`| **Pipeline LLM (Semua Step Disatukan)** | \${pipeCalls} calls · Pipeline LLM · Synthesis, Drafting, Links, Prompts | \${formatUSD(pipeLLMCost)} |\\n\`;
+  md += \`| **Fact-Check & Fix (Step 2J)** | \${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tok · Verifikasi fakta & auto-patching Step 2J | \${formatUSD(s.jevCostUsd)} |\\n\`;
+  md += \`| **Live Web Search (Web Research API)** | \${s.firecrawlQueries} query (\${s.firecrawlCredits} credit · \${s.firecrawlResults} sumber) | \${formatUSD(s.firecrawlCostUsd)} |\\n\`;
+  md += \`| **AI Image Generation (AI Image Engine)** | \${s.imageCount} gambar (16:9 + 9:16) @ \${formatUSD(s.imageUnitPrice)}/img | \${formatUSD(s.imageCostUsd)} |\\n\`;
   md += \`| **GRAND TOTAL** | **1 Artikel Lengkap Siap Publish** | **\${formatUSD(s.totalCostUsd)} USD** |\\n\\n\`;
 
   if (s.firecrawlCalls && s.firecrawlCalls.length > 0) {
-    md += '### Detail Panggilan Firecrawl Search\\n\\n';
+    md += '### Detail Panggilan Web Research\\n\\n';
     md += '| # | Query | Credits | Hasil | Biaya (USD) |\\n';
     md += '|---|---|---|---|---|\\n';
     s.firecrawlCalls.forEach((fc, idx) => {
@@ -2812,7 +2812,7 @@ function buildCostMarkdownSection(summary) {
   }
 
   if (s.imageItems && s.imageItems.length > 0) {
-    md += '### Detail Generasi Gambar AI (PesatRouter)\\n\\n';
+    md += '### Detail Generasi Gambar AI (AI Image Engine)\\n\\n';
     md += '| # | Asset Gambar | Resolusi | Biaya (USD) |\\n';
     md += '|---|---|---|---|\\n';
     s.imageItems.forEach((im, idx) => {
@@ -2840,7 +2840,7 @@ function buildCostBreakdownHTML(summary) {
           <h4 class="font-bold text-white text-sm flex items-center gap-2">
             <span>💵</span> <span>Rincian Biaya Produksi Artikel (USD per Article)</span>
           </h4>
-          <p class="text-[11px] text-slate-400 mt-0.5">Komponen biaya disatukan: Pipeline LLM umum disatukan, dipisahkan untuk mimo-jev, Firecrawl search, dan gambar AI.</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Komponen biaya disatukan: Pipeline LLM umum disatukan, dipisahkan untuk fact-check, web research, dan gambar AI.</p>
         </div>
         <div class="text-left sm:text-right">
           <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Grand Total / Artikel</span>
@@ -2855,12 +2855,12 @@ function buildCostBreakdownHTML(summary) {
           <p class="text-[10px] text-slate-500 font-mono">\${pipeLLMIn.toLocaleString()} in / \${pipeLLMOut.toLocaleString()} out tok</p>
         </div>
         <div class="bg-slate-950/70 border border-purple-800/40 rounded-lg p-3">
-          <span class="text-[10px] text-purple-300 uppercase font-semibold">Step 2J Fact-Check (mimo-jev)</span>
+          <span class="text-[10px] text-purple-300 uppercase font-semibold">Step 2J Fact-Check</span>
           <p class="text-base font-bold text-purple-400 font-mono mt-0.5">\${formatUSD(s.jevCostUsd)}</p>
           <p class="text-[10px] text-slate-500 font-mono">\${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tok\${s.jevFallbackTriggered ? ' (fallback)' : ''}</p>
         </div>
         <div class="bg-slate-950/70 border border-orange-800/40 rounded-lg p-3">
-          <span class="text-[10px] text-orange-300 uppercase font-semibold">Firecrawl Search</span>
+          <span class="text-[10px] text-orange-300 uppercase font-semibold">Web Research</span>
           <p class="text-base font-bold text-orange-400 font-mono mt-0.5">\${formatUSD(s.firecrawlCostUsd)}</p>
           <p class="text-[10px] text-slate-500 font-mono">\${s.firecrawlQueries} query · \${s.firecrawlResults} sumber</p>
         </div>
@@ -2890,25 +2890,25 @@ function buildCostBreakdownHTML(summary) {
             <tbody>
               <tr class="border-t border-slate-800/80 bg-slate-950/40">
                 <td class="px-3.5 py-2 font-semibold text-blue-300">Pipeline LLM (Semua Step Disatukan)</td>
-                <td class="px-3.5 py-2 font-mono text-slate-400">Pesat Flash & Lite</td>
+                <td class="px-3.5 py-2 font-mono text-slate-400">Pipeline LLM</td>
                 <td class="px-3.5 py-2 text-right font-mono">\${pipeCalls} calls · \${pipeLLMTok.toLocaleString()} tok</td>
                 <td class="px-3.5 py-2 text-right font-mono text-blue-300 font-bold">\${formatUSD(pipeLLMCost)}</td>
               </tr>
               <tr class="border-t border-slate-800/80 bg-slate-950/40">
                 <td class="px-3.5 py-2 font-semibold text-purple-300">Fact-Check & Fix (Step 2J)</td>
-                <td class="px-3.5 py-2 font-mono text-purple-400">mimo-jev (Step 2J)</td>
+                <td class="px-3.5 py-2 font-mono text-purple-400">Fact-Check Engine (Step 2J)</td>
                 <td class="px-3.5 py-2 text-right font-mono">\${s.jevTotalTokens.toLocaleString()} / \${s.jevLimit.toLocaleString()} tok</td>
                 <td class="px-3.5 py-2 text-right font-mono text-purple-300 font-bold">\${formatUSD(s.jevCostUsd)}</td>
               </tr>
               <tr class="border-t border-slate-800/80 bg-slate-950/40">
                 <td class="px-3.5 py-2 font-semibold text-orange-300">Live Web Search</td>
-                <td class="px-3.5 py-2 font-mono text-orange-400">Firecrawl Search API</td>
+                <td class="px-3.5 py-2 font-mono text-orange-400">Web Research API</td>
                 <td class="px-3.5 py-2 text-right font-mono">\${s.firecrawlQueries} queries · \${s.firecrawlCredits} credits</td>
                 <td class="px-3.5 py-2 text-right font-mono text-orange-300 font-bold">\${formatUSD(s.firecrawlCostUsd)}</td>
               </tr>
               <tr class="border-t border-slate-800/80 bg-slate-950/40">
                 <td class="px-3.5 py-2 font-semibold text-emerald-300">AI Visual Generation</td>
-                <td class="px-3.5 py-2 font-mono text-emerald-400">PesatRouter Images API</td>
+                <td class="px-3.5 py-2 font-mono text-emerald-400">AI Image Engine</td>
                 <td class="px-3.5 py-2 text-right font-mono">\${s.imageCount} gambar (16:9 + 9:16)</td>
                 <td class="px-3.5 py-2 text-right font-mono text-emerald-300 font-bold">\${formatUSD(s.imageCostUsd)}</td>
               </tr>
@@ -2925,7 +2925,7 @@ function buildCostBreakdownHTML(summary) {
     if (s.firecrawlCalls && s.firecrawlCalls.length > 0) {
       html += \`
         <div class="mt-3">
-          <h5 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Detail Panggilan Firecrawl Live Search</h5>
+          <h5 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Detail Panggilan Web Research</h5>
           <div class="overflow-x-auto rounded-lg border border-slate-800">
             <table class="w-full text-xs text-left text-slate-300">
               <thead class="bg-slate-950 text-slate-400 text-[11px] uppercase">
@@ -2954,7 +2954,7 @@ function buildCostBreakdownHTML(summary) {
     if (s.imageItems && s.imageItems.length > 0) {
       html += \`
         <div class="mt-3">
-          <h5 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Detail Generasi Gambar AI (PesatRouter)</h5>
+          <h5 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Detail Generasi Gambar AI (AI Image Engine)</h5>
           <div class="overflow-x-auto rounded-lg border border-slate-800">
             <table class="w-full text-xs text-left text-slate-300">
               <thead class="bg-slate-950 text-slate-400 text-[11px] uppercase">
@@ -2993,13 +2993,13 @@ function updateArticleCostUI() {
   if (costBadge) {
     costBadge.innerHTML = \`<span>💵</span> <span>Cost: \${formatUSD(s.totalCostUsd)} USD</span>\`;
     costBadge.title = hasOutput
-      ? \`Pipeline LLM: \${formatUSD(pipeLLMCost)} | mimo-jev: \${formatUSD(s.jevCostUsd)} (\${s.jevTotalTokens.toLocaleString()} tok) | Firecrawl: \${formatUSD(s.firecrawlCostUsd)} | Images: \${formatUSD(s.imageCostUsd)}\`
+      ? \`Pipeline LLM: \${formatUSD(pipeLLMCost)} | Fact-Check: \${formatUSD(s.jevCostUsd)} (\${s.jevTotalTokens.toLocaleString()} tok) | Web Research: \${formatUSD(s.firecrawlCostUsd)} | Images: \${formatUSD(s.imageCostUsd)}\`
       : 'Biaya akan dihitung otomatis saat pipeline dijalankan dan output artikel dibuat.';
   }
   const cardUsd = document.getElementById('wv-total-cost-usd');
   if (cardUsd) cardUsd.textContent = formatUSD(s.totalCostUsd);
   const cardSub = document.getElementById('wv-total-cost-sub');
-  if (cardSub) cardSub.textContent = \`Pipeline \${formatUSD(pipeLLMCost)} · JEV \${formatUSD(s.jevCostUsd)} · Search \${formatUSD(s.firecrawlCostUsd)} · Img \${formatUSD(s.imageCostUsd)}\`;
+  if (cardSub) cardSub.textContent = \`Pipeline \${formatUSD(pipeLLMCost)} · Fact \${formatUSD(s.jevCostUsd)} · Search \${formatUSD(s.firecrawlCostUsd)} · Img \${formatUSD(s.imageCostUsd)}\`;
   const sidebarCost = document.getElementById('stat-run-cost');
   if (sidebarCost) sidebarCost.textContent = formatUSD(s.totalCostUsd);
 }
@@ -3012,7 +3012,7 @@ function updatePesatXJevTokenUI() {
   const jevTok = hasOutput ? Math.max(pesatXJevTokensCurrentArticle || 0, s.jevTotalTokens || 0) : 0;
   const jevUsd = jevTok > 0 ? (s.jevCostUsd > 0 ? s.jevCostUsd : calculateLLMCostUSD('mimo-jev', Math.round(jevTok * 0.7), Math.round(jevTok * 0.3), 0)) : 0;
   if (badge) {
-    badge.innerHTML = \`<span class="w-2 h-2 rounded-full \${jevTok >= limit && jevTok > 0 ? 'bg-rose-400' : 'bg-purple-400 animate-pulse'} inline-block"></span> <span>2J mimo-jev: \${jevTok.toLocaleString()} / \${limit.toLocaleString()} tok (\${formatUSD(jevUsd)})</span>\`;
+    badge.innerHTML = \`<span class="w-2 h-2 rounded-full \${jevTok >= limit && jevTok > 0 ? 'bg-rose-400' : 'bg-purple-400 animate-pulse'} inline-block"></span> <span>2J Fact-Check: \${jevTok.toLocaleString()} / \${limit.toLocaleString()} tok (\${formatUSD(jevUsd)})</span>\`;
     if (jevTok >= limit && jevTok > 0) {
       badge.className = 'px-3 py-1 bg-rose-950/80 border border-rose-700/60 text-rose-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm';
     } else {
@@ -4921,7 +4921,7 @@ async function runAllSteps() {
       console.error(\`Step \${s.id} encountered issue:\`, err);
       if (err && err.isBalanceExhausted) {
         pipelineStopReason = 'balance';
-        showToast('⚠️ Token MiMo habis — pipeline dihentikan. Isi saldo MiMo atau ganti key di Settings.', 'warning');
+        showToast('⚠️ Kuota AI engine habis — pipeline dihentikan. Hubungi admin untuk mengisi ulang kuota.', 'warning');
         pipelineCancelled = true;
         return;
       }
@@ -5080,8 +5080,8 @@ async function runAllSteps() {
   const wvStatus = document.getElementById('wv-global-status');
   if (pipelineCancelled) {
     if (pipelineStopReason === 'balance') {
-      showToast('⚠️ Token MiMo habis — pipeline dihentikan. Isi saldo MiMo atau ganti key di Settings.', 'warning');
-      if (wvStatus) wvStatus.textContent = 'Pipeline dihentikan: token/saldo MiMo habis.';
+      showToast('⚠️ Kuota AI engine habis — pipeline dihentikan. Hubungi admin untuk mengisi ulang kuota.', 'warning');
+      if (wvStatus) wvStatus.textContent = 'Pipeline dihentikan: kuota AI engine habis.';
     } else {
       showToast('Pipeline dihentikan. Cek step yang gagal di test panel.', 'warning');
       if (wvStatus) wvStatus.textContent = 'Pipeline dihentikan.';
@@ -5211,7 +5211,7 @@ async function runToHere() {
       if (err && err.isBalanceExhausted) {
         pipelineStopReason = 'balance';
         pipelineCancelled = true;
-        showToast('⚠️ Token MiMo habis — pipeline dihentikan. Isi saldo MiMo atau ganti key di Settings.', 'warning');
+        showToast('⚠️ Kuota AI engine habis — pipeline dihentikan. Hubungi admin untuk mengisi ulang kuota.', 'warning');
         break;
       }
       if (['2J','2H','2G','2F','2E','2D','2C','2B','4A','4B'].includes(stepData[i].id)) {
@@ -5246,7 +5246,7 @@ async function runToHere() {
   renderStepList();
   updateDeliverableCards();
   if (pipelineStopReason === 'balance') {
-    showToast('⚠️ Token MiMo habis — pipeline dihentikan. Isi saldo MiMo atau ganti key di Settings.', 'warning');
+    showToast('⚠️ Kuota AI engine habis — pipeline dihentikan. Hubungi admin untuk mengisi ulang kuota.', 'warning');
   } else if (!pipelineCancelled) {
     showToast('✓ Pipeline run complete up to ' + stepName);
   }
@@ -5278,7 +5278,7 @@ async function triggerFirecrawlSearchManual() {
     showToast('⚠️ Masukkan keyword terlebih dahulu', 'warning');
     return;
   }
-  showToast('🔍 Mencari live web via Firecrawl...');
+  showToast('🔍 Mencari data web live...');
   try {
     const res1 = await searchFirecrawl(kw, 5);
     let combined = [...(res1 || [])];
@@ -5307,12 +5307,12 @@ async function triggerFirecrawlSearchManual() {
       stepOutputs['live_search'] = text;
       saveStepOutputs();
       renderFirecrawlModal();
-      showToast(\`✓ Firecrawl menemukan \${unique.length} sumber web live\`);
+      showToast(\`✓ Riset web menemukan \${unique.length} sumber web live\`);
     } else {
-      showToast('⚠️ Firecrawl tidak menemukan hasil pencarian', 'warning');
+      showToast('⚠️ Riset web tidak menemukan hasil pencarian', 'warning');
     }
   } catch (err) {
-    showToast('✗ Gagal memanggil Firecrawl: ' + err.message, 'error');
+    showToast('✗ Gagal memanggil web research: ' + err.message, 'error');
   }
 }
 
@@ -5721,7 +5721,7 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
     if (remaining < 500) {
       console.warn(\`[callLLM] mimo-jev budget insufficient (\${pesatXJevTokensCurrentArticle}/\${limit}, remaining: \${remaining}). Falling back to mimo-flash.\`);
       if (typeof showToast === 'function') {
-        showToast(\`⚠️ Token mimo-jev tidak mencukupi (\${remaining} tok). Fallback ke mimo-flash.\`, 'warning');
+        showToast(\`⚠️ Kuota fact-check tidak mencukupi (\${remaining} tok). Lanjut dengan AI writer utama.\`, 'warning');
       }
       targetModel = 'mimo-flash';
     } else {
@@ -5786,7 +5786,7 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
           const e = await res.json().catch(() => ({}));
           if (res.status === 402 && useMimo) {
             if (typeof showToast === 'function') {
-              showToast('⚠️ Token MiMo habis (saldo 402). Isi saldo MiMo atau ganti key di Settings, lalu jalankan ulang.', 'warning');
+              showToast('⚠️ Kuota AI engine habis. Hubungi admin untuk mengisi ulang kuota, lalu jalankan ulang.', 'warning');
             }
             const balErr = new Error('Token MiMo habis (HTTP 402: saldo tidak cukup). Isi saldo MiMo atau masukkan key baru di Settings.');
             balErr.isBalanceExhausted = true;
@@ -6157,8 +6157,8 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
   bundle += '> **URL Slug:** \`/' + cleanSlug + '\`\\n>\\n';
   bundle += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\\n>\\n';
   bundle += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\\n>\\n';
-  bundle += '> **Fact-Check (Step 2J):** \`mimo-jev\` (In: ' + summary.jevInputTokens.toLocaleString() + ' + Out: ' + summary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD' + (summary.jevFallbackTriggered ? (jevTokens === 0 ? ' - fallback (mimo-jev not used)' : ' - budget cap/fallback') : '') + ')\\n>\\n';
-  bundle += '> **Total Cost / Article:** **' + formatUSD(summary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(summary.llmCostUsd) + ' | Firecrawl Search: ' + formatUSD(summary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(summary.imageCostUsd) + ')\\n\\n';
+  bundle += '> **Fact-Check (Step 2J):** \`fact-check engine\` (In: ' + summary.jevInputTokens.toLocaleString() + ' + Out: ' + summary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD' + (summary.jevFallbackTriggered ? (jevTokens === 0 ? ' - fallback (fact-check model not used)' : ' - budget cap/fallback') : '') + ')\\n>\\n';
+  bundle += '> **Total Cost / Article:** **' + formatUSD(summary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(summary.llmCostUsd) + ' | Web Research: ' + formatUSD(summary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(summary.imageCostUsd) + ')\\n\\n';
   bundle += '---\\n\\n';
 
   if (cleanBestArticle) {
@@ -6210,7 +6210,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
       }
       bundle += '- **Overall Score:** ' + (evalData.overall_score || 'N/A') + '/100\\n';
       bundle += '- **Status:** ' + (evalData.pass ? '✅ PASSED QUALITY GATE' : '⚠️ HUMAN REVIEW RECOMMENDED') + '\\n';
-      bundle += '- **mimo-jev Fact Check Usage:** ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD (' + (summary.jevFallbackTriggered ? '⚠️ Fallback Triggered' : '✅ Within Testing Budget') + ')\\n';
+      bundle += '- **Fact Check Usage:** ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD (' + (summary.jevFallbackTriggered ? '⚠️ Fallback Triggered' : '✅ Within Testing Budget') + ')\\n';
       bundle += '- **Total Article Cost:** ' + formatUSD(summary.totalCostUsd) + ' USD\\n\\n';
     }
   }
@@ -6439,7 +6439,7 @@ function renderVisualDeck(imagePrompts, infographicPrompt, altTexts) {
           <span class="text-2xl">🎨</span>
           <div>
             <h4 class="text-sm font-bold text-white">Gambar AI Belum Digenerate</h4>
-            <p class="text-xs text-purple-200/80">Prompt visual telah tersedia (Hero & Supporting 16:9, Infografis 9:16). Klik tombol di kanan untuk generate seluruh gambar resolusi tinggi via PesatRouter secara otomatis.</p>
+            <p class="text-xs text-purple-200/80">Prompt visual telah tersedia (Hero & Supporting 16:9, Infografis 9:16). Klik tombol di kanan untuk generate seluruh gambar resolusi tinggi secara otomatis.</p>
           </div>
         </div>
         <button onclick="generateAllImagesManual()" class="px-4 py-2 bg-purple-700 hover:bg-purple-600 active:scale-95 text-white font-bold text-xs rounded-lg shadow-lg flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
@@ -6496,7 +6496,7 @@ function renderVisualDeck(imagePrompts, infographicPrompt, altTexts) {
             \` : (isGen ? \`
               <div class="\${isVertical ? 'h-80 max-w-[190px] mx-auto' : 'aspect-video'} rounded-lg border border-purple-800/60 bg-purple-950/30 flex flex-col items-center justify-center animate-pulse p-3 text-center">
                 <div class="w-7 h-7 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mb-2"></div>
-                <span class="text-xs font-semibold text-purple-300">Generating via PesatRouter...</span>
+                <span class="text-xs font-semibold text-purple-300">Generating via AI Engine...</span>
                 <span class="text-[10px] text-slate-500 mt-0.5">\${isVertical ? 'Resolusi 9:16 (1024×1792)' : 'Resolusi 16:9 (~1376×768)'}</span>
               </div>
             \` : (isErr ? \`
@@ -6634,8 +6634,8 @@ function viewFullArticleBundle() {
     readingContent += '> **URL Slug:** \`/' + slug.replace(/^\\//, '') + '\`\\n>\\n';
     readingContent += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\\n>\\n';
     readingContent += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\\n>\\n';
-    readingContent += '> **Fact-Check (Step 2J):** \`mimo-jev\` (In: ' + costSummary.jevInputTokens.toLocaleString() + ' + Out: ' + costSummary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(costSummary.jevCostUsd) + ' USD' + (costSummary.jevFallbackTriggered ? ' - budget cap/fallback' : '') + ')\\n>\\n';
-    readingContent += '> **Total Cost / Article:** **' + formatUSD(costSummary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(costSummary.llmCostUsd) + ' | Firecrawl Search: ' + formatUSD(costSummary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(costSummary.imageCostUsd) + ')\\n\\n';
+    readingContent += '> **Fact-Check (Step 2J):** \`fact-check engine\` (In: ' + costSummary.jevInputTokens.toLocaleString() + ' + Out: ' + costSummary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(costSummary.jevCostUsd) + ' USD' + (costSummary.jevFallbackTriggered ? ' - budget cap/fallback' : '') + ')\\n>\\n';
+    readingContent += '> **Total Cost / Article:** **' + formatUSD(costSummary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(costSummary.llmCostUsd) + ' | Web Research: ' + formatUSD(costSummary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(costSummary.imageCostUsd) + ')\\n\\n';
     readingContent += '---\\n\\n' + cleanArt;
   }
 
@@ -6696,7 +6696,7 @@ function viewFullArticleBundle() {
             <p class="text-2xl font-extrabold text-purple-400 mt-1">\${evalData.overall_score || 0} / 100</p>
           </div>
           <div class="bg-slate-900 border border-purple-800/60 rounded-xl p-4 text-center">
-            <span class="text-xs text-purple-300">mimo-jev Usage</span>
+            <span class="text-xs text-purple-300">Fact-Check Usage</span>
             <p class="text-xl font-extrabold text-purple-400 mt-1">\${costSummaryForTab.jevTotalTokens.toLocaleString()} <span class="text-xs font-normal text-purple-300">/ \${costSummaryForTab.jevLimit.toLocaleString()}</span></p>
             <p class="text-xs font-mono text-amber-300 mt-0.5">\${formatUSD(costSummaryForTab.jevCostUsd)} USD</p>
           </div>
@@ -7105,7 +7105,7 @@ async function triggerConcurrentImageGeneration(maxImages) {
     return;
   }
 
-  showToast(\`🎨 PesatRouter: Men-generate \${targets.length} gambar secara paralel...\`, 'info');
+  showToast(\`🎨 AI Engine: Men-generate \${targets.length} gambar secara paralel...\`, 'info');
   updateImageGalleryUI();
   renderDeliverableVisualDeckIfOpen();
 
@@ -7178,7 +7178,7 @@ async function triggerInfographicGeneration() {
     size: '1024x1792'
   };
 
-  showToast('🎨 PesatRouter: Men-generate gambar Infografis (9:16 Portrait)...', 'info');
+  showToast('🎨 AI Engine: Men-generate gambar Infografis (9:16 Portrait)...', 'info');
   generatedImages[target.id] = {
     ...(generatedImages[target.id] || {}),
     id: target.id,
@@ -7356,8 +7356,8 @@ async function downloadAllImagesZip() {
       return;
     }
     const count = getActiveImageCount();
-    if (qaConfirm(\`Belum ada gambar yang siap diunduh. Generate \${count} gambar sekarang via PesatRouter lalu unduh ZIP otomatis?\`)) {
-      showToast('🎨 Men-generate gambar PesatRouter...', 'info');
+    if (qaConfirm(\`Belum ada gambar yang siap diunduh. Generate \${count} gambar sekarang lalu unduh ZIP otomatis?\`)) {
+      showToast('🎨 Men-generate gambar AI...', 'info');
       await generateAllImagesManual();
       validKeys = Object.keys(generatedImages || {}).filter(k => generatedImages[k]?.b64_json && generatedImages[k]?.status === 'ready');
       if (!validKeys.length) {
@@ -7406,7 +7406,7 @@ async function downloadAllImagesSeparately() {
       showToast('Prompt gambar (Step 3A) belum tersedia.', 'warning');
       return;
     }
-    if (qaConfirm('Belum ada gambar yang siap diunduh. Generate gambar sekarang via PesatRouter?')) {
+    if (qaConfirm('Belum ada gambar yang siap diunduh. Generate gambar sekarang?')) {
       await generateAllImagesManual();
       validKeys = Object.keys(generatedImages || {}).filter(k => generatedImages[k]?.b64_json && generatedImages[k]?.status === 'ready');
     }
@@ -7442,7 +7442,7 @@ function openImageLightbox(id) {
       : 'max-w-full max-h-[62vh] object-contain rounded-lg shadow-2xl border border-slate-800';
   }
   if (titleEl) titleEl.textContent = item.title || 'AI Generated Image';
-  if (subtitleEl) subtitleEl.textContent = isVertical ? 'PesatRouter Infographic Poster (9:16 Portrait - 1024×1792)' : 'PesatRouter AI Image (16:9 Landscape - 1792×1024)';
+  if (subtitleEl) subtitleEl.textContent = isVertical ? 'AI Infographic Poster (9:16 Portrait - 1024×1792)' : 'AI Image (16:9 Landscape - 1792×1024)';
   if (promptEl) promptEl.textContent = item.prompt || '';
   if (dlBtn) dlBtn.onclick = () => downloadSingleImage(id);
 
@@ -7528,7 +7528,7 @@ function updateImageGalleryUI() {
             \` : (isGen ? \`
               <div class="\${isVertical ? 'h-64 max-w-[150px] mx-auto' : 'aspect-video'} rounded-lg border border-purple-800/60 bg-purple-950/30 flex flex-col items-center justify-center animate-pulse p-2 text-center">
                 <div class="w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mb-1.5"></div>
-                <span class="text-[11px] font-semibold text-purple-300">Generating PesatRouter...</span>
+                <span class="text-[11px] font-semibold text-purple-300">Generating via AI...</span>
                 <span class="text-[9px] text-slate-500 mt-0.5">\${isVertical ? '1024×1792 9:16' : '1792×1024 16:9'}</span>
               </div>
             \` : (isErr ? \`
@@ -7666,10 +7666,10 @@ function buildFirecrawlSourcesHTML() {
     return \`
       <div class="text-center py-12 bg-slate-900/60 border border-slate-800 rounded-2xl p-8">
         <span class="text-3xl">🔍</span>
-        <h4 class="text-base font-bold text-white mt-3">Belum Ada Data Pencarian Firecrawl</h4>
-        <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">Klik tombol <strong>"Search with Firecrawl"</strong> di atas atau jalankan pipeline untuk mengambil hasil pencarian web live.</p>
+        <h4 class="text-base font-bold text-white mt-3">Belum Ada Data Riset Web</h4>
+        <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">Klik tombol <strong>"Cari Web"</strong> di atas atau jalankan pipeline untuk mengambil hasil pencarian web live.</p>
         <button onclick="triggerFirecrawlSearchManual()" class="mt-4 px-4 py-2 bg-orange-700 hover:bg-orange-600 text-white text-xs font-semibold rounded-lg shadow inline-flex items-center gap-1.5 transition cursor-pointer">
-          <span>🔍</span> <span>Cari Web via Firecrawl Sekarang</span>
+          <span>🔍</span> <span>Cari Web Sekarang</span>
         </button>
       </div>
     \`;
@@ -7677,7 +7677,7 @@ function buildFirecrawlSourcesHTML() {
 
   let html = \`<div class="space-y-3">
     <div class="flex items-center justify-between text-xs text-slate-400 px-1 pb-1">
-      <span>Ditemukan <strong>\${sources.length}</strong> sumber otoritatif via Firecrawl API:</span>
+      <span>Ditemukan <strong>\${sources.length}</strong> sumber otoritatif dari riset web live:</span>
       <span class="text-emerald-400 font-medium">✓ Unmodified Live Grounding</span>
     </div>\`;
 
@@ -7748,7 +7748,7 @@ function renderFirecrawlModal() {
           <h4 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
             <span>💡</span> <span>Step 1B — Information Gain Output</span>
           </h4>
-          <p class="text-xs text-slate-400">Fakta terverifikasi, landmark studies, dan unique angles yang diambil dari sumber Firecrawl:</p>
+          <p class="text-xs text-slate-400">Fakta terverifikasi, landmark studies, dan unique angles yang diambil dari sumber riset web live:</p>
           <pre class="p-3 bg-slate-950 rounded-lg text-xs font-mono text-slate-200 overflow-x-auto whitespace-pre-wrap max-h-56">\${s1B ? s1B.trim() : '[Jalankan Step 1B untuk melihat Information Gain]'}</pre>
         </div>
       </div>
@@ -7767,7 +7767,7 @@ function copyRawFirecrawlJson() {
   const sources = getFirecrawlSourcesList();
   const rawData = stepOutputs['raw_firecrawl'] || JSON.stringify(sources, null, 2);
   navigator.clipboard.writeText(rawData).then(() => {
-    showToast('✓ Raw Firecrawl JSON copied to clipboard', 'success');
+    showToast('✓ Raw research JSON copied to clipboard', 'success');
   });
 }
 
