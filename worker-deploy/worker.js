@@ -129,6 +129,116 @@ export default {
     }
 
 
+    // ─── AI PROXY (server-side keys, neutral route names) ───────────────────
+    // The browser never sees a provider host, model name or API key.
+    // Requires a valid session (D1). Admin sessions can override a key.
+    if (url.pathname.indexOf('/api/ai/') === 0) {
+      const AI_PROXY_KEYS = {"chat":{"writer":{"url":"https://api.xiaomimimo.com/v1/chat/completions","model":"mimo-v2.6-flash","key":"sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2"},"fact-check":{"url":"https://api.xiaomimimo.com/v1/chat/completions","model":"mimo-v2.6-pro","key":"sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2"}},"image":{"url":"https://api.pesatrouter.com/v1/images/generations","key":"sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb"}};
+      const json = (obj, status) => new Response(JSON.stringify(obj), { status: status || 200, headers: cors });
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST,OPTIONS', 'access-control-allow-headers': 'content-type,authorization' } });
+      }
+      if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed.' }, 405);
+      const db = env && env.AUTH_DB;
+      if (!db) return json({ ok: false, error: 'AI service is not configured.' }, 503);
+
+      const auth = request.headers.get('Authorization') || '';
+      const token = auth.indexOf('Bearer ') === 0 ? auth.slice(7).trim() : '';
+      if (!token) return json({ ok: false, error: 'Please login again.' }, 401);
+      let sess = null;
+      try {
+        sess = await db.prepare('SELECT token, email, role, expires_at FROM sessions WHERE token = ?').bind(token).first();
+      } catch { return json({ ok: false, error: 'AI service is not configured.' }, 503); }
+      if (!sess || Number(sess.expires_at) <= Date.now()) return json({ ok: false, error: 'Session expired. Please login.' }, 401);
+      const isAdmin = sess.role === 'admin';
+
+      // Daily call quota per account (admin is exempt). Fail-open if the table is missing.
+      const limit = Math.max(1, parseInt((env && env.AI_DAILY_CALL_LIMIT) || '1200', 10) || 1200);
+      const day = new Date().toISOString().slice(0, 10);
+      try {
+        await db.prepare('INSERT INTO ai_usage (email, day, calls) VALUES (?, ?, 0) ON CONFLICT(email, day) DO NOTHING').bind(sess.email, day).run();
+        const row = await db.prepare('SELECT calls FROM ai_usage WHERE email = ? AND day = ?').bind(sess.email, day).first();
+        const used = Number((row && row.calls) || 0);
+        if (!isAdmin && used >= limit) {
+          return json({ ok: false, error: 'Daily limit reached. Try again tomorrow or contact support.' }, 429);
+        }
+        await db.prepare('UPDATE ai_usage SET calls = calls + 1 WHERE email = ? AND day = ?').bind(sess.email, day).run();
+      } catch {}
+
+      let body = {};
+      try { body = await request.json(); } catch { body = {}; }
+
+      const keyOverride = isAdmin ? String(request.headers.get('x-ai-key') || '').trim() : '';
+
+      if (url.pathname === '/api/ai/chat') {
+        const kind = body.model === 'fact-check' ? 'fact-check' : 'writer';
+        const target = AI_PROXY_KEYS.chat[kind];
+        const apiKey = keyOverride || target.key;
+        if (!apiKey) return json({ ok: false, error: 'AI service is not configured.' }, 503);
+        const messages = Array.isArray(body.messages) ? body.messages : [];
+        if (!messages.length) return json({ ok: false, error: 'No message sent.' }, 400);
+        const upstreamBody = {
+          model: target.model,
+          temperature: typeof body.temperature === 'number' ? body.temperature : 0.4,
+          max_tokens: Math.max(16, Math.min(parseInt(body.max_tokens, 10) || 1200, 16000)),
+          messages: messages
+        };
+        upstreamBody.thinking = { type: 'disabled' };
+        try {
+          const upstream = await fetch(target.url, {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify(upstreamBody)
+          });
+          const text = await upstream.text();
+          if (!upstream.ok) {
+            if (upstream.status === 402) return json({ ok: false, error: 'Quota is empty. Contact the administrator.', code: 'quota' }, 402);
+            if (upstream.status === 429) return json({ ok: false, error: 'AI service is busy. Please retry in a moment.' }, 429);
+            return json({ ok: false, error: 'AI request failed (' + upstream.status + ').' }, 502);
+          }
+          let data = null;
+          try { data = JSON.parse(text); } catch { return json({ ok: false, error: 'AI response was not valid JSON.' }, 502); }
+          return new Response(text, { headers: cors });
+        } catch (err) {
+          return json({ ok: false, error: 'AI service is unreachable.' }, 502);
+        }
+      }
+
+      if (url.pathname === '/api/ai/image') {
+        const apiKey = keyOverride || AI_PROXY_KEYS.image.key;
+        if (!apiKey) return json({ ok: false, error: 'Image service is not configured.' }, 503);
+        const prompt = String(body.prompt || '').trim();
+        if (!prompt) return json({ ok: false, error: 'Prompt is empty.' }, 400);
+        const upstreamBody = {
+          prompt: prompt,
+          negative_prompt: String(body.negative_prompt || ''),
+          n: 1,
+          size: String(body.size || '1792x1024')
+        };
+        try {
+          const upstream = await fetch(AI_PROXY_KEYS.image.url, {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + apiKey,
+              'Content-Type': 'application/json',
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+            },
+            body: JSON.stringify(upstreamBody)
+          });
+          const text = await upstream.text();
+          if (!upstream.ok) {
+            if (upstream.status === 402) return json({ ok: false, error: 'Quota is empty. Contact the administrator.', code: 'quota' }, 402);
+            return json({ ok: false, error: 'Image request failed (' + upstream.status + ').' }, 502);
+          }
+          return new Response(text, { headers: cors });
+        } catch (err) {
+          return json({ ok: false, error: 'Image service is unreachable.' }, 502);
+        }
+      }
+
+      return json({ ok: false, error: 'Not found.' }, 404);
+    }
+
     if (url.pathname === '/api/ddg-search') {
       if (request.method === 'OPTIONS') { return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,OPTIONS', 'access-control-allow-headers': 'content-type' } }); }
       const q = (url.searchParams.get('q') || '').trim();
@@ -628,7 +738,7 @@ tailwind.config = {
         <span class="text-[11px] text-slate-400">Visual Assets</span>
         <p id="wv-visual-assets-metric" class="text-lg font-bold text-purple-400 mt-0.5">5 Prompts</p>
       </div>
-      <div onclick="viewFullArticleBundle();switchBundleTab('scores');" class="col-span-2 sm:col-span-1 bg-slate-950/60 border border-amber-700/40 hover:border-amber-500/70 rounded-lg p-3 text-center cursor-pointer transition" title="Klik untuk melihat rincian biaya USD per artikel">
+      <div id="wv-cost-card" onclick="viewFullArticleBundle();switchBundleTab('scores');" class="col-span-2 sm:col-span-1 bg-slate-950/60 border border-amber-700/40 hover:border-amber-500/70 rounded-lg p-3 text-center cursor-pointer transition" title="Klik untuk melihat rincian biaya USD per artikel">
         <span class="text-[11px] text-slate-400">Article Cost (USD)</span>
         <p id="wv-total-cost-usd" class="text-lg font-bold text-amber-400 mt-0.5 font-mono">$0.0000</p>
         <p id="wv-total-cost-sub" class="text-[10px] text-slate-500 font-mono truncate mt-0.5">LLM $0 · Search $0 · Img $0</p>
@@ -1231,7 +1341,7 @@ tailwind.config = {
 	        <span class="text-xl">📄</span>
 	        <div>
 	          <h2 class="font-bold text-white text-base">Complete Deliverable Article Bundle</h2>
-	          <p class="text-xs text-slate-400">SEO & GEO Optimized Content Deliverable (SOP SF Academy Ver. 3.8)</p>
+	          <p class="text-xs text-slate-400">SEO & GEO Optimized Content Deliverable (Editorial Standard 3.8)</p>
 	        </div>
 	      </div>
 			      <div class="flex items-center gap-2 flex-wrap">
@@ -1675,6 +1785,48 @@ function getSession() {
 function isAdminSession() {
   const s = getSession();
   return !!(s && s.role === 'admin');
+}
+
+// Costs (USD) are internal economics: admin only.
+function canSeeCosts() {
+  return isAdminSession();
+}
+
+function getAuthToken() {
+  const s = getSession();
+  return (s && s.token) ? s.token : '';
+}
+
+// All AI calls go through the app domain. The provider host, model name and key
+// stay on the server. Falls back to a direct call only when the proxy is missing
+// (local testing / Developer Mode against a static file).
+const AI_PROXY_BASE = '/api/ai/';
+const AI_PROXY_FALLBACK_STATUS = [404, 405, 500, 501, 502, 503];
+
+async function postAIRequest(opts) {
+  const o = opts || {};
+  const token = getAuthToken();
+  if (token && o.proxyPath) {
+    let proxyRes = null;
+    try {
+      proxyRes = await fetch(AI_PROXY_BASE + String(o.proxyPath).replace(/^\\/+/, ''), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify(o.proxyBody || {}),
+        signal: o.signal
+      });
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw err;
+      proxyRes = null;
+    }
+    if (proxyRes && !AI_PROXY_FALLBACK_STATUS.includes(proxyRes.status)) return proxyRes;
+  }
+  return fetch(o.directUrl, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + o.directKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify(o.directBody || {}),
+    signal: o.signal
+  });
 }
 
 function persistSession(data) {
@@ -2777,6 +2929,7 @@ function getArticleCostSummary(trackerOverride) {
 }
 
 function buildCostMarkdownSection(summary) {
+  if (!canSeeCosts()) return '';
   const s = summary || getArticleCostSummary();
   const pipeLLMCost = Math.max(0, s.llmCostUsd - s.jevCostUsd);
   const pipeLLMTok = Math.max(0, s.llmTotalTokens - s.jevTotalTokens);
@@ -2825,6 +2978,7 @@ function buildCostMarkdownSection(summary) {
 }
 
 function buildCostBreakdownHTML(summary) {
+  if (!canSeeCosts()) return '';
   const s = summary || getArticleCostSummary();
   const pipeLLMCost = Math.max(0, s.llmCostUsd - s.jevCostUsd);
   const pipeLLMTok = Math.max(0, s.llmTotalTokens - s.jevTotalTokens);
@@ -2986,6 +3140,12 @@ function buildCostBreakdownHTML(summary) {
 }
 
 function updateArticleCostUI() {
+  const showCosts = canSeeCosts();
+  const costBadgeEl = document.getElementById('wv-article-cost-badge');
+  const costCardEl = document.getElementById('wv-cost-card');
+  if (costBadgeEl && costBadgeEl.style) costBadgeEl.style.display = showCosts ? '' : 'none';
+  if (costCardEl && costCardEl.style) costCardEl.style.display = showCosts ? '' : 'none';
+  if (!showCosts) return;
   const hasOutput = (typeof hasActiveArticleOutput === 'function') && hasActiveArticleOutput();
   const s = getArticleCostSummary();
   const pipeLLMCost = Math.max(0, s.llmCostUsd - s.jevCostUsd);
@@ -3012,7 +3172,7 @@ function updatePesatXJevTokenUI() {
   const jevTok = hasOutput ? Math.max(pesatXJevTokensCurrentArticle || 0, s.jevTotalTokens || 0) : 0;
   const jevUsd = jevTok > 0 ? (s.jevCostUsd > 0 ? s.jevCostUsd : calculateLLMCostUSD('mimo-jev', Math.round(jevTok * 0.7), Math.round(jevTok * 0.3), 0)) : 0;
   if (badge) {
-    badge.innerHTML = \`<span class="w-2 h-2 rounded-full \${jevTok >= limit && jevTok > 0 ? 'bg-rose-400' : 'bg-purple-400 animate-pulse'} inline-block"></span> <span>2J Fact-Check: \${jevTok.toLocaleString()} / \${limit.toLocaleString()} tok (\${formatUSD(jevUsd)})</span>\`;
+    badge.innerHTML = \`<span class="w-2 h-2 rounded-full \${jevTok >= limit && jevTok > 0 ? 'bg-rose-400' : 'bg-purple-400 animate-pulse'} inline-block"></span> <span>2J Fact-Check: \${jevTok.toLocaleString()} / \${limit.toLocaleString()} tok\${canSeeCosts() ? ' (' + formatUSD(jevUsd) + ')' : ''}</span>\`;
     if (jevTok >= limit && jevTok > 0) {
       badge.className = 'px-3 py-1 bg-rose-950/80 border border-rose-700/60 text-rose-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm';
     } else {
@@ -5772,13 +5932,17 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
         else if ((maxTokens || 0) >= 2000) timeoutMs = 120000;
         if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Request timeout ('+Math.round(timeoutMs/1000)+'s)', 'TimeoutError')), timeoutMs);
 
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Authorization': 'Bearer ' + authKey,
-            'Content-Type': 'application/json'
+        const res = await postAIRequest({
+          directUrl: endpoint,
+          directKey: authKey,
+          directBody: body,
+          proxyPath: 'chat',
+          proxyBody: {
+            model: currentModel === 'mimo-jev' ? 'fact-check' : 'writer',
+            temperature: temp,
+            max_tokens: body.max_tokens,
+            messages: body.messages
           },
-          body: JSON.stringify(body),
           signal: controller ? controller.signal : undefined
         });
 
@@ -5792,7 +5956,7 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
             balErr.isBalanceExhausted = true;
             throw balErr;
           }
-          throw new Error(e.error?.message || e.message || ('PesatRouter API error (' + res.status + ')'));
+          throw new Error(e.error?.message || (typeof e.error === 'string' ? e.error : '') || e.message || ('AI request failed (' + res.status + ')'));
         }
 
         const data = await res.json();
@@ -6157,8 +6321,8 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
   bundle += '> **URL Slug:** \`/' + cleanSlug + '\`\\n>\\n';
   bundle += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\\n>\\n';
   bundle += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\\n>\\n';
-  bundle += '> **Fact-Check (Step 2J):** \`fact-check engine\` (In: ' + summary.jevInputTokens.toLocaleString() + ' + Out: ' + summary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD' + (summary.jevFallbackTriggered ? (jevTokens === 0 ? ' - fallback (fact-check model not used)' : ' - budget cap/fallback') : '') + ')\\n>\\n';
-  bundle += '> **Total Cost / Article:** **' + formatUSD(summary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(summary.llmCostUsd) + ' | Web Research: ' + formatUSD(summary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(summary.imageCostUsd) + ')\\n\\n';
+  if (canSeeCosts()) bundle += '> **Fact-Check (Step 2J):** \`fact-check engine\` (In: ' + summary.jevInputTokens.toLocaleString() + ' + Out: ' + summary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD' + (summary.jevFallbackTriggered ? (jevTokens === 0 ? ' - fallback (fact-check model not used)' : ' - budget cap/fallback') : '') + ')\\n>\\n';
+  if (canSeeCosts()) bundle += '> **Total Cost / Article:** **' + formatUSD(summary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(summary.llmCostUsd) + ' | Web Research: ' + formatUSD(summary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(summary.imageCostUsd) + ')\\n\\n';
   bundle += '---\\n\\n';
 
   if (cleanBestArticle) {
@@ -6168,7 +6332,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
   }
 
   bundle += '---\\n\\n';
-  bundle += '## 🎨 Image Production Assets (SF Academy SOP Ver. 3.8)\\n\\n';
+  bundle += '## 🎨 Image Production Assets (Editorial Standard 3.8)\\n\\n';
 
   const featPrompt = extractPromptText(imagePrompts.featured_image?.prompt || imagePrompts.prompt_1_featured?.prompt || imagePrompts.featured_prompt || imagePrompts.featured_image || imagePrompts['1'] || imagePrompts.prompt_1);
   const featAlt = extractAltText(altTexts.featured_image_alt || altTexts.featured || altTexts['1']);
@@ -6210,7 +6374,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
       }
       bundle += '- **Overall Score:** ' + (evalData.overall_score || 'N/A') + '/100\\n';
       bundle += '- **Status:** ' + (evalData.pass ? '✅ PASSED QUALITY GATE' : '⚠️ HUMAN REVIEW RECOMMENDED') + '\\n';
-      bundle += '- **Fact Check Usage:** ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD (' + (summary.jevFallbackTriggered ? '⚠️ Fallback Triggered' : '✅ Within Testing Budget') + ')\\n';
+      if (canSeeCosts()) bundle += '- **Fact Check Usage:** ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD (' + (summary.jevFallbackTriggered ? '⚠️ Fallback Triggered' : '✅ Within Testing Budget') + ')\\n';
       bundle += '- **Total Article Cost:** ' + formatUSD(summary.totalCostUsd) + ' USD\\n\\n';
     }
   }
@@ -6634,8 +6798,8 @@ function viewFullArticleBundle() {
     readingContent += '> **URL Slug:** \`/' + slug.replace(/^\\//, '') + '\`\\n>\\n';
     readingContent += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\\n>\\n';
     readingContent += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\\n>\\n';
-    readingContent += '> **Fact-Check (Step 2J):** \`fact-check engine\` (In: ' + costSummary.jevInputTokens.toLocaleString() + ' + Out: ' + costSummary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(costSummary.jevCostUsd) + ' USD' + (costSummary.jevFallbackTriggered ? ' - budget cap/fallback' : '') + ')\\n>\\n';
-    readingContent += '> **Total Cost / Article:** **' + formatUSD(costSummary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(costSummary.llmCostUsd) + ' | Web Research: ' + formatUSD(costSummary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(costSummary.imageCostUsd) + ')\\n\\n';
+    if (canSeeCosts()) readingContent += '> **Fact-Check (Step 2J):** \`fact-check engine\` (In: ' + costSummary.jevInputTokens.toLocaleString() + ' + Out: ' + costSummary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(costSummary.jevCostUsd) + ' USD' + (costSummary.jevFallbackTriggered ? ' - budget cap/fallback' : '') + ')\\n>\\n';
+    if (canSeeCosts()) readingContent += '> **Total Cost / Article:** **' + formatUSD(costSummary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(costSummary.llmCostUsd) + ' | Web Research: ' + formatUSD(costSummary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(costSummary.imageCostUsd) + ')\\n\\n';
     readingContent += '---\\n\\n' + cleanArt;
   }
 
@@ -6971,10 +7135,12 @@ async function generatePesatImage(promptText, options = {}) {
   const timeoutId = setTimeout(() => { if (controller) controller.abort(new DOMException('Pipeline request timeout', 'TimeoutError')); }, 120000);
 
   try {
-    const res = await fetch('https://api.pesatrouter.com/v1/images/generations', {
-      method: 'POST',
-      headers: headers,
-      body: JSON.stringify(body),
+    const res = await postAIRequest({
+      directUrl: 'https://api.pesatrouter.com/v1/images/generations',
+      directKey: apiKey,
+      directBody: body,
+      proxyPath: 'image',
+      proxyBody: { prompt: body.prompt, negative_prompt: body.negative_prompt, size: body.size },
       signal: controller ? controller.signal : undefined
     });
 

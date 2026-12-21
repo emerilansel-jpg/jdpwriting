@@ -466,7 +466,7 @@ tailwind.config = {
         <span class="text-[11px] text-slate-400">Visual Assets</span>
         <p id="wv-visual-assets-metric" class="text-lg font-bold text-purple-400 mt-0.5">5 Prompts</p>
       </div>
-      <div onclick="viewFullArticleBundle();switchBundleTab('scores');" class="col-span-2 sm:col-span-1 bg-slate-950/60 border border-amber-700/40 hover:border-amber-500/70 rounded-lg p-3 text-center cursor-pointer transition" title="Klik untuk melihat rincian biaya USD per artikel">
+      <div id="wv-cost-card" onclick="viewFullArticleBundle();switchBundleTab('scores');" class="col-span-2 sm:col-span-1 bg-slate-950/60 border border-amber-700/40 hover:border-amber-500/70 rounded-lg p-3 text-center cursor-pointer transition" title="Klik untuk melihat rincian biaya USD per artikel">
         <span class="text-[11px] text-slate-400">Article Cost (USD)</span>
         <p id="wv-total-cost-usd" class="text-lg font-bold text-amber-400 mt-0.5 font-mono">$0.0000</p>
         <p id="wv-total-cost-sub" class="text-[10px] text-slate-500 font-mono truncate mt-0.5">LLM $0 · Search $0 · Img $0</p>
@@ -1069,7 +1069,7 @@ tailwind.config = {
 	        <span class="text-xl">📄</span>
 	        <div>
 	          <h2 class="font-bold text-white text-base">Complete Deliverable Article Bundle</h2>
-	          <p class="text-xs text-slate-400">SEO & GEO Optimized Content Deliverable (SOP SF Academy Ver. 3.8)</p>
+	          <p class="text-xs text-slate-400">SEO & GEO Optimized Content Deliverable (Editorial Standard 3.8)</p>
 	        </div>
 	      </div>
 			      <div class="flex items-center gap-2 flex-wrap">
@@ -1513,6 +1513,48 @@ function getSession() {
 function isAdminSession() {
   const s = getSession();
   return !!(s && s.role === 'admin');
+}
+
+// Costs (USD) are internal economics: admin only.
+function canSeeCosts() {
+  return isAdminSession();
+}
+
+function getAuthToken() {
+  const s = getSession();
+  return (s && s.token) ? s.token : '';
+}
+
+// All AI calls go through the app domain. The provider host, model name and key
+// stay on the server. Falls back to a direct call only when the proxy is missing
+// (local testing / Developer Mode against a static file).
+const AI_PROXY_BASE = '/api/ai/';
+const AI_PROXY_FALLBACK_STATUS = [404, 405, 500, 501, 502, 503];
+
+async function postAIRequest(opts) {
+  const o = opts || {};
+  const token = getAuthToken();
+  if (token && o.proxyPath) {
+    let proxyRes = null;
+    try {
+      proxyRes = await fetch(AI_PROXY_BASE + String(o.proxyPath).replace(/^\/+/, ''), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify(o.proxyBody || {}),
+        signal: o.signal
+      });
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw err;
+      proxyRes = null;
+    }
+    if (proxyRes && !AI_PROXY_FALLBACK_STATUS.includes(proxyRes.status)) return proxyRes;
+  }
+  return fetch(o.directUrl, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + o.directKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify(o.directBody || {}),
+    signal: o.signal
+  });
 }
 
 function persistSession(data) {
@@ -2615,6 +2657,7 @@ function getArticleCostSummary(trackerOverride) {
 }
 
 function buildCostMarkdownSection(summary) {
+  if (!canSeeCosts()) return '';
   const s = summary || getArticleCostSummary();
   const pipeLLMCost = Math.max(0, s.llmCostUsd - s.jevCostUsd);
   const pipeLLMTok = Math.max(0, s.llmTotalTokens - s.jevTotalTokens);
@@ -2663,6 +2706,7 @@ function buildCostMarkdownSection(summary) {
 }
 
 function buildCostBreakdownHTML(summary) {
+  if (!canSeeCosts()) return '';
   const s = summary || getArticleCostSummary();
   const pipeLLMCost = Math.max(0, s.llmCostUsd - s.jevCostUsd);
   const pipeLLMTok = Math.max(0, s.llmTotalTokens - s.jevTotalTokens);
@@ -2824,6 +2868,12 @@ function buildCostBreakdownHTML(summary) {
 }
 
 function updateArticleCostUI() {
+  const showCosts = canSeeCosts();
+  const costBadgeEl = document.getElementById('wv-article-cost-badge');
+  const costCardEl = document.getElementById('wv-cost-card');
+  if (costBadgeEl && costBadgeEl.style) costBadgeEl.style.display = showCosts ? '' : 'none';
+  if (costCardEl && costCardEl.style) costCardEl.style.display = showCosts ? '' : 'none';
+  if (!showCosts) return;
   const hasOutput = (typeof hasActiveArticleOutput === 'function') && hasActiveArticleOutput();
   const s = getArticleCostSummary();
   const pipeLLMCost = Math.max(0, s.llmCostUsd - s.jevCostUsd);
@@ -2850,7 +2900,7 @@ function updatePesatXJevTokenUI() {
   const jevTok = hasOutput ? Math.max(pesatXJevTokensCurrentArticle || 0, s.jevTotalTokens || 0) : 0;
   const jevUsd = jevTok > 0 ? (s.jevCostUsd > 0 ? s.jevCostUsd : calculateLLMCostUSD('mimo-jev', Math.round(jevTok * 0.7), Math.round(jevTok * 0.3), 0)) : 0;
   if (badge) {
-    badge.innerHTML = `<span class="w-2 h-2 rounded-full ${jevTok >= limit && jevTok > 0 ? 'bg-rose-400' : 'bg-purple-400 animate-pulse'} inline-block"></span> <span>2J Fact-Check: ${jevTok.toLocaleString()} / ${limit.toLocaleString()} tok (${formatUSD(jevUsd)})</span>`;
+    badge.innerHTML = `<span class="w-2 h-2 rounded-full ${jevTok >= limit && jevTok > 0 ? 'bg-rose-400' : 'bg-purple-400 animate-pulse'} inline-block"></span> <span>2J Fact-Check: ${jevTok.toLocaleString()} / ${limit.toLocaleString()} tok${canSeeCosts() ? ' (' + formatUSD(jevUsd) + ')' : ''}</span>`;
     if (jevTok >= limit && jevTok > 0) {
       badge.className = 'px-3 py-1 bg-rose-950/80 border border-rose-700/60 text-rose-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm';
     } else {
@@ -5610,13 +5660,17 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
         else if ((maxTokens || 0) >= 2000) timeoutMs = 120000;
         if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Request timeout ('+Math.round(timeoutMs/1000)+'s)', 'TimeoutError')), timeoutMs);
 
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Authorization': 'Bearer ' + authKey,
-            'Content-Type': 'application/json'
+        const res = await postAIRequest({
+          directUrl: endpoint,
+          directKey: authKey,
+          directBody: body,
+          proxyPath: 'chat',
+          proxyBody: {
+            model: currentModel === 'mimo-jev' ? 'fact-check' : 'writer',
+            temperature: temp,
+            max_tokens: body.max_tokens,
+            messages: body.messages
           },
-          body: JSON.stringify(body),
           signal: controller ? controller.signal : undefined
         });
 
@@ -5630,7 +5684,7 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
             balErr.isBalanceExhausted = true;
             throw balErr;
           }
-          throw new Error(e.error?.message || e.message || ('PesatRouter API error (' + res.status + ')'));
+          throw new Error(e.error?.message || (typeof e.error === 'string' ? e.error : '') || e.message || ('AI request failed (' + res.status + ')'));
         }
 
         const data = await res.json();
@@ -5995,8 +6049,8 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
   bundle += '> **URL Slug:** `/' + cleanSlug + '`\n>\n';
   bundle += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\n>\n';
   bundle += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\n>\n';
-  bundle += '> **Fact-Check (Step 2J):** `fact-check engine` (In: ' + summary.jevInputTokens.toLocaleString() + ' + Out: ' + summary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD' + (summary.jevFallbackTriggered ? (jevTokens === 0 ? ' - fallback (fact-check model not used)' : ' - budget cap/fallback') : '') + ')\n>\n';
-  bundle += '> **Total Cost / Article:** **' + formatUSD(summary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(summary.llmCostUsd) + ' | Web Research: ' + formatUSD(summary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(summary.imageCostUsd) + ')\n\n';
+  if (canSeeCosts()) bundle += '> **Fact-Check (Step 2J):** `fact-check engine` (In: ' + summary.jevInputTokens.toLocaleString() + ' + Out: ' + summary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD' + (summary.jevFallbackTriggered ? (jevTokens === 0 ? ' - fallback (fact-check model not used)' : ' - budget cap/fallback') : '') + ')\n>\n';
+  if (canSeeCosts()) bundle += '> **Total Cost / Article:** **' + formatUSD(summary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(summary.llmCostUsd) + ' | Web Research: ' + formatUSD(summary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(summary.imageCostUsd) + ')\n\n';
   bundle += '---\n\n';
 
   if (cleanBestArticle) {
@@ -6006,7 +6060,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
   }
 
   bundle += '---\n\n';
-  bundle += '## 🎨 Image Production Assets (SF Academy SOP Ver. 3.8)\n\n';
+  bundle += '## 🎨 Image Production Assets (Editorial Standard 3.8)\n\n';
 
   const featPrompt = extractPromptText(imagePrompts.featured_image?.prompt || imagePrompts.prompt_1_featured?.prompt || imagePrompts.featured_prompt || imagePrompts.featured_image || imagePrompts['1'] || imagePrompts.prompt_1);
   const featAlt = extractAltText(altTexts.featured_image_alt || altTexts.featured || altTexts['1']);
@@ -6048,7 +6102,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
       }
       bundle += '- **Overall Score:** ' + (evalData.overall_score || 'N/A') + '/100\n';
       bundle += '- **Status:** ' + (evalData.pass ? '✅ PASSED QUALITY GATE' : '⚠️ HUMAN REVIEW RECOMMENDED') + '\n';
-      bundle += '- **Fact Check Usage:** ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD (' + (summary.jevFallbackTriggered ? '⚠️ Fallback Triggered' : '✅ Within Testing Budget') + ')\n';
+      if (canSeeCosts()) bundle += '- **Fact Check Usage:** ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD (' + (summary.jevFallbackTriggered ? '⚠️ Fallback Triggered' : '✅ Within Testing Budget') + ')\n';
       bundle += '- **Total Article Cost:** ' + formatUSD(summary.totalCostUsd) + ' USD\n\n';
     }
   }
@@ -6472,8 +6526,8 @@ function viewFullArticleBundle() {
     readingContent += '> **URL Slug:** `/' + slug.replace(/^\//, '') + '`\n>\n';
     readingContent += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\n>\n';
     readingContent += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\n>\n';
-    readingContent += '> **Fact-Check (Step 2J):** `fact-check engine` (In: ' + costSummary.jevInputTokens.toLocaleString() + ' + Out: ' + costSummary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(costSummary.jevCostUsd) + ' USD' + (costSummary.jevFallbackTriggered ? ' - budget cap/fallback' : '') + ')\n>\n';
-    readingContent += '> **Total Cost / Article:** **' + formatUSD(costSummary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(costSummary.llmCostUsd) + ' | Web Research: ' + formatUSD(costSummary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(costSummary.imageCostUsd) + ')\n\n';
+    if (canSeeCosts()) readingContent += '> **Fact-Check (Step 2J):** `fact-check engine` (In: ' + costSummary.jevInputTokens.toLocaleString() + ' + Out: ' + costSummary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(costSummary.jevCostUsd) + ' USD' + (costSummary.jevFallbackTriggered ? ' - budget cap/fallback' : '') + ')\n>\n';
+    if (canSeeCosts()) readingContent += '> **Total Cost / Article:** **' + formatUSD(costSummary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(costSummary.llmCostUsd) + ' | Web Research: ' + formatUSD(costSummary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(costSummary.imageCostUsd) + ')\n\n';
     readingContent += '---\n\n' + cleanArt;
   }
 
@@ -6809,10 +6863,12 @@ async function generatePesatImage(promptText, options = {}) {
   const timeoutId = setTimeout(() => { if (controller) controller.abort(new DOMException('Pipeline request timeout', 'TimeoutError')); }, 120000);
 
   try {
-    const res = await fetch('https://api.pesatrouter.com/v1/images/generations', {
-      method: 'POST',
-      headers: headers,
-      body: JSON.stringify(body),
+    const res = await postAIRequest({
+      directUrl: 'https://api.pesatrouter.com/v1/images/generations',
+      directKey: apiKey,
+      directBody: body,
+      proxyPath: 'image',
+      proxyBody: { prompt: body.prompt, negative_prompt: body.negative_prompt, size: body.size },
       signal: controller ? controller.signal : undefined
     });
 

@@ -33,11 +33,11 @@ Tests updated (label-only, same assertions): `scripts/test-cost-usd-breakdown.js
 
 | ID | Priority | Request | Why |
 |---|---|---|---|
-| FR-01 | High | **Hide per-article USD cost from customers** (or show "credits" instead) | Writer Mode shows `Cost: $0.1362 USD` with a full cost table. For a public product this exposes unit economics and margin. Keep the real USD table only for admin/dev. |
-| FR-02 | High | **Rename DOM ids / JS identifiers exposed in view-source** (`wv-pesat-jev-badge`, `firecrawl-modal`, `bundle-tab-firecrawl`, `key-mimo`, ...) | Copy is neutral now, but a customer who opens DevTools still sees the names. Needs a coordinated rename (HTML + JS + tests). |
+| FR-01 | High | ~~Hide per-article USD cost from customers~~ **DONE 2026-12-21** | Cost badge, cost card, cost breakdown (HTML + Markdown bundle + reading view) and the 2J USD are now admin-only via `canSeeCosts()`. Normal users see no USD. |
+| FR-02 | High | **Rename DOM ids / JS identifiers exposed in view-source** (still open) (`wv-pesat-jev-badge`, `firecrawl-modal`, `bundle-tab-firecrawl`, `key-mimo`, ...) | Copy is neutral now, but a customer who opens DevTools still sees the names. Needs a coordinated rename (HTML + JS + tests). |
 | FR-03 | Medium | **Neutralize `admin-ui.html` HTML comments** | Comments like `<!-- PESAT-X-JEV TESTING TOKEN LIMITER -->` are visible in view-source. |
-| FR-04 | Medium | **Remove API provider hints from network requests visible to customers** (worker proxy instead of direct browser calls) | The browser currently calls provider hosts directly; DevTools shows the host. A Worker proxy hides it and also protects keys. |
-| FR-05 | Medium | **Per-user run quota / cost cap** before public launch | One run costs real money. Add a server-side limit per account per day. |
+| FR-04 | Medium | ~~Remove API provider hints from network requests~~ **DONE 2026-12-21** | New Worker routes `POST /api/ai/chat` and `POST /api/ai/image` (`scripts/ai-proxy-backend.js`). The browser sends a neutral alias (`writer` / `fact-check`) plus its session token. Keys, provider host and wire model stay server-side. A direct call is kept only as fallback when the proxy is absent (local file testing). |
+| FR-05 | Medium | ~~Per-user run quota / cost cap~~ **DONE 2026-12-21 (basic)** | D1 table `ai_usage` counts AI calls per account per day. Limit = `AI_DAILY_CALL_LIMIT` (default 1200). Over-limit accounts get HTTP 429. Admin is exempt. |
 | FR-06 | Low | **Writer Mode language consistency** | English and Indonesian strings are mixed ("Scores & Cost (USD)", "Copy Article Only", "Hasil Riset Web"). Pick one language per locale. |
 | FR-07 | Low | **First-run onboarding tip** in Writer Mode | Explains keyword → internal links → run in 3 steps. |
 

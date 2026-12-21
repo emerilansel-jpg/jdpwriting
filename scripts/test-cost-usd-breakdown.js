@@ -27,6 +27,8 @@ const mockLocalStorage = {
   setItem(k, v) { this.store[k] = String(v); },
   removeItem(k) { delete this.store[k]; }
 };
+// Cost UI is admin-only (FR-01): this suite runs as an admin session.
+mockLocalStorage.store['jdp_auth_session_v1'] = JSON.stringify({ role: 'admin', email: 'admin@jdpwriter.com', name: 'Admin', token: 'test-admin-token' });
 
 let lastDownloadedBlobText = '';
 let lastDownloadedFilename = '';

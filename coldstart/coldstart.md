@@ -944,3 +944,23 @@ Pengujian end-to-end 3 keyword niche berbeda dengan Firecrawl Live Search API & 
 **Status:** belum di-deploy, belum di-commit. Menunggu keputusan user.
 
 **Next (manual, lihat FR di bug report):** sembunyikan biaya USD per artikel dari customer (FR-01), rename id/identifier yang terlihat di view-source (FR-02), proxy API lewat Worker (FR-04), quota per user (FR-05).
+
+## 📌 TL;DR — Sesi 2026-12-21 (FR-01 Cost Hidden + FR-04 AI Proxy, DEPLOYED)
+
+**Tugas:** sembunyikan biaya USD dari customer (FR-01), pindahkan panggilan AI ke Worker proxy (FR-04), quota per user (FR-05 dasar).
+
+**Fix (`admin-ui.html`):**
+- `canSeeCosts()` = admin only. Badge biaya, kartu `wv-cost-card`, `buildCostMarkdownSection`, `buildCostBreakdownHTML`, blockquote biaya di bundle & reading view, dan USD di badge 2J disembunyikan untuk user biasa.
+- `postAIRequest()`: panggilan chat (`/api/ai/chat`) dan image (`/api/ai/image`) lewat domain app + Bearer session. Alias netral `writer` / `fact-check`. Fallback langsung hanya bila proxy tidak ada.
+- Sisa "SOP SF Academy Ver. 3.8" di Deliverable modal + bundle Markdown → "Editorial Standard 3.8".
+
+**Backend baru (`scripts/ai-proxy-backend.js`, di-inject `scripts/build-worker.js`):**
+- Route `/api/ai/chat` & `/api/ai/image`: wajib session D1 valid (401 bila tidak), map alias → model/endpoint asli di server, `thinking` dipaksa disabled, 402 → error `code: quota` tanpa nama vendor, 429 bila kuota harian habis.
+- Key dari `.env` (`MIMO_API_KEY`, `PESAT_API_KEY`) di-inject ke worker saat build; tidak dikirim ke browser.
+- Tabel D1 baru `ai_usage (email, day, calls)`; limit `AI_DAILY_CALL_LIMIT` default 1200/hari/user; admin bebas. Fail-open bila tabel tidak ada.
+
+**QA:** `_audit/test-ai-proxy.js` 9/9 PASS; `_audit/test-cost-visibility.js` 6/6 PASS; `scripts/test-cost-usd-breakdown.js` 7/7 PASS (jalan sebagai admin); 3ABC QA, speed-quality 12/12, QFO 10/10, 2H, 2E, UI fixes, history quota, auth D1 20/20 PASS; `node --check` inline + worker OK; `verify-worker-embedded` OK.
+
+**Deploy:** DONE 2026-12-21 10:43Z — schema `ai_usage` diterapkan ke D1 `jdp-auth-db` (3 tabel); Worker `jdp-pipeline-admin` deployed (530650 bytes). Live: `/api/ai/chat` & `/api/ai/image` tanpa token = 401; `https://jdpwriter.com` bebas "Hasil Firecrawl", "mimo-flash default", "PesatRouter Visuals", "SOP SF Academy".
+
+**Belum:** push; uji satu run pipeline penuh di browser (butuh saldo MiMo). FR-02 (rename id di view-source) masih terbuka.

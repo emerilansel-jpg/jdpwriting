@@ -43,12 +43,30 @@ console.log('Internal keys injected (firecrawl:', internalKeys.firecrawl.length 
 const escaped = escTpl(injected);
 const authBackend = fs.readFileSync('scripts/auth-backend.js', 'utf8');
 
+// AI proxy keys stay server-side: injected into the worker, never served to the browser.
+const AI_KEYS_MARKER = 'const AI_PROXY_KEYS = null; // BUILD_INJECT_AI_KEYS';
+const aiKeys = {
+  chat: {
+    writer: { url: 'https://api.xiaomimimo.com/v1/chat/completions', model: 'mimo-v2.6-flash', key: (env.MIMO_API_KEY || '').trim() },
+    'fact-check': { url: 'https://api.xiaomimimo.com/v1/chat/completions', model: 'mimo-v2.6-pro', key: (env.MIMO_API_KEY || '').trim() }
+  },
+  image: { url: 'https://api.pesatrouter.com/v1/images/generations', key: (env.PESAT_API_KEY || '').trim() }
+};
+let aiProxy = fs.readFileSync('scripts/ai-proxy-backend.js', 'utf8');
+if (!aiProxy.includes(AI_KEYS_MARKER)) {
+  console.error('ERROR: AI proxy key marker not found in scripts/ai-proxy-backend.js');
+  process.exit(1);
+}
+aiProxy = aiProxy.replace(AI_KEYS_MARKER, 'const AI_PROXY_KEYS = ' + JSON.stringify(aiKeys) + ';');
+console.log('AI proxy keys injected (chat:', (aiKeys.chat.writer.key ? 'yes' : 'no') + ', image:', (aiKeys.image.key ? 'yes' : 'no') + ')');
+
 const worker = [
   "export default {",
   "  async fetch(request, env, ctx) {",
   "    const url = new URL(request.url);",
   "    const cors = { 'content-type': 'application/json; charset=UTF-8', 'access-control-allow-origin': '*', 'cache-control': 'no-store' };",
   authBackend,
+  aiProxy,
   "    if (url.pathname === '/api/ddg-search') {",
   "      if (request.method === 'OPTIONS') { return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,OPTIONS', 'access-control-allow-headers': 'content-type' } }); }",
   "      const q = (url.searchParams.get('q') || '').trim();",
