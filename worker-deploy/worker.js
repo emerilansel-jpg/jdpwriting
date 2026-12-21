@@ -519,17 +519,17 @@ tailwind.config = {
         <p class="text-xs text-slate-400 mt-1">Masukkan kata kunci dan tautan internal. Pipeline 24-step akan menghasilkan artikel lengkap ~2.500 kata, 5 prompt gambar, dan skor SEO/GEO.</p>
       </div>
       <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-        <button onclick="openFirecrawlModal()" class="px-3 py-1 bg-orange-950/70 hover:bg-orange-900 border border-orange-700/60 text-orange-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Lihat hasil riset web live">
+        <button onclick="openResearchModal()" class="px-3 py-1 bg-orange-950/70 hover:bg-orange-900 border border-orange-700/60 text-orange-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Lihat hasil riset web live">
           <span>🔍</span>
           <span>Hasil Riset Web</span>
-          <span id="wv-fc-badge" class="text-[10px] text-orange-300 bg-orange-900/80 px-1.5 py-0.5 rounded border border-orange-600/40 hidden">0 live</span>
+          <span id="wv-research-badge" class="text-[10px] text-orange-300 bg-orange-900/80 px-1.5 py-0.5 rounded border border-orange-600/40 hidden">0 live</span>
         </button>
         <button onclick="openSettings()" class="px-3 py-1 bg-orange-950/60 hover:bg-orange-900/60 border border-orange-700/50 text-orange-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Atur API key pencarian web live">
           <span class="w-2 h-2 rounded-full bg-orange-400 inline-block animate-pulse"></span>
           <span>Web Search</span>
           <span id="wv-search-keys-badge" class="text-[10px] text-orange-400 bg-orange-900/70 px-1.5 py-0.5 rounded border border-orange-600/40">keys</span>
         </button>
-        <span id="wv-pesat-jev-badge" class="px-3 py-1 bg-purple-950/60 border border-purple-700/50 text-purple-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm" title="Step teks memakai AI writer utama; Step 2J memakai model fact-check khusus">
+        <span id="wv-factcheck-badge" class="px-3 py-1 bg-purple-950/60 border border-purple-700/50 text-purple-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm" title="Step teks memakai AI writer utama; Step 2J memakai model fact-check khusus">
           <span class="w-2 h-2 rounded-full bg-purple-400 inline-block animate-pulse"></span>
           <span>AI Engine aktif</span>
         </span>
@@ -1146,10 +1146,10 @@ tailwind.config = {
           <div class="flex items-center justify-between mb-1">
             <label class="block text-xs text-orange-400 font-semibold">{{live_search_data}} <span class="text-slate-500">(Firecrawl Web Results)</span></label>
             <div class="flex items-center gap-1.5">
-              <button onclick="openFirecrawlModal()" type="button" class="text-[10px] bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm transition cursor-pointer" title="Buka panel inspect data Firecrawl & raw JSON">
+              <button onclick="openResearchModal()" type="button" class="text-[10px] bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm transition cursor-pointer" title="Buka panel inspect data Firecrawl & raw JSON">
                 <span>👁</span> <span>View Results & JSON</span>
               </button>
-              <button onclick="triggerFirecrawlSearchManual()" type="button" class="text-[10px] bg-orange-950 hover:bg-orange-900 border border-orange-700/60 text-orange-300 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm transition cursor-pointer">
+              <button onclick="runResearchSearch()" type="button" class="text-[10px] bg-orange-950 hover:bg-orange-900 border border-orange-700/60 text-orange-300 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm transition cursor-pointer">
                 <span>🔍</span> <span>Search with Firecrawl</span>
               </button>
             </div>
@@ -1322,7 +1322,7 @@ tailwind.config = {
     </div>
 
     <!-- Error box -->
-    <div id="test-error" class="hidden bg-red-950 border border-red-800 rounded p-3 text-xs text-red-300"></div>
+    <div id="test-error" class="hidden bg-red-950 border border-red-800 rounded p-3 text-xs text-red-300"><span id="test-error-msg"></span></div>
 
   </div>
 </aside>
@@ -1379,7 +1379,7 @@ tailwind.config = {
 			      <button id="bundle-tab-btn-scores" onclick="switchBundleTab('scores')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
 			        <span>📊</span> <span>Scores & Cost (USD)</span>
 			      </button>
-			      <button id="bundle-tab-btn-firecrawl" onclick="switchBundleTab('firecrawl')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
+			      <button id="bundle-tab-btn-research" onclick="switchBundleTab('firecrawl')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
 			        <span>🔍</span> <span>Web Research & Sources</span>
 			      </button>
 			    </div>
@@ -1403,14 +1403,14 @@ tailwind.config = {
 		    </div>
 
 		    <!-- Tab 5: Web Research & Sources -->
-		    <div id="bundle-tab-firecrawl" class="hidden p-6 md:p-8 overflow-y-auto flex-1 bg-slate-950/80">
-		      <div id="bundle-firecrawl-content" class="max-w-4xl mx-auto space-y-4"></div>
+		    <div id="bundle-tab-research" class="hidden p-6 md:p-8 overflow-y-auto flex-1 bg-slate-950/80">
+		      <div id="bundle-research-content" class="max-w-4xl mx-auto space-y-4"></div>
 		    </div>
 		  </div>
 		</div>
 
 	<!-- FIRECRAWL LIVE RESEARCH VIEWER MODAL -->
-	<div id="firecrawl-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-3 md:p-6">
+	<div id="research-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-3 md:p-6">
 	  <div class="bg-surface-card border border-surface-border rounded-2xl flex flex-col w-[1050px] max-w-full max-h-[92vh] overflow-hidden shadow-2xl">
 	    <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between bg-slate-900/95">
 	      <div class="flex items-center gap-3">
@@ -1418,49 +1418,49 @@ tailwind.config = {
 	        <div>
 	          <h2 class="font-bold text-white text-base flex items-center gap-2">
 	            <span>Live Web Research & SERP Intelligence</span>
-	            <span id="fc-modal-count-badge" class="text-[11px] font-mono bg-orange-900/60 text-orange-300 border border-orange-700/50 px-2 py-0.5 rounded-full">0 Sources</span>
+	            <span id="research-count-badge" class="text-[11px] font-mono bg-orange-900/60 text-orange-300 border border-orange-700/50 px-2 py-0.5 rounded-full">0 Sources</span>
 	          </h2>
 	          <p class="text-xs text-slate-400">Data live web murni dari web research API — diolah menjadi SERP analysis & information gain faktual tanpa data diubah.</p>
 	        </div>
 	      </div>
 	      <div class="flex items-center gap-2">
-	        <button onclick="triggerFirecrawlSearchManual()" class="px-3.5 py-1.5 text-xs bg-orange-700 hover:bg-orange-600 rounded-lg text-white font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+	        <button onclick="runResearchSearch()" class="px-3.5 py-1.5 text-xs bg-orange-700 hover:bg-orange-600 rounded-lg text-white font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
 	          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
 	          <span>Re-Search Web</span>
 	        </button>
-	        <button onclick="closeFirecrawlModal()" class="text-slate-400 hover:text-white text-2xl ml-2 leading-none cursor-pointer">✕</button>
+	        <button onclick="closeResearchModal()" class="text-slate-400 hover:text-white text-2xl ml-2 leading-none cursor-pointer">✕</button>
 	      </div>
 	    </div>
 
 	    <!-- Firecrawl Sub-Tabs -->
 	    <div class="flex border-b border-surface-border px-6 bg-slate-900/60 gap-2">
-	      <button id="fc-tab-btn-sources" onclick="switchFirecrawlTab('sources')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-orange-500 text-orange-400 flex items-center gap-1.5 transition">
+	      <button id="research-tab-btn-sources" onclick="switchResearchTab('sources')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-orange-500 text-orange-400 flex items-center gap-1.5 transition">
 	        <span>🌐</span> <span>Verified Web Sources</span>
 	      </button>
-	      <button id="fc-tab-btn-synthesis" onclick="switchFirecrawlTab('synthesis')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
+	      <button id="research-tab-btn-synthesis" onclick="switchResearchTab('synthesis')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
 	        <span>📊</span> <span>SERP & Info Gain Synthesis</span>
 	      </button>
-	      <button id="fc-tab-btn-raw" onclick="switchFirecrawlTab('raw')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
+	      <button id="research-tab-btn-raw" onclick="switchResearchTab('raw')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
 	        <span>📦</span> <span>Raw Research JSON (Verbatim)</span>
 	      </button>
 	    </div>
 
 	    <!-- Content Panes -->
-	    <div id="fc-tab-sources" class="p-6 overflow-y-auto flex-1 bg-slate-950/80 space-y-4">
-	      <div id="fc-sources-list" class="max-w-4xl mx-auto space-y-3"></div>
+	    <div id="research-tab-sources" class="p-6 overflow-y-auto flex-1 bg-slate-950/80 space-y-4">
+	      <div id="research-sources-list" class="max-w-4xl mx-auto space-y-3"></div>
 	    </div>
-	    <div id="fc-tab-synthesis" class="hidden p-6 overflow-y-auto flex-1 bg-slate-950/80">
-	      <div id="fc-synthesis-content" class="max-w-4xl mx-auto space-y-4"></div>
+	    <div id="research-tab-synthesis" class="hidden p-6 overflow-y-auto flex-1 bg-slate-950/80">
+	      <div id="research-synthesis-content" class="max-w-4xl mx-auto space-y-4"></div>
 	    </div>
-	    <div id="fc-tab-raw" class="hidden p-6 overflow-y-auto flex-1 bg-slate-950/80">
+	    <div id="research-tab-raw" class="hidden p-6 overflow-y-auto flex-1 bg-slate-950/80">
 	      <div class="max-w-4xl mx-auto">
 	        <div class="flex justify-between items-center mb-3">
 	          <span class="text-xs text-slate-400 font-mono">Unmodified Research API Response</span>
-	          <button onclick="copyRawFirecrawlJson()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded border border-slate-700 flex items-center gap-1 cursor-pointer">
+	          <button onclick="copyRawResearchJson()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded border border-slate-700 flex items-center gap-1 cursor-pointer">
 	            <span>📋</span> <span>Copy JSON</span>
 	          </button>
 	        </div>
-	        <pre id="fc-raw-json" class="p-4 bg-slate-900 border border-slate-800 rounded-xl font-mono text-xs text-orange-200 overflow-x-auto whitespace-pre-wrap max-h-[60vh]"></pre>
+	        <pre id="research-raw-json" class="p-4 bg-slate-900 border border-slate-800 rounded-xl font-mono text-xs text-orange-200 overflow-x-auto whitespace-pre-wrap max-h-[60vh]"></pre>
 	      </div>
 	    </div>
 	  </div>
@@ -1476,36 +1476,36 @@ tailwind.config = {
     <div class="space-y-3">
       <div>
         <label class="block text-xs text-purple-400 font-semibold mb-1">MiMo API Key (Active LLM Engine — mimo-flash & mimo-jev)</label>
-        <input type="password" id="key-mimo" class="w-full bg-surface-input border border-purple-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="sk-...">
+        <input type="password" id="key-llm-primary" class="w-full bg-surface-input border border-purple-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="sk-...">
         <p class="text-[11px] text-slate-500 mt-0.5">OpenAI-compatible: api.xiaomimimo.com/v1. Dipakai semua step teks (mimo-flash) + Step 2J (mimo-jev).</p>
       </div>
       <div>
         <label class="block text-xs text-blue-400 font-semibold mb-1">PesatRouter API Key (Fallback LLM + Image Generation)</label>
-        <input type="password" id="key-pesat" class="w-full bg-surface-input border border-blue-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="sk-pesat-...">
+        <input type="password" id="key-llm-secondary" class="w-full bg-surface-input border border-blue-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="sk-pesat-...">
       </div>
       <div>
         <label class="block text-xs text-orange-400 font-semibold mb-1">Firecrawl API Keys — Live Web Search <span class="text-slate-500 font-normal">(1 key per baris, auto-failover)</span></label>
-        <textarea id="key-firecrawl" rows="2" class="w-full bg-surface-input border border-orange-500/60 rounded px-3 py-2 text-sm text-white font-mono resize-y" placeholder="fc-...&#10;fc-... (opsional key kedua)"></textarea>
+        <textarea id="key-research-pool" rows="2" class="w-full bg-surface-input border border-orange-500/60 rounded px-3 py-2 text-sm text-white font-mono resize-y" placeholder="fc-...&#10;fc-... (opsional key kedua)"></textarea>
         <p class="text-[11px] text-slate-500 mt-0.5">1 key per baris. Key habis kuota otomatis di-skip lalu pindah ke key berikutnya / Tavily. Priority: key Anda (di sini) → key internal → Tavily.</p>
       </div>
       <div>
         <label class="block text-xs text-teal-400 font-semibold mb-1">Tavily API Key <span class="text-slate-500 font-normal">(fallback gratis bila semua Firecrawl habis)</span></label>
-        <input type="password" id="key-tavily" class="w-full bg-surface-input border border-teal-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="tvly-...">
+        <input type="password" id="key-research-backup" class="w-full bg-surface-input border border-teal-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="tvly-...">
       </div>
-      <div id="search-key-status" class="text-[11px] text-slate-400 font-mono bg-slate-900/60 border border-slate-700/60 rounded px-2 py-1.5">Firecrawl: — key · Tavily: -</div>
+      <div id="research-key-status" class="text-[11px] text-slate-400 font-mono bg-slate-900/60 border border-slate-700/60 rounded px-2 py-1.5">Firecrawl: — key · Tavily: -</div>
       <div>
         <label class="block text-xs text-purple-400 font-semibold mb-1">mimo-jev Token Limit / Article (Step 2J Fact-Check)</label>
-        <input type="number" id="limit-pesat-x-jev" class="w-full bg-surface-input border border-purple-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="4000" value="4000">
+        <input type="number" id="limit-factcheck" class="w-full bg-surface-input border border-purple-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="4000" value="4000">
         <p class="text-[11px] text-slate-500 mt-0.5">Batas token mimo-jev (mimo-v2.6-pro) per artikel untuk Step 2J (fact-check/analysis). Jika habis, fallback ke mimo-flash.</p>
       </div>
       <div class="grid grid-cols-2 gap-3 pt-1">
         <div>
           <label class="block text-xs text-amber-400 font-semibold mb-1">Firecrawl Rate ($ / Search)</label>
-          <input type="number" step="0.0005" min="0" id="price-firecrawl-search" class="w-full bg-surface-input border border-amber-500/50 rounded px-3 py-2 text-sm text-white font-mono" placeholder="0.005" value="0.005">
+          <input type="number" step="0.0005" min="0" id="price-research-search" class="w-full bg-surface-input border border-amber-500/50 rounded px-3 py-2 text-sm text-white font-mono" placeholder="0.005" value="0.005">
         </div>
         <div>
           <label class="block text-xs text-amber-400 font-semibold mb-1">Image Gen Rate ($ / Image)</label>
-          <input type="number" step="0.005" min="0" id="price-pesat-image" class="w-full bg-surface-input border border-amber-500/50 rounded px-3 py-2 text-sm text-white font-mono" placeholder="0.03" value="0.03">
+          <input type="number" step="0.005" min="0" id="price-image-unit" class="w-full bg-surface-input border border-amber-500/50 rounded px-3 py-2 text-sm text-white font-mono" placeholder="0.03" value="0.03">
         </div>
       </div>
       <p class="text-[11px] text-slate-500 -mt-1">Rate LLM (USD/1K tok): mimo-flash $0.00014/$0.00028 · mimo-jev (pro) $0.000435/$0.00087 · pesat-flash (fallback) $0.0002/$0.0004 · pesat-x-jev $0.0003/$0.0006.</p>
@@ -2567,20 +2567,20 @@ function updateDeliverableCards() {
 let pesatXJevTokensCurrentArticle = 0;
 
 function getPesatXJevLimit() {
-  const saved = parseInt(localStorage.getItem('jdp_pesat_x_jev_limit'), 10);
+  const saved = parseInt(localStorage.getItem('jdp_limit_factcheck'), 10);
   return isNaN(saved) || saved <= 0 ? 4000 : saved;
 }
 
 function setPesatXJevLimit(val) {
   const num = parseInt(val, 10);
   if (!isNaN(num) && num > 0) {
-    localStorage.setItem('jdp_pesat_x_jev_limit', num);
+    localStorage.setItem('jdp_limit_factcheck', num);
   }
 }
 
 function getServicePricing() {
-  const fcRaw = parseFloat(localStorage.getItem('jdp_price_firecrawl_search'));
-  const imgRaw = parseFloat(localStorage.getItem('jdp_price_pesat_image'));
+  const fcRaw = parseFloat(localStorage.getItem('jdp_price_research_search'));
+  const imgRaw = parseFloat(localStorage.getItem('jdp_price_image_unit'));
   return {
     firecrawlPerSearch: (!isNaN(fcRaw) && fcRaw >= 0) ? fcRaw : DEFAULT_SERVICE_PRICING.firecrawlPerSearch,
     imagePerUnit: (!isNaN(imgRaw) && imgRaw >= 0) ? imgRaw : DEFAULT_SERVICE_PRICING.imagePerUnit
@@ -2589,9 +2589,9 @@ function getServicePricing() {
 
 function setServicePricing({ firecrawlPerSearch, imagePerUnit } = {}) {
   const fc = parseFloat(firecrawlPerSearch);
-  if (!isNaN(fc) && fc >= 0) localStorage.setItem('jdp_price_firecrawl_search', String(fc));
+  if (!isNaN(fc) && fc >= 0) localStorage.setItem('jdp_price_research_search', String(fc));
   const img = parseFloat(imagePerUnit);
-  if (!isNaN(img) && img >= 0) localStorage.setItem('jdp_price_pesat_image', String(img));
+  if (!isNaN(img) && img >= 0) localStorage.setItem('jdp_price_image_unit', String(img));
 }
 
 function formatUSD(amount) {
@@ -3167,7 +3167,7 @@ function updateArticleCostUI() {
 function updatePesatXJevTokenUI() {
   const hasOutput = (typeof hasActiveArticleOutput === 'function') && hasActiveArticleOutput();
   const s = getArticleCostSummary();
-  const badge = document.getElementById('wv-pesat-jev-badge');
+  const badge = document.getElementById('wv-factcheck-badge');
   const limit = getPesatXJevLimit();
   const jevTok = hasOutput ? Math.max(pesatXJevTokensCurrentArticle || 0, s.jevTotalTokens || 0) : 0;
   const jevUsd = jevTok > 0 ? (s.jevCostUsd > 0 ? s.jevCostUsd : calculateLLMCostUSD('mimo-jev', Math.round(jevTok * 0.7), Math.round(jevTok * 0.3), 0)) : 0;
@@ -3585,7 +3585,32 @@ function filterHistoryList() {
 }
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
+// One-time move of older localStorage keys that carried provider names.
+function migrateLegacyStorageKeys() {
+  const map = {
+    jdp_key_mimo: 'jdp_key_llm_primary',
+    jdp_key_pesat: 'jdp_key_llm_secondary',
+    jdp_key_firecrawl: 'jdp_key_research_pool',
+    jdp_key_firecrawl_pool: 'jdp_key_research_pool_extra',
+    jdp_key_tavily: 'jdp_key_research_backup',
+    jdp_price_firecrawl_search: 'jdp_price_research_search',
+    jdp_price_pesat_image: 'jdp_price_image_unit',
+    jdp_pesat_x_jev_limit: 'jdp_limit_factcheck',
+    jdp_firecrawl_dead: 'jdp_research_dead'
+  };
+  Object.keys(map).forEach(function (oldKey) {
+    try {
+      const value = localStorage.getItem(oldKey);
+      if (value !== null) {
+        if (localStorage.getItem(map[oldKey]) === null) localStorage.setItem(map[oldKey], value);
+        localStorage.removeItem(oldKey);
+      }
+    } catch (e) {}
+  });
+}
+
 async function init() {
+  migrateLegacyStorageKeys();
   checkAuth();
   loadKeys();
   loadStepOutputs();
@@ -4787,7 +4812,7 @@ function sanitizeArticleContent(text) {
   }
 
   // Wikipedia-Style References List: Ensure presence of ## References section at end of article
-  const fcSources = (typeof getFirecrawlSourcesList === 'function') ? getFirecrawlSourcesList() : (stepOutputs['firecrawl_sources'] || []);
+  const fcSources = (typeof getResearchSourcesList === 'function') ? getResearchSourcesList() : (stepOutputs['firecrawl_sources'] || []);
   text = formatWikipediaReferences(text, fcSources);
 
   return text;
@@ -4987,10 +5012,10 @@ async function runAllSteps() {
     stepOutputs = { '_last_keyword': kw };
     generatedImages = {};
     saveStepOutputs();
-    renderFirecrawlModal();
+    renderResearchModal();
     updateImageGalleryUI();
     updateVisualAssetsCountUI();
-    const fcBadge = document.getElementById('wv-fc-badge');
+    const fcBadge = document.getElementById('wv-research-badge');
     if (fcBadge) { fcBadge.textContent = '0 live'; fcBadge.classList.add('hidden'); }
   } else {
     stepOutputs['_last_keyword'] = kw;
@@ -5431,7 +5456,7 @@ async function runTest() {
   await runTestInternal(false);
 }
 
-async function triggerFirecrawlSearchManual() {
+async function runResearchSearch() {
   const kw = (document.getElementById('ti-keyword') ? document.getElementById('ti-keyword').value.trim() : '') ||
              (document.getElementById('wv-keyword') ? document.getElementById('wv-keyword').value.trim() : '');
   if (!kw) {
@@ -5466,7 +5491,7 @@ async function triggerFirecrawlSearchManual() {
       if (el) el.value = text;
       stepOutputs['live_search'] = text;
       saveStepOutputs();
-      renderFirecrawlModal();
+      renderResearchModal();
       showToast(\`✓ Riset web menemukan \${unique.length} sumber web live\`);
     } else {
       showToast('⚠️ Riset web tidak menemukan hasil pencarian', 'warning');
@@ -5648,7 +5673,7 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
           ).join('\\n\\n');
           stepOutputs['live_search'] = liveSearch;
           saveStepOutputs();
-          renderFirecrawlModal();
+          renderResearchModal();
         }
       } catch (err) {
         console.warn('Firecrawl search in 1A/1B encountered issue:', err);
@@ -6435,7 +6460,7 @@ let currentBundleTab = 'reading';
 
 function switchBundleTab(tabName) {
   currentBundleTab = tabName;
-  const tabs = ['reading', 'visuals', 'raw', 'scores', 'firecrawl'];
+  const tabs = ['reading', 'visuals', 'raw', 'scores', 'research'];
   tabs.forEach(t => {
     const btn = document.getElementById(\`bundle-tab-btn-\${t}\`);
     const view = document.getElementById(\`bundle-tab-\${t}\`);
@@ -6889,9 +6914,9 @@ function viewFullArticleBundle() {
   }
 
   // Populate Tab 5: Firecrawl Research
-  const fcEl = document.getElementById('bundle-firecrawl-content');
+  const fcEl = document.getElementById('bundle-research-content');
   if (fcEl) {
-    fcEl.innerHTML = buildFirecrawlSourcesHTML();
+    fcEl.innerHTML = buildResearchSourcesHTML();
   }
 
   const modal = document.getElementById('bundle-modal');
@@ -7761,30 +7786,30 @@ function renderDeliverableVisualDeckIfOpen() {
 }
 
 // ─── FIRECRAWL MODAL & RESEARCH VIEWER ───────────────────────────────────────
-function openFirecrawlModal() {
-  renderFirecrawlModal();
-  const m = document.getElementById('firecrawl-modal');
+function openResearchModal() {
+  renderResearchModal();
+  const m = document.getElementById('research-modal');
   if (m) {
     m.style.setProperty('display', 'flex', 'important');
     m.classList.remove('hidden');
   }
 }
 
-function closeFirecrawlModal() {
-  const m = document.getElementById('firecrawl-modal');
+function closeResearchModal() {
+  const m = document.getElementById('research-modal');
   if (m) {
     m.style.setProperty('display', 'none', 'important');
     m.classList.add('hidden');
   }
 }
 
-let currentFirecrawlTab = 'sources';
-function switchFirecrawlTab(tabName) {
-  currentFirecrawlTab = tabName;
+let currentResearchTab = 'sources';
+function switchResearchTab(tabName) {
+  currentResearchTab = tabName;
   const tabs = ['sources', 'synthesis', 'raw'];
   tabs.forEach(t => {
-    const btn = document.getElementById(\`fc-tab-btn-\${t}\`);
-    const view = document.getElementById(\`fc-tab-\${t}\`);
+    const btn = document.getElementById(\`research-tab-btn-\${t}\`);
+    const view = document.getElementById(\`research-tab-\${t}\`);
     if (btn) {
       if (t === tabName) {
         btn.className = 'px-4 py-2.5 text-xs font-bold border-b-2 border-orange-500 text-orange-400 flex items-center gap-1.5 transition';
@@ -7802,7 +7827,7 @@ function switchFirecrawlTab(tabName) {
   });
 }
 
-function getFirecrawlSourcesList() {
+function getResearchSourcesList() {
   let sources = stepOutputs['firecrawl_sources'];
   if (!sources && stepOutputs['raw_firecrawl']) {
     try { sources = JSON.parse(stepOutputs['raw_firecrawl']); } catch {}
@@ -7826,15 +7851,15 @@ function getFirecrawlSourcesList() {
   return sources || [];
 }
 
-function buildFirecrawlSourcesHTML() {
-  const sources = getFirecrawlSourcesList();
+function buildResearchSourcesHTML() {
+  const sources = getResearchSourcesList();
   if (sources.length === 0) {
     return \`
       <div class="text-center py-12 bg-slate-900/60 border border-slate-800 rounded-2xl p-8">
         <span class="text-3xl">🔍</span>
         <h4 class="text-base font-bold text-white mt-3">Belum Ada Data Riset Web</h4>
         <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">Klik tombol <strong>"Cari Web"</strong> di atas atau jalankan pipeline untuk mengambil hasil pencarian web live.</p>
-        <button onclick="triggerFirecrawlSearchManual()" class="mt-4 px-4 py-2 bg-orange-700 hover:bg-orange-600 text-white text-xs font-semibold rounded-lg shadow inline-flex items-center gap-1.5 transition cursor-pointer">
+        <button onclick="runResearchSearch()" class="mt-4 px-4 py-2 bg-orange-700 hover:bg-orange-600 text-white text-xs font-semibold rounded-lg shadow inline-flex items-center gap-1.5 transition cursor-pointer">
           <span>🔍</span> <span>Cari Web Sekarang</span>
         </button>
       </div>
@@ -7875,12 +7900,12 @@ function buildFirecrawlSourcesHTML() {
   return html;
 }
 
-function renderFirecrawlModal() {
-  const sources = getFirecrawlSourcesList();
-  const badgeEl = document.getElementById('fc-modal-count-badge');
+function renderResearchModal() {
+  const sources = getResearchSourcesList();
+  const badgeEl = document.getElementById('research-count-badge');
   if (badgeEl) badgeEl.textContent = \`\${sources.length} Sources Found\`;
 
-  const wvBadge = document.getElementById('wv-fc-badge');
+  const wvBadge = document.getElementById('wv-research-badge');
   if (wvBadge) {
     if (sources.length > 0) {
       wvBadge.textContent = \`\${sources.length} live\`;
@@ -7891,13 +7916,13 @@ function renderFirecrawlModal() {
   }
 
   // Sources tab
-  const listEl = document.getElementById('fc-sources-list');
+  const listEl = document.getElementById('research-sources-list');
   if (listEl) {
-    listEl.innerHTML = buildFirecrawlSourcesHTML();
+    listEl.innerHTML = buildResearchSourcesHTML();
   }
 
   // Synthesis tab
-  const synthEl = document.getElementById('fc-synthesis-content');
+  const synthEl = document.getElementById('research-synthesis-content');
   if (synthEl) {
     const s1A = stepOutputs['1A'];
     const s1B = stepOutputs['1B'];
@@ -7922,15 +7947,15 @@ function renderFirecrawlModal() {
   }
 
   // Raw JSON tab
-  const rawEl = document.getElementById('fc-raw-json');
+  const rawEl = document.getElementById('research-raw-json');
   if (rawEl) {
     const rawData = stepOutputs['raw_firecrawl'] || JSON.stringify(sources, null, 2) || '[]';
     rawEl.textContent = rawData;
   }
 }
 
-function copyRawFirecrawlJson() {
-  const sources = getFirecrawlSourcesList();
+function copyRawResearchJson() {
+  const sources = getResearchSourcesList();
   const rawData = stepOutputs['raw_firecrawl'] || JSON.stringify(sources, null, 2);
   navigator.clipboard.writeText(rawData).then(() => {
     showToast('✓ Raw research JSON copied to clipboard', 'success');
@@ -7957,10 +7982,10 @@ const INTERNAL_SEARCH_KEYS = {"firecrawl":["fc-ff28587bf520455e932c0e458046ab85"
 function getKeys() {
   const ik = (typeof INTERNAL_SEARCH_KEYS === 'object' && INTERNAL_SEARCH_KEYS) ? INTERNAL_SEARCH_KEYS : {};
   // External: primary + pool dari localStorage (user)
-  const extPrimary = (localStorage.getItem('jdp_key_firecrawl') || '').trim();
+  const extPrimary = (localStorage.getItem('jdp_key_research_pool') || '').trim();
   let extPool = [];
   try {
-    const raw = localStorage.getItem('jdp_key_firecrawl_pool');
+    const raw = localStorage.getItem('jdp_key_research_pool_extra');
     if (raw) extPool = JSON.parse(raw);
     if (!Array.isArray(extPool)) extPool = [];
   } catch (e) { extPool = []; }
@@ -7973,11 +7998,11 @@ function getKeys() {
   const uniqFc = [];
   for (const k of [...extKeys, ...intKeys]) { if (!seen.has(k)) { seen.add(k); uniqFc.push(k); } }
   // Tavily: external dulu, internal sebagai cadangan
-  const tavilyExt = (localStorage.getItem('jdp_key_tavily')||'').trim();
+  const tavilyExt = (localStorage.getItem('jdp_key_research_backup')||'').trim();
   const ikTav = (typeof ik.tavily === 'string') ? ik.tavily.trim() : '';
   return {
-    mimo: localStorage.getItem('jdp_key_mimo')||'sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2',
-    pesat: localStorage.getItem('jdp_key_pesat')||'sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb',
+    mimo: localStorage.getItem('jdp_key_llm_primary')||'sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2',
+    pesat: localStorage.getItem('jdp_key_llm_secondary')||'sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb',
     firecrawl: uniqFc[0] || '',
     firecrawlKeys: uniqFc,
     tavily: tavilyExt || ikTav,
@@ -7995,7 +8020,7 @@ function getKeys() {
 // Dipersist ke localStorage agar failover bertahan lintas sesi.
 function getDeadFirecrawlKeys() {
   try {
-    const raw = localStorage.getItem('jdp_firecrawl_dead');
+    const raw = localStorage.getItem('jdp_research_dead');
     if (!raw) return {};
     const obj = JSON.parse(raw);
     return (obj && typeof obj === 'object') ? obj : {};
@@ -8006,7 +8031,7 @@ function markFirecrawlKeyDead(key, resetsAt) {
   const dead = getDeadFirecrawlKeys();
   dead[key] = resetsAt || null;
   if (!resetsAt) dead[key + '__at'] = new Date().toISOString(); // penanda waktu utk TTL prune
-  try { localStorage.setItem('jdp_firecrawl_dead', JSON.stringify(dead)); } catch (e) {}
+  try { localStorage.setItem('jdp_research_dead', JSON.stringify(dead)); } catch (e) {}
 }
 function pruneDeadFirecrawlKeys() {
   // Buang entri dead yang sudah lewat waktu reset.
@@ -8032,8 +8057,8 @@ function pruneDeadFirecrawlKeys() {
   if (changed) {
     try {
       const hasAny = Object.keys(dead).some(k => !k.endsWith('__at'));
-      if (hasAny) localStorage.setItem('jdp_firecrawl_dead', JSON.stringify(dead));
-      else localStorage.removeItem('jdp_firecrawl_dead');
+      if (hasAny) localStorage.setItem('jdp_research_dead', JSON.stringify(dead));
+      else localStorage.removeItem('jdp_research_dead');
     } catch (e) {}
   }
   return dead;
@@ -8042,50 +8067,50 @@ function loadKeys() {
   const k = getKeys();
   const sp = getServicePricing();
   pruneDeadFirecrawlKeys();
-  if (document.getElementById('key-mimo')) document.getElementById('key-mimo').value = k.mimo;
-  if (document.getElementById('key-pesat')) document.getElementById('key-pesat').value = k.pesat;
+  if (document.getElementById('key-llm-primary')) document.getElementById('key-llm-primary').value = k.mimo;
+  if (document.getElementById('key-llm-secondary')) document.getElementById('key-llm-secondary').value = k.pesat;
   // Textarea hanya key external (user) — internal (build) tak boleh masuk localStorage via save
-  if (document.getElementById('key-firecrawl')) {
+  if (document.getElementById('key-research-pool')) {
     let ext = [];
     try {
-      const raw = localStorage.getItem('jdp_key_firecrawl_pool');
+      const raw = localStorage.getItem('jdp_key_research_pool_extra');
       const pool = raw ? JSON.parse(raw) : [];
-      const primary = localStorage.getItem('jdp_key_firecrawl') || '';
+      const primary = localStorage.getItem('jdp_key_research_pool') || '';
       ext = [primary, ...(Array.isArray(pool) ? pool : [])].map(s => String(s || '').trim()).filter(Boolean);
     } catch (e) {}
-    document.getElementById('key-firecrawl').value = ext.join('\\n');
+    document.getElementById('key-research-pool').value = ext.join('\\n');
   }
-  if (document.getElementById('key-tavily')) document.getElementById('key-tavily').value = (localStorage.getItem('jdp_key_tavily') || '').trim();
+  if (document.getElementById('key-research-backup')) document.getElementById('key-research-backup').value = (localStorage.getItem('jdp_key_research_backup') || '').trim();
   updateSearchKeyStatusUI();
-  if (document.getElementById('limit-pesat-x-jev')) document.getElementById('limit-pesat-x-jev').value = getPesatXJevLimit();
-  if (document.getElementById('price-firecrawl-search')) document.getElementById('price-firecrawl-search').value = sp.firecrawlPerSearch;
-  if (document.getElementById('price-pesat-image')) document.getElementById('price-pesat-image').value = sp.imagePerUnit;
+  if (document.getElementById('limit-factcheck')) document.getElementById('limit-factcheck').value = getPesatXJevLimit();
+  if (document.getElementById('price-research-search')) document.getElementById('price-research-search').value = sp.firecrawlPerSearch;
+  if (document.getElementById('price-image-unit')) document.getElementById('price-image-unit').value = sp.imagePerUnit;
   document.getElementById('key-openai').value = k.openai;
   document.getElementById('key-anthropic').value = k.anthropic;
   document.getElementById('key-deepseek').value = k.deepseek;
   document.getElementById('key-gemini').value = k.gemini;
 }
 function saveKeys() {
-  if (document.getElementById("key-mimo")) localStorage.setItem("jdp_key_mimo", document.getElementById("key-mimo").value);
-  if (document.getElementById("key-pesat")) localStorage.setItem("jdp_key_pesat", document.getElementById("key-pesat").value);
-  if (document.getElementById("key-firecrawl")) {
+  if (document.getElementById("key-llm-primary")) localStorage.setItem("jdp_key_llm_primary", document.getElementById("key-llm-primary").value);
+  if (document.getElementById("key-llm-secondary")) localStorage.setItem("jdp_key_llm_secondary", document.getElementById("key-llm-secondary").value);
+  if (document.getElementById("key-research-pool")) {
     // Satu key per baris (atau dipisah koma) -> key pertama = primary, sisanya = pool
-    const lines = document.getElementById("key-firecrawl").value
+    const lines = document.getElementById("key-research-pool").value
       .split(/[\\n,]+/).map(s => s.trim()).filter(Boolean);
     const seen = new Set(); const uniq = [];
     for (const k of lines) { if (!seen.has(k)) { seen.add(k); uniq.push(k); } }
-    localStorage.setItem("jdp_key_firecrawl", uniq[0] || '');
-    localStorage.setItem("jdp_key_firecrawl_pool", JSON.stringify(uniq.slice(1)));
+    localStorage.setItem("jdp_key_research_pool", uniq[0] || '');
+    localStorage.setItem("jdp_key_research_pool_extra", JSON.stringify(uniq.slice(1)));
   }
-  if (document.getElementById("key-tavily")) localStorage.setItem("jdp_key_tavily", document.getElementById("key-tavily").value.trim());
+  if (document.getElementById("key-research-backup")) localStorage.setItem("jdp_key_research_backup", document.getElementById("key-research-backup").value.trim());
   updateSearchKeyStatusUI();
-  if (document.getElementById("limit-pesat-x-jev")) {
-    setPesatXJevLimit(document.getElementById("limit-pesat-x-jev").value);
+  if (document.getElementById("limit-factcheck")) {
+    setPesatXJevLimit(document.getElementById("limit-factcheck").value);
     updatePesatXJevTokenUI();
   }
   setServicePricing({
-    firecrawlPerSearch: document.getElementById('price-firecrawl-search')?.value,
-    imagePerUnit: document.getElementById('price-pesat-image')?.value
+    firecrawlPerSearch: document.getElementById('price-research-search')?.value,
+    imagePerUnit: document.getElementById('price-image-unit')?.value
   });
   updateArticleCostUI();
   localStorage.setItem('jdp_key_openai', document.getElementById('key-openai').value);
@@ -8356,7 +8381,7 @@ function updateSearchKeyStatusUI() {
   const tavSrc = k.hasExternalTavily ? 'user' : (k.hasInternalTavily ? 'int' : '-');
   const fcTxt = \`Firecrawl: \${total} key (\${fcSrc})\` + (deadCount ? \` \${deadCount} habis\` : '');
   const tavTxt = k.tavily ? \`Tavily: aktif (\${tavSrc})\` : 'Tavily: -';
-  const el = document.getElementById('search-key-status');
+  const el = document.getElementById('research-key-status');
   if (el) el.textContent = \`\${fcTxt} · \${tavTxt}\`;
   const badge = document.getElementById('wv-search-keys-badge');
   if (badge) {

@@ -36,8 +36,8 @@ const mockElements = {
   'ti-slug': { value: '' },
   'ti-article': { value: '' },
   'wv-deliverable-card': { style: {} },
-  'wv-fc-badge': { textContent: '', classList: { add() {}, remove() {} } },
-  'wv-pesat-jev-badge': { textContent: '', innerHTML: '', className: '', style: {} },
+  'wv-research-badge': { textContent: '', classList: { add() {}, remove() {} } },
+  'wv-factcheck-badge': { textContent: '', innerHTML: '', className: '', style: {} },
   'wv-history-badge': { textContent: '' },
   'header-history-badge': { textContent: '' },
   'wv-history-count-badge': { textContent: '' },
@@ -46,7 +46,7 @@ const mockElements = {
   'modal-history-empty': { classList: { add() {}, remove() {} } },
   'modal-history-items': { innerHTML: '' },
   'history-search-input': { value: '' },
-  'limit-pesat-x-jev': { value: '4000' },
+  'limit-factcheck': { value: '4000' },
   'test-running': { classList: { add() {}, remove() {} } },
   'run-btn': { disabled: false },
   'test-results': { classList: { add() {}, remove() {} } },
@@ -67,7 +67,7 @@ const mockElements = {
   'bundle-rendered-content': { innerHTML: '' },
   'bundle-visuals-content': { innerHTML: '' },
   'bundle-scores-content': { innerHTML: '' },
-  'bundle-firecrawl-content': { innerHTML: '' },
+  'bundle-research-content': { innerHTML: '' },
   'bundle-modal': { style: { setProperty() {} }, classList: { add() {}, remove() {} } },
   'pipeline-bar': { classList: { toggle() {}, add() {}, remove() {} } },
   'wv-global-status': { textContent: '' },
@@ -223,7 +223,12 @@ console.log('8. Cumulative Upstream Article Chaining (1E -> 2B -> 2C -> 2D -> 2E
 const sampleWithCommas = `{"score": 95, "verdict": "pass",}`;
 const parsed = sandbox.safeParseJSON(sampleWithCommas);
 assert.strictEqual(parsed.score, 95, 'safeParseJSON must tolerate trailing commas');
-assert(html.includes("const timeoutMs = (currentModel === 'mimo-jev' || ['1E','2C'].includes(curStepId)) ? 90000 : ((curStepId === '1D' || curStepId === '1D2') ? 120000 : 60000)"), 'Network timeout guard must be active: 90s for mimo-jev/1E/2C, 120s for 1D/1D2, 60s default');
+assert(html.includes("const ARTICLE_TIMEOUT_STEPS = ['1E','2C','2D','2G','2H','4A','4B'];"), 'Article rewrite steps must have a dedicated timeout tier');
+assert(html.includes('let timeoutMs = 60000;'), 'Timeout must have a 60s default tier');
+assert(html.includes('if (ARTICLE_TIMEOUT_STEPS.includes(curStepId)) timeoutMs = 240000;'), 'Article rewrite steps must get 240s timeout');
+assert(html.includes('else if ((maxTokens || 0) >= 2000) timeoutMs = 120000;'), 'Medium generation steps (>=2000 tokens) must get 120s timeout');
+assert(html.includes('const maxAttempts = isTimeout ? 1 : 3;'), 'Timeouts must fail over to the next model instead of retrying the same long prompt');
+assert(html.includes("showToast('✗ Pipeline selesai tanpa artikel (0 output). Cek error step 1A-1E di test panel.', 'error')"), 'No-output pipeline must show error toast, not success');
 console.log('9. Network Timeout Guard & Robust JSON Parsing: ✅ PASS');
 
 // 10. Test Thread-Safe Step ID in showResults & callLLM (No Concurrency Race Condition)
@@ -259,7 +264,12 @@ console.log('11. External Links Hard Cap (Max 5) & Byline Deduplication: ✅ PAS
 // 12. Outline Integrity Guard (Step 1D2) — refinement must never shrink the outline
 assert(html.includes('Outline Integrity Guard'), 'showResults must contain Outline Integrity Guard for step 1D2');
 assert(html.includes("activeStepId === '1D2'"), 'Guard must trigger only for step 1D2');
-assert(html.includes("output = stepOutputs['1D']"), 'Guard must revert to original 1D outline on failure');
+assert(html.includes('last1D2InputOutline'), 'Guard must compare against the outline 1D2 actually received, not a trimmed subset');
+assert(html.includes('refOutline = (last1D2InputOutline && last1D2InputOutline.trim()) ? last1D2InputOutline : stepOutputs[\'1D\']'), 'Guard must use the captured 1D2 input outline as reference');
+
+// 1D2 must receive the complete 1D outline (no heading-dropping 2000-char trim)
+assert(!html.includes('headingBudget = Math.max(800, 2000'), '1D2 input trim must not drop headings at 2000 chars');
+assert(html.includes('const trimOutlineFor1D2'), 'trimOutlineFor1D2 helper must still exist (full outline passthrough)');
 
 // Guard logic unit test (mirrors the inline implementation in showResults)
 const countH2 = (t) => (String(t || '').match(/^##\s+/gm) || []).length;
@@ -267,13 +277,19 @@ const origOutline = Array.from({length:12},(_,i)=>'## Section '+i+'\n\nBody text
 function guardReject(output, input) {
   const inH2 = countH2(input), outH2 = countH2(output);
   const outLen = (output||'').trim().length, inLen = (input||'').trim().length;
-  const truncated = outLen < Math.floor(inLen * 0.6);
+  const truncated = outLen < Math.floor(inLen * 0.5);
   const lostSections = inH2 >= 5 && outH2 < inH2;
   const garbage = outH2 === 0 || outLen < 200;
   return truncated || lostSections || garbage;
 }
 const goodOutline = origOutline.replace('## Section 3', '## Why the 20-Minute Rule Beats Tossing and Turning at 11 p.m.');
 assert.strictEqual(guardReject(goodOutline, origOutline), false, 'Refined-but-complete outline must PASS the guard');
+// Sharpened outline is shorter than the verbose 1D (bullets stripped) but complete vs the input 1D2 received.
+const sharpenedCompact = origOutline.replace(/Body text for section \d+[^\n]*/g, 'Purpose + 150 words').replace('## Section 3', '## Why the 20-Minute Rule Beats Tossing and Turning at 11 p.m.');
+assert(sharpenedCompact.length < origOutline.length * 0.6, 'Compact refined outline is shorter than verbose 1D (regression fixture)');
+assert.strictEqual(guardReject(sharpenedCompact, origOutline), true, 'Compact outline missing 1D bullets is REJECTED against full 1D (old bug behavior)');
+const conciseInput = origOutline.split('\n').filter(l => /^##\s/.test(l)).join('\n');
+assert.strictEqual(guardReject(sharpenedCompact, conciseInput), false, 'Complete sharpened outline must PASS against the outline 1D2 received');
 const faqOnlyOutline = '## How can I fall asleep faster at night?\n\nShort FAQ text.\n- Q1\n- Q2';
 assert.strictEqual(guardReject(faqOnlyOutline, origOutline), true, 'FAQ-only collapsed outline must be REJECTED by the guard');
 const truncatedOutline = origOutline.slice(0, 300);
@@ -293,6 +309,13 @@ assert(step1D2.userPrompt.includes('PRESERVE SEMANTIC INTENT'), '1D2 must preser
 assert(step1D2.userPrompt.includes('same transformation pattern as the heading right before'), '1D2 self-check must forbid repeating the same pattern adjacently');
 assert(step1D2.userPrompt.includes('NEVER fewer'), '1D2 prompt must forbid reducing H2 count (kept)');
 assert(step1D2.maxTokens >= 5000, '1D2 maxTokens must be >=5000 to avoid outline truncation (got ' + step1D2.maxTokens + ')');
+// MiMo deep thinking must be disabled for 1D2 (else it burns max_tokens on reasoning and times out)
+assert(html.includes("if (useMimo) body.thinking = { type: 'disabled' }"), 'All MiMo pipeline requests must disable deep thinking (prevents 40-120s hidden reasoning + timeouts)');
+assert(!html.includes("curStepId === '1D2') body.thinking"), 'Thinking must not be disabled only for 1D2');
+assert(html.includes("new DOMException('Search timeout (20s)', 'TimeoutError')), 20000"), 'Firecrawl search timeout must be 20s (v2 search can exceed 10s)');
+assert(html.includes('phase1Failed'), 'runAllSteps must stop and report failure when 1E produces no article');
+assert(html.includes("if (phase1Failed || !hasFinalArticle) {"), 'No-output pipeline must take the failure branch, not the success branch');
+assert(step1D2.userPrompt.includes('STRICT OUTPUT FORMAT'), '1D2 prompt must enforce compact outline output format');
 
 console.log('12. Outline Integrity Guard + 1D2 Non-Destructive Prompt: ✅ PASS');
 

@@ -964,3 +964,24 @@ Pengujian end-to-end 3 keyword niche berbeda dengan Firecrawl Live Search API & 
 **Deploy:** DONE 2026-12-21 10:43Z — schema `ai_usage` diterapkan ke D1 `jdp-auth-db` (3 tabel); Worker `jdp-pipeline-admin` deployed (530650 bytes). Live: `/api/ai/chat` & `/api/ai/image` tanpa token = 401; `https://jdpwriter.com` bebas "Hasil Firecrawl", "mimo-flash default", "PesatRouter Visuals", "SOP SF Academy".
 
 **Belum:** push; uji satu run pipeline penuh di browser (butuh saldo MiMo). FR-02 (rename id di view-source) masih terbuka.
+
+## 📌 TL;DR — Sesi 2026-12-21 (FR-02 Rename id/handler/storage, DEPLOYED)
+
+**Tugas:** hapus nama vendor dari id DOM, handler inline, dan localStorage key yang terlihat di view-source / DevTools.
+
+**Rename (`_audit/patch-fr02-rename.js`, 43 token di `admin-ui.html`):**
+- `firecrawl-modal` → `research-modal`; `fc-tab-*`/`fc-*` → `research-tab-*`/`research-*`; `bundle-tab-firecrawl` → `bundle-tab-research`; `wv-fc-badge` → `wv-research-badge`; `wv-pesat-jev-badge` → `wv-factcheck-badge`.
+- Settings: `key-mimo` → `key-llm-primary`, `key-pesat` → `key-llm-secondary`, `key-firecrawl` → `key-research-pool`, `key-tavily` → `key-research-backup`, `price-firecrawl-search` → `price-research-search`, `price-pesat-image` → `price-image-unit`, `limit-pesat-x-jev` → `limit-factcheck`.
+- Handler: `openFirecrawlModal`/`closeFirecrawlModal`/`renderFirecrawlModal`/`switchFirecrawlTab`/`triggerFirecrawlSearchManual`/`copyRawFirecrawlJson`/`getFirecrawlSourcesList`/`buildFirecrawlSourcesHTML` → versi `Research`.
+- localStorage: `jdp_key_mimo`/`jdp_key_pesat`/`jdp_key_firecrawl*`/`jdp_key_tavily`/`jdp_price_*`/`jdp_pesat_x_jev_limit`/`jdp_firecrawl_dead` → nama netral. `migrateLegacyStorageKeys()` di `init()` memindahkan nilai lama tanpa kehilangan setting user.
+
+**Bug yang ketemu saat rename:**
+- `switchResearchTab()` masih mencari `fc-tab-btn-${t}` setelah id HTML diganti → sub-tab riset tidak akan pindah. Fixed ke `research-tab-btn-${t}`.
+- `test-error-msg` dipakai JS tapi tidak ada di HTML (kotak error dev panel kosong). Ditambah `<span id="test-error-msg">`.
+- Guard baru `_audit/audit-dom-refs.js`: gagal bila JS mencari id yang tidak ada di HTML, termasuk pola template.
+
+**QA:** `audit-dom-refs.js` OK (242 id, 0 hilang); `check-inline-syntax` OK; `audit-onclick-refs` 0 handler hilang; 12 suite lokal PASS (AI proxy 9/9, cost visibility 6/6, cost breakdown 7/7, speed-quality 12/12, 3ABC, QFO 10/10, UI fixes, pesat-x-jev, 2H, 2E, history quota, auth D1 20/20); worker build + embedded OK.
+
+**Deploy:** DONE 2026-12-21 11:02Z — Worker `jdp-pipeline-admin` (531846 bytes build). Live `https://jdpwriter.com`: 0 hit untuk `wv-pesat-jev-badge`, `firecrawl-modal`, `fc-tab-`, `key-mimo`, `bundle-tab-firecrawl`, `price-firecrawl-search`; id baru ada; `/api/ai/chat` tanpa token = 401.
+
+**Masih terbuka (FR-08):** body JS masih memakai nama model/provider (`mimo-flash`, `searchFirecrawl`, `generatePesatImage`, step key `raw_firecrawl`). Butuh pindah logika step ke Worker.

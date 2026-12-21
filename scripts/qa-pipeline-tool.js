@@ -33,8 +33,8 @@ const mockElements = {
   'ti-slug': { value: '' },
   'ti-article': { value: '' },
   'wv-deliverable-card': { style: {} },
-  'wv-fc-badge': { textContent: '', classList: { add() {}, remove() {} } },
-  'wv-pesat-jev-badge': { textContent: '', innerHTML: '', className: '', style: {} },
+  'wv-research-badge': { textContent: '', classList: { add() {}, remove() {} } },
+  'wv-factcheck-badge': { textContent: '', innerHTML: '', className: '', style: {} },
   'wv-history-badge': { textContent: '' },
   'header-history-badge': { textContent: '' },
   'wv-history-count-badge': { textContent: '' },
@@ -43,7 +43,7 @@ const mockElements = {
   'modal-history-empty': { classList: { add() {}, remove() {} } },
   'modal-history-items': { innerHTML: '' },
   'history-search-input': { value: '' },
-  'limit-pesat-x-jev': { value: '4000' },
+  'limit-factcheck': { value: '4000' },
   'test-running': { classList: { add() {}, remove() {} } },
   'run-btn': { disabled: false },
   'test-results': { classList: { add() {}, remove() {} } },
@@ -64,7 +64,7 @@ const mockElements = {
   'bundle-rendered-content': { innerHTML: '' },
   'bundle-visuals-content': { innerHTML: '' },
   'bundle-scores-content': { innerHTML: '' },
-  'bundle-firecrawl-content': { innerHTML: '' },
+  'bundle-research-content': { innerHTML: '' },
   'bundle-modal': { style: { setProperty() {} }, classList: { add() {}, remove() {} } }
 };
 

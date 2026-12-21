@@ -4,9 +4,9 @@ const html = fs.readFileSync('admin-ui.html', 'utf8');
 console.log('=== CHECKING UI & ENGINE FIXES ===');
 
 // 1. Check Firecrawl modal and buttons
-const hasFcModal = html.includes('id="firecrawl-modal"');
-const hasFcTab = html.includes('id="bundle-tab-btn-firecrawl"');
-const hasWvBtn = html.includes('openFirecrawlModal()');
+const hasFcModal = html.includes('id="research-modal"');
+const hasFcTab = html.includes('id="bundle-tab-btn-research"');
+const hasWvBtn = html.includes('openResearchModal()');
 const hasCleanCopy = html.includes('copyCleanArticleOnly()');
 console.log('Firecrawl modal present:', hasFcModal ? '✅' : '❌');
 console.log('Firecrawl 5th bundle tab present:', hasFcTab ? '✅' : '❌');

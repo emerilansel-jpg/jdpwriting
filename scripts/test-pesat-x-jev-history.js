@@ -29,8 +29,8 @@ assert(!otherStepUsingXJev, 'No step other than 2J should use mimo-jev (solely f
 console.log('2. Model Isolation (Solely Step 2J Fact Check/Fix): ✅ PASS');
 
 // 3. UI elements existence
-assert(html.includes('id="wv-pesat-jev-badge"'), 'Writer View must include pesat-x-jev token badge');
-assert(html.includes('id="limit-pesat-x-jev"'), 'Settings modal must include pesat-x-jev testing limit input');
+assert(html.includes('id="wv-factcheck-badge"'), 'Writer View must include pesat-x-jev token badge');
+assert(html.includes('id="limit-factcheck"'), 'Settings modal must include pesat-x-jev testing limit input');
 assert(html.includes('id="wv-history-card"'), 'Writer View must include article history card');
 assert(html.includes('id="history-modal"'), 'HTML must include history modal');
 assert(html.includes('id="wv-history-badge"'), 'Writer View must include history counter badge');
@@ -46,7 +46,7 @@ const mockLocalStorage = {
 };
 
 const mockElements = {
-  'wv-pesat-jev-badge': { textContent: '', innerHTML: '', className: '', style: {} },
+  'wv-factcheck-badge': { textContent: '', innerHTML: '', className: '', style: {} },
   'wv-history-badge': { textContent: '' },
   'header-history-badge': { textContent: '' },
   'wv-history-count-badge': { textContent: '' },
@@ -55,9 +55,9 @@ const mockElements = {
   'modal-history-empty': { classList: { add() {}, remove() {} } },
   'modal-history-items': { innerHTML: '' },
   'history-search-input': { value: '' },
-  'limit-pesat-x-jev': { value: '4000' },
-  'key-pesat': { value: '' },
-  'key-firecrawl': { value: '' },
+  'limit-factcheck': { value: '4000' },
+  'key-llm-secondary': { value: '' },
+  'key-research-pool': { value: '' },
   'key-openai': { value: '' },
   'key-anthropic': { value: '' },
   'key-deepseek': { value: '' },

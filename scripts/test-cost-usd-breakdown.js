@@ -17,7 +17,7 @@ assert(beforeScript.includes('id="bundle-tab-raw"') && beforeScript.includes('id
 assert(beforeScript.includes('id="wv-article-cost-badge"'), 'Writer mode header must include USD cost badge');
 assert(beforeScript.includes('id="wv-total-cost-usd"'), 'Deliverable card must include USD cost stat');
 assert(beforeScript.includes('id="stat-run-cost"'), 'Sidebar must include live run cost stat');
-assert(beforeScript.includes('id="price-firecrawl-search"') && beforeScript.includes('id="price-pesat-image"'), 'Settings modal must include Firecrawl & Image USD unit rate inputs');
+assert(beforeScript.includes('id="price-research-search"') && beforeScript.includes('id="price-image-unit"'), 'Settings modal must include Firecrawl & Image USD unit rate inputs');
 console.log('1. DOM Audit & UI Elements Verification: ✅ PASS');
 
 // 2. Setup mock sandbox
@@ -52,7 +52,7 @@ const mockElements = {
   'ti-meta-description': { value: '' },
   'ti-slug': { value: '' },
   'ti-article': { value: '' },
-  'wv-pesat-jev-badge': { innerHTML: '', className: '', title: '' },
+  'wv-factcheck-badge': { innerHTML: '', className: '', title: '' },
   'wv-article-cost-badge': { innerHTML: '', title: '' },
   'wv-total-cost-usd': { textContent: '' },
   'wv-total-cost-sub': { textContent: '' },
@@ -70,7 +70,7 @@ const mockElements = {
   'bundle-rendered-content': { innerHTML: '' },
   'bundle-visuals-content': { innerHTML: '' },
   'bundle-scores-content': { innerHTML: '' },
-  'bundle-firecrawl-content': { innerHTML: '' },
+  'bundle-research-content': { innerHTML: '' },
   'bundle-modal': { style: { setProperty() {} }, classList: { add() {}, remove() {} } },
   'history-modal': { style: { setProperty() {} }, classList: { add() {}, remove() {} } }
 };
@@ -199,7 +199,7 @@ assert(summary.byStep.some(s => s.stepId === '4A' && s.costUsd === 0), 'Skipped 
 console.log('3. Cost Calculation & Multi-Service Aggregation Math: ✅ PASS ($' + summary.totalCostUsd.toFixed(4) + ' USD)');
 
 // 5. Verify UI updates (badges, deliverable card, sidebar)
-assert(mockElements['wv-pesat-jev-badge'].innerHTML.includes('3,200 / 4,000 tok ($0.0017)'), 'mimo-jev badge must display tokens + USD');
+assert(mockElements['wv-factcheck-badge'].innerHTML.includes('3,200 / 4,000 tok ($0.0017)'), 'mimo-jev badge must display tokens + USD');
 assert(mockElements['wv-article-cost-badge'].innerHTML.includes('$0.1362 USD'), 'Header cost badge must display total USD');
 assert.strictEqual(mockElements['wv-total-cost-usd'].textContent, '$0.1362', 'Deliverable card must show total USD');
 assert.strictEqual(mockElements['stat-run-cost'].textContent, '$0.1362', 'Sidebar must show live run USD');
