@@ -5,7 +5,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 class MockD1 {
-  constructor() { this.users = []; this.sessions = []; }
+  constructor() { this.users = []; this.sessions = []; this.bugs = []; }
   prepare(sql) {
     const db = this;
     let args = [];
@@ -22,6 +22,23 @@ class MockD1 {
           return db.sessions.find(x => x.token === args[0]) || null;
         }
         throw new Error('Unhandled first SQL: ' + sql);
+      },
+      async all() {
+        if (/FROM bug_reports/.test(sql)) {
+          let rows = db.bugs.slice();
+          let idx = 0;
+          if (/reporter_email = \?/.test(sql)) {
+            const email = args[idx++];
+            rows = rows.filter(r => r.reporter_email === email);
+          }
+          if (/status = \?/.test(sql)) {
+            const st = args[idx++];
+            rows = rows.filter(r => r.status === st);
+          }
+          rows.sort((a, b) => b.created_at - a.created_at);
+          return { results: rows };
+        }
+        throw new Error('Unhandled all SQL: ' + sql);
       },
       async run() {
         if (/DELETE FROM sessions WHERE expires_at < \?/.test(sql)) {
@@ -41,6 +58,29 @@ class MockD1 {
           const [id, name, email, password_hash, password_salt, role, created_at] = args;
           if (db.users.some(u => u.email === email)) throw new Error('UNIQUE constraint failed: users.email');
           db.users.push({ id, name, email, password_hash, password_salt, role, created_at });
+          return { success: true };
+        }
+        if (/INSERT INTO bug_reports/.test(sql)) {
+          const [id, reporter_email, reporter_name, reporter_role, title, description, area, severity, status, admin_note, created_at, updated_at] = args;
+          db.bugs.push({ id, reporter_email, reporter_name, reporter_role, title, description, area, severity, status, admin_note, created_at, updated_at });
+          return { success: true };
+        }
+        if (/UPDATE bug_reports SET status = \?, admin_note = \?, updated_at = \? WHERE id = \?/.test(sql)) {
+          const [status, admin_note, updated_at, id] = args;
+          const row = db.bugs.find(b => b.id === id);
+          if (row) { row.status = status; row.admin_note = admin_note; row.updated_at = updated_at; }
+          return { success: true };
+        }
+        if (/UPDATE bug_reports SET status = \?, updated_at = \? WHERE id = \?/.test(sql)) {
+          const [status, updated_at, id] = args;
+          const row = db.bugs.find(b => b.id === id);
+          if (row) { row.status = status; row.updated_at = updated_at; }
+          return { success: true };
+        }
+        if (/UPDATE bug_reports SET admin_note = \?, updated_at = \? WHERE id = \?/.test(sql)) {
+          const [admin_note, updated_at, id] = args;
+          const row = db.bugs.find(b => b.id === id);
+          if (row) { row.admin_note = admin_note; row.updated_at = updated_at; }
           return { success: true };
         }
         throw new Error('Unhandled run SQL: ' + sql);
@@ -71,7 +111,7 @@ class MockD1 {
     }), env);
     let data = null;
     try { data = await res.json(); } catch {}
-    return { status: res.status, data };
+    return { status: res.status, data, headers: res.headers };
   }
   function auth(token) { return { Authorization: 'Bearer ' + token }; }
 
@@ -133,6 +173,37 @@ class MockD1 {
   check('dev-shell with user token -> 403', r.status === 403, JSON.stringify(r));
   r = await call('/api/ui/dev-shell', { method: 'GET', headers: auth(adminToken) });
   check('dev-shell with admin token -> 200 and markup', r.status === 200 && r.data.ok && typeof r.data.devView === 'string' && r.data.devView.includes('id="dev-view"') && r.data.headerActions.includes('id="dev-header-actions"'), JSON.stringify({ status: r.status, ok: r.data && r.data.ok }));
+
+  // Bug reports: any signed-in user can report; users see their own, admins monitor all.
+  r = await call('/api/bugs', { method: 'POST', body: { title: 'No auth', description: 'Should be rejected because no token.' } });
+  check('bug report without token -> 401', r.status === 401);
+  r = await call('/api/bugs', { method: 'POST', headers: auth(userToken), body: { title: 'Ab', description: 'short' } });
+  check('bug report short title -> 400', r.status === 400);
+  r = await call('/api/bugs', { method: 'POST', headers: auth(userToken), body: { title: 'Tombol macet', description: 'Tombol unduh tidak merespons saat diklik.', area: 'Gambar AI', severity: 'high' } });
+  check('user can submit bug report', r.status === 200 && r.data.ok && !!r.data.id, JSON.stringify(r));
+  const userBugId = r.data && r.data.id;
+  r = await call('/api/bugs', { method: 'POST', headers: auth(adminToken), body: { title: 'Laporan admin', description: 'Admin juga bisa melaporkan bug dari panel.', area: 'Panel', severity: 'high' } });
+  check('admin can submit bug report', r.status === 200 && r.data.ok && !!r.data.id);
+  const adminBugId = r.data && r.data.id;
+  check('bug report row stores reporter role', db.bugs.length === 2 && db.bugs.some(b => b.id === adminBugId && b.reporter_role === 'admin'));
+  r = await call('/api/bugs', { method: 'GET', headers: auth(userToken) });
+  check('user sees only own bug reports', r.status === 200 && Array.isArray(r.data.reports) && r.data.reports.length === 1 && r.data.reports[0].id === userBugId, JSON.stringify(r.data));
+  r = await call('/api/bugs', { method: 'GET', headers: auth(adminToken) });
+  check('admin sees all bug reports', r.status === 200 && r.data.reports.length === 2 && r.data.reports.some(x => x.reporter_role === 'admin'), JSON.stringify(r.data));
+  r = await call('/api/bugs?mine=1', { method: 'GET', headers: auth(adminToken) });
+  check('admin mine filter returns own reports only', r.status === 200 && r.data.reports.length === 1 && r.data.reports[0].id === adminBugId);
+  r = await call('/api/bugs?status=open', { method: 'GET', headers: auth(adminToken) });
+  check('admin can filter bug reports by status', r.status === 200 && r.data.reports.length === 2);
+  r = await call('/api/bugs/' + userBugId, { method: 'PATCH', headers: auth(userToken), body: { status: 'resolved' } });
+  check('user cannot update bug report -> 403', r.status === 403);
+  r = await call('/api/bugs/' + userBugId, { method: 'PATCH', headers: auth(adminToken), body: { status: 'bogus' } });
+  check('admin invalid bug status -> 400', r.status === 400);
+  r = await call('/api/bugs/' + userBugId, { method: 'PATCH', headers: auth(adminToken), body: { status: 'in_progress', admin_note: 'Sedang dicek oleh tim.' } });
+  check('admin can update bug status and note', r.status === 200 && r.data.ok);
+  r = await call('/api/bugs', { method: 'GET', headers: auth(userToken) });
+  check('user sees admin status and note', r.status === 200 && r.data.reports[0].status === 'in_progress' && r.data.reports[0].admin_note === 'Sedang dicek oleh tim.');
+  r = await call('/api/bugs', { method: 'OPTIONS' });
+  check('bug API preflight allows PATCH', r.status === 204 && String(r.headers.get('access-control-allow-methods') || '').includes('PATCH'));
 
   // missing DB binding
   const resNoDb = await worker.fetch(new Request('https://jdpwriter.com/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }), {});

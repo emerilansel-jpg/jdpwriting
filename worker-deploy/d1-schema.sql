@@ -19,6 +19,23 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
 
+CREATE TABLE IF NOT EXISTS bug_reports (
+  id TEXT PRIMARY KEY,
+  reporter_email TEXT NOT NULL,
+  reporter_name TEXT NOT NULL,
+  reporter_role TEXT NOT NULL DEFAULT 'user',
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  area TEXT,
+  severity TEXT NOT NULL DEFAULT 'medium',
+  status TEXT NOT NULL DEFAULT 'open',
+  admin_note TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_bug_reports_status ON bug_reports(status);
+CREATE INDEX IF NOT EXISTS idx_bug_reports_reporter ON bug_reports(reporter_email);
+
 CREATE TABLE IF NOT EXISTS ai_usage (
   email TEXT NOT NULL,
   day TEXT NOT NULL,

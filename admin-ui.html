@@ -193,6 +193,15 @@ tailwind.config = {
       <span class="hidden sm:inline">History</span>
       <span id="header-history-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-900/90 text-indigo-200 border border-indigo-500/40">0</span>
     </button>
+    <button onclick="openBugReportModal()" class="px-2.5 py-1 text-xs bg-rose-950/70 hover:bg-rose-900 border border-rose-700/60 text-rose-300 rounded-lg font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Laporkan bug atau kendala">
+      <span>🐛</span>
+      <span class="hidden sm:inline">Laporkan Bug</span>
+    </button>
+    <button onclick="openBugReportsModal()" class="admin-only-tool px-2.5 py-1 text-xs bg-rose-950/70 hover:bg-rose-900 border border-rose-700/60 text-rose-300 rounded-lg font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Pantau laporan bug (admin)">
+      <span>📋</span>
+      <span class="hidden sm:inline">Laporan Bug</span>
+      <span id="header-bug-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] bg-rose-900/90 text-rose-200 border border-rose-500/40">0</span>
+    </button>
     <button onclick="openSettings()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition" title="API Keys & Settings">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
     </button>
@@ -769,6 +778,127 @@ tailwind.config = {
         Belum ada riwayat artikel tersimpan.
       </div>
       <div id="modal-history-items" class="space-y-3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BUG REPORT MODAL (all signed-in users) -->
+<div id="bug-report-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-3 md:p-6" onclick="if(event.target===this)closeBugReportModal()">
+  <div class="bg-surface-card border border-surface-border rounded-2xl flex flex-col w-[720px] max-w-full max-h-[90vh] overflow-hidden shadow-2xl">
+    <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between bg-slate-900/90">
+      <div class="flex items-center gap-3">
+        <span class="text-xl">🐛</span>
+        <div>
+          <h2 class="font-bold text-white text-base">Laporkan Bug</h2>
+          <p class="text-xs text-slate-400">Sampaikan kendala yang Anda alami. Admin akan meninjau laporan Anda.</p>
+        </div>
+      </div>
+      <button onclick="closeBugReportModal()" class="text-slate-400 hover:text-white text-2xl ml-2 leading-none cursor-pointer" title="Tutup">✕</button>
+    </div>
+    <div class="p-6 overflow-y-auto flex-1 bg-slate-950/70 space-y-5">
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Judul singkat <span class="text-rose-400">*</span></label>
+          <input type="text" id="bug-title" maxlength="200" placeholder="Contoh: Tombol unduh gambar tidak merespons" class="w-full bg-surface-input border border-surface-border rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-rose-500 outline-none">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Area</label>
+            <select id="bug-area" class="w-full bg-surface-input border border-surface-border rounded-lg px-3 py-2 text-sm text-white focus:border-rose-500 outline-none">
+              <option value="Umum">Umum</option>
+              <option value="Pipeline / Artikel">Pipeline / Artikel</option>
+              <option value="Gambar AI">Gambar AI</option>
+              <option value="Riset Web">Riset Web</option>
+              <option value="Riwayat">Riwayat</option>
+              <option value="Login / Akun">Login / Akun</option>
+              <option value="Tampilan">Tampilan</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Tingkat keparahan</label>
+            <select id="bug-severity" class="w-full bg-surface-input border border-surface-border rounded-lg px-3 py-2 text-sm text-white focus:border-rose-500 outline-none">
+              <option value="low">Rendah - kosmetik / minor</option>
+              <option value="medium" selected>Sedang - mengganggu</option>
+              <option value="high">Tinggi - fitur gagal</option>
+              <option value="critical">Kritis - tidak bisa dipakai</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Deskripsi <span class="text-rose-400">*</span></label>
+          <textarea id="bug-description" maxlength="4000" rows="5" placeholder="Ceritakan langkah yang Anda lakukan, yang diharapkan, dan yang terjadi..." class="w-full bg-surface-input border border-surface-border rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-rose-500 outline-none"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">Minimal 10 karakter. Jangan cantumkan password atau data rahasia.</p>
+        </div>
+        <p id="bug-form-msg" class="hidden text-xs"></p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeBugReportModal()" class="px-3 py-2 text-xs bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-200 font-semibold">Batal</button>
+          <button id="bug-submit-btn" onclick="submitBugReport()" class="px-4 py-2 text-xs bg-rose-600 hover:bg-rose-500 rounded-lg text-white font-semibold">Kirim Laporan</button>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 pt-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold text-white">Laporan Saya</h3>
+          <button onclick="loadMyBugReports()" class="px-2.5 py-1 text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-slate-300 font-semibold">Muat ulang</button>
+        </div>
+        <div id="bug-my-reports" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN BUG REPORTS MONITOR MODAL -->
+<div id="bug-reports-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-3 md:p-6" onclick="if(event.target===this)closeBugReportsModal()">
+  <div class="bg-surface-card border border-surface-border rounded-2xl flex flex-col w-[1000px] max-w-full max-h-[90vh] overflow-hidden shadow-2xl">
+    <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between bg-slate-900/90">
+      <div class="flex items-center gap-3">
+        <span class="text-xl">📋</span>
+        <div>
+          <h2 class="font-bold text-white text-base">Laporan Bug Masuk</h2>
+          <p class="text-xs text-slate-400">Pantau laporan dari user dan admin, ubah status, dan beri catatan untuk pelapor.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="loadAdminBugReports()" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-slate-300 font-semibold">Muat ulang</button>
+        <button onclick="closeBugReportsModal()" class="text-slate-400 hover:text-white text-2xl ml-1 leading-none cursor-pointer" title="Tutup">✕</button>
+      </div>
+    </div>
+    <div class="px-6 py-3 border-b border-surface-border bg-slate-900/50 space-y-3">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <div class="rounded-lg border border-slate-700/70 bg-slate-900/70 px-3 py-2">
+          <p class="text-[10px] uppercase tracking-wide text-slate-500">Total</p>
+          <p id="bug-stat-total" class="text-lg font-bold text-white font-mono">0</p>
+        </div>
+        <div class="rounded-lg border border-rose-800/50 bg-rose-950/30 px-3 py-2">
+          <p class="text-[10px] uppercase tracking-wide text-rose-400">Terbuka</p>
+          <p id="bug-stat-open" class="text-lg font-bold text-rose-200 font-mono">0</p>
+        </div>
+        <div class="rounded-lg border border-blue-800/50 bg-blue-950/30 px-3 py-2">
+          <p class="text-[10px] uppercase tracking-wide text-blue-400">Diproses</p>
+          <p id="bug-stat-progress" class="text-lg font-bold text-blue-200 font-mono">0</p>
+        </div>
+        <div class="rounded-lg border border-emerald-800/50 bg-emerald-950/30 px-3 py-2">
+          <p class="text-[10px] uppercase tracking-wide text-emerald-400">Selesai</p>
+          <p id="bug-stat-resolved" class="text-lg font-bold text-emerald-200 font-mono">0</p>
+        </div>
+        <div class="rounded-lg border border-slate-700/70 bg-slate-900/70 px-3 py-2">
+          <p class="text-[10px] uppercase tracking-wide text-slate-500">Ditutup</p>
+          <p id="bug-stat-closed" class="text-lg font-bold text-slate-300 font-mono">0</p>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <select id="bug-filter-status" onchange="renderAdminBugReports()" class="bg-surface-input border border-surface-border rounded-lg px-3 py-1.5 text-xs text-white outline-none">
+          <option value="">Semua status</option>
+          <option value="open">Terbuka</option>
+          <option value="in_progress">Diproses</option>
+          <option value="resolved">Selesai</option>
+          <option value="closed">Ditutup</option>
+        </select>
+        <input type="text" id="bug-admin-search" oninput="renderAdminBugReports()" placeholder="Cari judul, pelapor, area, atau isi laporan..." class="flex-1 bg-surface-input border border-surface-border rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-rose-500 outline-none">
+      </div>
+    </div>
+    <div class="p-6 overflow-y-auto flex-1 bg-slate-950/70">
+      <div id="bug-admin-list" class="space-y-3"></div>
     </div>
   </div>
 </div>
@@ -7362,6 +7492,307 @@ function closeSettings() {
   if (m) {
     m.style.setProperty('display', 'none', 'important');
     m.classList.add('hidden');
+  }
+}
+
+// ─── BUG REPORTS (stored in D1 via Worker) ───────────────────────────────────
+let bugMyReportsCache = [];
+let bugAdminReportsCache = [];
+
+function escapeBugHtml(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function bugFormatDate(ts) {
+  const n = Number(ts) || 0;
+  if (!n) return '-';
+  try {
+    return new Date(n).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    return new Date(n).toISOString();
+  }
+}
+
+function bugSeverityMeta(sev) {
+  const s = String(sev || 'medium').toLowerCase();
+  if (s === 'critical') return { label: 'Kritis', cls: 'bg-rose-900/70 text-rose-200 border-rose-600/60' };
+  if (s === 'high') return { label: 'Tinggi', cls: 'bg-orange-900/70 text-orange-200 border-orange-600/60' };
+  if (s === 'low') return { label: 'Rendah', cls: 'bg-slate-800 text-slate-300 border-slate-600/60' };
+  return { label: 'Sedang', cls: 'bg-amber-900/70 text-amber-200 border-amber-600/60' };
+}
+
+function bugStatusMeta(status) {
+  const s = String(status || 'open').toLowerCase();
+  if (s === 'in_progress') return { label: 'Diproses', cls: 'bg-blue-900/70 text-blue-200 border-blue-600/60' };
+  if (s === 'resolved') return { label: 'Selesai', cls: 'bg-emerald-900/70 text-emerald-200 border-emerald-600/60' };
+  if (s === 'closed') return { label: 'Ditutup', cls: 'bg-slate-800 text-slate-300 border-slate-600/60' };
+  return { label: 'Terbuka', cls: 'bg-rose-900/70 text-rose-200 border-rose-600/60' };
+}
+
+function bugStatusOptions(current) {
+  const cur = String(current || 'open').toLowerCase();
+  const opts = [
+    ['open', 'Terbuka'],
+    ['in_progress', 'Diproses'],
+    ['resolved', 'Selesai'],
+    ['closed', 'Ditutup']
+  ];
+  return opts.map(o => '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + o[1] + '</option>').join('');
+}
+
+async function bugApi(path, opts) {
+  const o = opts || {};
+  const token = getAuthToken();
+  if (!token) {
+    const err = new Error('Silakan login terlebih dahulu.');
+    err.status = 401;
+    throw err;
+  }
+  const res = await fetch('/api/bugs' + (path || ''), {
+    method: o.method || 'GET',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: o.body ? JSON.stringify(o.body) : undefined
+  });
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok || !data || data.ok === false) {
+    const err = new Error((data && data.error) || ('Request gagal (' + res.status + ')'));
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+function bugErrorMessage(err) {
+  if (!err || !err.status) return 'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.';
+  if (err.status === 401) return 'Sesi berakhir. Silakan login ulang.';
+  if (err.status === 403) return 'Hanya admin yang dapat melakukan aksi ini.';
+  return err.message || 'Terjadi kesalahan.';
+}
+
+function showBugFormMessage(text, isError) {
+  const el = document.getElementById('bug-form-msg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('hidden', !text);
+  el.classList.toggle('text-rose-300', !!isError);
+  el.classList.toggle('text-emerald-300', !isError && !!text);
+}
+
+function openBugReportModal() {
+  const m = document.getElementById('bug-report-modal');
+  if (!m) return;
+  showBugFormMessage('');
+  m.style.setProperty('display', 'flex', 'important');
+  m.classList.remove('hidden');
+  loadMyBugReports();
+  const title = document.getElementById('bug-title');
+  if (title) setTimeout(() => { try { title.focus(); } catch (e) {} }, 50);
+}
+
+function closeBugReportModal() {
+  const m = document.getElementById('bug-report-modal');
+  if (m) {
+    m.style.setProperty('display', 'none', 'important');
+    m.classList.add('hidden');
+  }
+}
+
+async function submitBugReport() {
+  const titleEl = document.getElementById('bug-title');
+  const descEl = document.getElementById('bug-description');
+  const areaEl = document.getElementById('bug-area');
+  const sevEl = document.getElementById('bug-severity');
+  const btn = document.getElementById('bug-submit-btn');
+  const title = ((titleEl && titleEl.value) || '').trim();
+  const description = ((descEl && descEl.value) || '').trim();
+  if (title.length < 3) { showBugFormMessage('Judul minimal 3 karakter.', true); if (titleEl) titleEl.focus(); return; }
+  if (description.length < 10) { showBugFormMessage('Deskripsi minimal 10 karakter.', true); if (descEl) descEl.focus(); return; }
+  showBugFormMessage('');
+  if (btn) { btn.disabled = true; btn.textContent = 'Mengirim...'; }
+  try {
+    const data = await bugApi('', {
+      method: 'POST',
+      body: {
+        title: title,
+        description: description,
+        area: (areaEl && areaEl.value) || 'Umum',
+        severity: (sevEl && sevEl.value) || 'medium'
+      }
+    });
+    if (titleEl) titleEl.value = '';
+    if (descEl) descEl.value = '';
+    showBugFormMessage('Laporan terkirim. Terima kasih! ID: ' + (data.id || '-'), false);
+    showToast('✓ Laporan bug terkirim', 'success');
+    await loadMyBugReports();
+  } catch (err) {
+    showBugFormMessage(bugErrorMessage(err), true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Kirim Laporan'; }
+  }
+}
+
+function renderMyBugReports(reports) {
+  const host = document.getElementById('bug-my-reports');
+  if (!host) return;
+  if (!reports || !reports.length) {
+    host.innerHTML = '<p class="text-xs text-slate-500">Belum ada laporan dari akun ini.</p>';
+    return;
+  }
+  host.innerHTML = reports.map(r => {
+    const sev = bugSeverityMeta(r.severity);
+    const st = bugStatusMeta(r.status);
+    const note = r.admin_note
+      ? '<div class="mt-2 rounded-lg bg-emerald-950/30 border border-emerald-800/50 px-3 py-2 text-[11px] text-emerald-200 whitespace-pre-wrap break-words"><span class="font-semibold">Catatan admin:</span> ' + escapeBugHtml(r.admin_note) + '</div>'
+      : '';
+    return '<div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3">'
+      + '<div class="flex flex-wrap items-start justify-between gap-2">'
+      + '<div class="min-w-0"><p class="text-xs font-semibold text-white break-words">' + escapeBugHtml(r.title) + '</p>'
+      + '<p class="text-[11px] text-slate-500 mt-0.5">' + escapeBugHtml(r.area || 'Umum') + ' · ' + escapeBugHtml(bugFormatDate(r.created_at)) + '</p></div>'
+      + '<div class="flex items-center gap-1.5 flex-shrink-0"><span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ' + sev.cls + '">' + sev.label + '</span>'
+      + '<span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ' + st.cls + '">' + st.label + '</span></div></div>'
+      + '<p class="mt-2 text-[11px] text-slate-300 whitespace-pre-wrap break-words">' + escapeBugHtml(r.description) + '</p>'
+      + note + '</div>';
+  }).join('');
+}
+
+async function loadMyBugReports() {
+  const host = document.getElementById('bug-my-reports');
+  if (host) host.innerHTML = '<p class="text-xs text-slate-500">Memuat laporan...</p>';
+  try {
+    const data = await bugApi('?mine=1', { method: 'GET' });
+    bugMyReportsCache = Array.isArray(data.reports) ? data.reports : [];
+    renderMyBugReports(bugMyReportsCache);
+  } catch (err) {
+    if (host) host.innerHTML = '<p class="text-xs text-rose-300">' + escapeBugHtml(bugErrorMessage(err)) + '</p>';
+  }
+}
+
+function updateBugAdminStats(reports) {
+  const list = Array.isArray(reports) ? reports : [];
+  const counts = { total: list.length, open: 0, in_progress: 0, resolved: 0, closed: 0 };
+  list.forEach(r => {
+    const s = String(r.status || 'open').toLowerCase();
+    if (counts[s] != null) counts[s]++;
+  });
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+  set('bug-stat-total', counts.total);
+  set('bug-stat-open', counts.open);
+  set('bug-stat-progress', counts.in_progress);
+  set('bug-stat-resolved', counts.resolved);
+  set('bug-stat-closed', counts.closed);
+  const badge = document.getElementById('header-bug-badge');
+  if (badge) {
+    const activeCount = counts.open + counts.in_progress;
+    badge.textContent = String(activeCount);
+    badge.classList.toggle('hidden', activeCount === 0);
+  }
+}
+
+function openBugReportsModal() {
+  if (!isAdminSession()) { showToast('⚠ Hanya admin yang dapat memantau laporan bug', 'warning'); return; }
+  const m = document.getElementById('bug-reports-modal');
+  if (!m) return;
+  m.style.setProperty('display', 'flex', 'important');
+  m.classList.remove('hidden');
+  const search = document.getElementById('bug-admin-search');
+  if (search) search.value = '';
+  const filter = document.getElementById('bug-filter-status');
+  if (filter) filter.value = '';
+  loadAdminBugReports();
+}
+
+function closeBugReportsModal() {
+  const m = document.getElementById('bug-reports-modal');
+  if (m) {
+    m.style.setProperty('display', 'none', 'important');
+    m.classList.add('hidden');
+  }
+}
+
+async function loadAdminBugReports() {
+  if (!isAdminSession()) return;
+  const host = document.getElementById('bug-admin-list');
+  if (host) host.innerHTML = '<p class="text-xs text-slate-500 p-4">Memuat laporan...</p>';
+  try {
+    const data = await bugApi('', { method: 'GET' });
+    bugAdminReportsCache = Array.isArray(data.reports) ? data.reports : [];
+    updateBugAdminStats(bugAdminReportsCache);
+    renderAdminBugReports();
+  } catch (err) {
+    if (host) host.innerHTML = '<p class="text-xs text-rose-300 p-4">' + escapeBugHtml(bugErrorMessage(err)) + '</p>';
+  }
+}
+
+function renderAdminBugReports() {
+  const host = document.getElementById('bug-admin-list');
+  if (!host) return;
+  const statusFilter = ((document.getElementById('bug-filter-status') || {}).value || '').trim().toLowerCase();
+  const query = ((document.getElementById('bug-admin-search') || {}).value || '').trim().toLowerCase();
+  let list = bugAdminReportsCache.slice();
+  if (statusFilter) list = list.filter(r => String(r.status || '').toLowerCase() === statusFilter);
+  if (query) {
+    list = list.filter(r => [r.title, r.description, r.reporter_name, r.reporter_email, r.area, r.admin_note]
+      .some(v => String(v || '').toLowerCase().includes(query)));
+  }
+  if (!list.length) {
+    host.innerHTML = '<div class="text-center py-12 text-slate-500 text-xs">'
+      + (bugAdminReportsCache.length ? 'Tidak ada laporan yang cocok dengan filter.' : 'Belum ada laporan bug masuk.')
+      + '</div>';
+    return;
+  }
+  host.innerHTML = list.map(r => {
+    const sev = bugSeverityMeta(r.severity);
+    const st = bugStatusMeta(r.status);
+    const id = String(r.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    const safeId = escapeBugHtml(id);
+    const roleLabel = String(r.reporter_role || 'user').toLowerCase() === 'admin' ? 'Admin' : 'User';
+    return '<div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4" data-bug-id="' + safeId + '">'
+      + '<div class="flex flex-wrap items-start justify-between gap-2">'
+      + '<div class="min-w-0">'
+      + '<h4 class="text-sm font-semibold text-white break-words">' + escapeBugHtml(r.title) + '</h4>'
+      + '<p class="text-[11px] text-slate-400 mt-1">'
+      + '<span class="font-semibold text-slate-300">' + escapeBugHtml(r.reporter_name || r.reporter_email) + '</span> '
+      + '<span class="text-slate-500">(' + escapeBugHtml(r.reporter_email) + ')</span>'
+      + '<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] uppercase">' + roleLabel + '</span>'
+      + '<span class="ml-1">· ' + escapeBugHtml(r.area || 'Umum') + '</span>'
+      + '<span class="ml-1">· ' + escapeBugHtml(bugFormatDate(r.created_at)) + '</span>'
+      + '</p></div>'
+      + '<div class="flex items-center gap-1.5 flex-shrink-0">'
+      + '<span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ' + sev.cls + '">' + sev.label + '</span>'
+      + '<span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ' + st.cls + '">' + st.label + '</span>'
+      + '</div></div>'
+      + '<p class="mt-3 text-xs text-slate-300 whitespace-pre-wrap break-words">' + escapeBugHtml(r.description) + '</p>'
+      + '<div class="mt-3 grid grid-cols-1 md:grid-cols-[170px_1fr_auto] gap-2 items-start border-t border-slate-800 pt-3">'
+      + '<select id="bug-status-' + safeId + '" class="bg-surface-input border border-surface-border rounded-lg px-2.5 py-2 text-xs text-white outline-none">' + bugStatusOptions(r.status) + '</select>'
+      + '<textarea id="bug-note-' + safeId + '" maxlength="2000" rows="2" placeholder="Catatan untuk pelapor (terlihat oleh user)..." class="w-full bg-surface-input border border-surface-border rounded-lg px-2.5 py-2 text-xs text-white placeholder-slate-500 outline-none">' + escapeBugHtml(r.admin_note || '') + '</textarea>'
+      + '<button onclick="saveBugReportUpdate(\'' + safeId + '\')" class="px-3 py-2 text-xs bg-rose-600 hover:bg-rose-500 rounded-lg text-white font-semibold whitespace-nowrap">Simpan</button>'
+      + '</div>'
+      + '<p class="text-[10px] text-slate-500 mt-1.5">Terakhir diperbarui: ' + escapeBugHtml(bugFormatDate(r.updated_at || r.created_at)) + '</p>'
+      + '</div>';
+  }).join('');
+}
+
+async function saveBugReportUpdate(id) {
+  if (!isAdminSession()) { showToast('⚠ Hanya admin yang dapat memperbarui laporan bug', 'warning'); return; }
+  const key = String(id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!key) return;
+  const statusEl = document.getElementById('bug-status-' + key);
+  const noteEl = document.getElementById('bug-note-' + key);
+  const payload = {};
+  if (statusEl) payload.status = statusEl.value;
+  if (noteEl) payload.admin_note = noteEl.value;
+  try {
+    await bugApi('/' + encodeURIComponent(key), { method: 'PATCH', body: payload });
+    showToast('✓ Laporan bug diperbarui', 'success');
+    await loadAdminBugReports();
+  } catch (err) {
+    showToast('✕ ' + bugErrorMessage(err), 'error');
   }
 }
 

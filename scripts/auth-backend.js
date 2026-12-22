@@ -1,8 +1,8 @@
     // ─── AUTH API (Cloudflare D1) ────────────────────────────────────────────
-    if (url.pathname.indexOf('/api/auth/') === 0 || url.pathname === '/api/ui/dev-shell') {
+    if (url.pathname.indexOf('/api/auth/') === 0 || url.pathname === '/api/ui/dev-shell' || url.pathname.indexOf('/api/bugs') === 0) {
       const json = (obj, status) => new Response(JSON.stringify(obj), { status: status || 200, headers: cors });
       if (request.method === 'OPTIONS') {
-        return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type,authorization' } });
+        return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,PATCH,OPTIONS', 'access-control-allow-headers': 'content-type,authorization' } });
       }
       const ADMIN_EMAIL = 'admin@jdpwriter.com';
       const ADMIN_NAME = 'Admin';
@@ -126,6 +126,101 @@
           const shell = (typeof DEV_SHELL === 'object' && DEV_SHELL) ? DEV_SHELL : { headerActions: '', devView: '' };
           // FR-08 P3: step prompts are shipped with the admin shell only.
           return json({ ok: true, headerActions: shell.headerActions, devView: shell.devView, stepPrompts: shell.stepPrompts || {} });
+        }
+
+        // Bug reports: any logged-in user can submit; admin can list all and update status.
+        if (url.pathname === '/api/bugs' || url.pathname.indexOf('/api/bugs/') === 0) {
+          const found = await requireSession();
+          if (!found) return json({ ok: false, error: 'Login required.' }, 401);
+          const isAdmin = found.session.role === 'admin';
+          const now = Date.now();
+
+          if (url.pathname === '/api/bugs' && request.method === 'POST') {
+            const body = await readBody();
+            const title = String(body.title || '').trim().slice(0, 200);
+            const description = String(body.description || '').trim().slice(0, 4000);
+            const severityRaw = String(body.severity || 'medium').trim().toLowerCase();
+            const severity = ['low', 'medium', 'high', 'critical'].indexOf(severityRaw) >= 0 ? severityRaw : 'medium';
+            const area = String(body.area || '').trim().slice(0, 120);
+            if (title.length < 3) return json({ ok: false, error: 'Title must be at least 3 characters.' }, 400);
+            if (description.length < 10) return json({ ok: false, error: 'Description must be at least 10 characters.' }, 400);
+            const id = randomHex(12);
+            try {
+              await db.prepare('INSERT INTO bug_reports (id, reporter_email, reporter_name, reporter_role, title, description, area, severity, status, admin_note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                .bind(id, found.session.email, found.session.name || found.session.email, found.session.role, title, description, area, severity, 'open', '', now, now).run();
+            } catch (err) {
+              return json({ ok: false, error: 'Could not save bug report.' }, 500);
+            }
+            return json({ ok: true, id: id });
+          }
+
+          if (url.pathname === '/api/bugs' && request.method === 'GET') {
+            const statusFilter = String(url.searchParams.get('status') || '').trim().toLowerCase();
+            const allowedStatus = ['open', 'in_progress', 'resolved', 'closed'];
+            const hasStatus = allowedStatus.indexOf(statusFilter) >= 0;
+            let sql = 'SELECT id, reporter_email, reporter_name, reporter_role, title, description, area, severity, status, admin_note, created_at, updated_at FROM bug_reports';
+            const binds = [];
+            const where = [];
+            const mineOnly = url.searchParams.get('mine') === '1';
+            if (!isAdmin || mineOnly) { where.push('reporter_email = ?'); binds.push(found.session.email); }
+            if (hasStatus) { where.push('status = ?'); binds.push(statusFilter); }
+            if (where.length) sql += ' WHERE ' + where.join(' AND ');
+            sql += ' ORDER BY created_at DESC LIMIT 200';
+            let rows = [];
+            try {
+              const stmt = db.prepare(sql);
+              const res = binds.length ? await stmt.bind(...binds).all() : await stmt.all();
+              rows = (res && Array.isArray(res.results)) ? res.results : [];
+            } catch (err) {
+              return json({ ok: false, error: 'Could not load bug reports.' }, 500);
+            }
+            const reports = rows.map(r => ({
+              id: r.id,
+              reporter_email: r.reporter_email,
+              reporter_name: r.reporter_name,
+              reporter_role: r.reporter_role,
+              title: r.title,
+              description: r.description,
+              area: r.area || '',
+              severity: r.severity,
+              status: r.status,
+              admin_note: r.admin_note || '',
+              created_at: Number(r.created_at || 0),
+              updated_at: Number(r.updated_at || 0)
+            }));
+            return json({ ok: true, reports: reports });
+          }
+
+          const idMatch = url.pathname.match(/^\/api\/bugs\/([^\/]+)$/);
+          if (idMatch && request.method === 'PATCH') {
+            if (!isAdmin) return json({ ok: false, error: 'Admin only.' }, 403);
+            const id = decodeURIComponent(idMatch[1]);
+            const body = await readBody();
+            const statusProvided = (typeof body.status !== 'undefined' && body.status !== null);
+            const statusRaw = statusProvided ? String(body.status).trim().toLowerCase() : '';
+            const allowedStatus = ['open', 'in_progress', 'resolved', 'closed'];
+            const hasStatus = statusProvided && allowedStatus.indexOf(statusRaw) >= 0;
+            if (statusProvided && !hasStatus) return json({ ok: false, error: 'Invalid status.' }, 400);
+            const hasNote = (typeof body.admin_note === 'string');
+            if (!hasStatus && !hasNote) return json({ ok: false, error: 'Nothing to update.' }, 400);
+            try {
+              if (hasStatus && hasNote) {
+                await db.prepare('UPDATE bug_reports SET status = ?, admin_note = ?, updated_at = ? WHERE id = ?')
+                  .bind(statusRaw, String(body.admin_note).trim().slice(0, 2000), now, id).run();
+              } else if (hasStatus) {
+                await db.prepare('UPDATE bug_reports SET status = ?, updated_at = ? WHERE id = ?')
+                  .bind(statusRaw, now, id).run();
+              } else {
+                await db.prepare('UPDATE bug_reports SET admin_note = ?, updated_at = ? WHERE id = ?')
+                  .bind(String(body.admin_note).trim().slice(0, 2000), now, id).run();
+              }
+            } catch (err) {
+              return json({ ok: false, error: 'Could not update bug report.' }, 500);
+            }
+            return json({ ok: true });
+          }
+
+          return json({ ok: false, error: 'Method not allowed.' }, 405);
         }
 
         return json({ ok: false, error: 'Not found.' }, 404);
