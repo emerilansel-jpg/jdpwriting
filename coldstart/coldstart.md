@@ -1,3 +1,20 @@
+## 📌 TL;DR — Sesi 2026-12-22 (Model hanya MiMo Flash, tanpa Pro)
+
+**Tugas:** ganti penggunaan `mimo-v2.6-pro` menjadi `mimo-v2.6-flash` agar pipeline memakai satu model flash saja. Deploy + commit + update coldstart.
+
+**Perubahan:**
+- `scripts/build-worker.js`: alias `analyst` (fact-check) dan `fact-check` (AI proxy) sekarang memetakan ke `mimo-v2.6-flash`, bukan `mimo-v2.6-pro`.
+- `worker-deploy/worker.js`: hasil build baru; tidak ada lagi referensi `mimo-v2.6-pro`.
+- `_audit/test-ai-proxy.js` dan `_audit/test-fr08-pipeline-api.js`: assertion disesuaikan ke model flash.
+
+**QA:** `test-fr08-pipeline-api` 10/10 PASS; `test-ai-proxy` 9/9 PASS; `test-cost-usd-breakdown` 7/7 PASS; `test-speed-quality-qa` 12/12 PASS; `test-auth-d1` 23/23 PASS; grep `mimo-v2.6-pro` pada `worker-deploy/worker.js` = 0.
+
+**Deploy:** Worker `jdp-pipeline-admin` 2026-12-22T07:18:05Z.
+
+**Catatan:** alias `analyst` tetap ada sebagai label, tetapi wire model-nya flash. Uji pipeline penuh masih menunggu saldo MiMo.
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-22 (FR-08 P2–P6: prompt, model map, pencarian pindah ke Worker)
 
 **Tugas:** selesaikan sisa FR-08 agar prompt, peta model, dan fungsi pencarian tidak lagi berada di JS browser. Deploy + commit + update coldstart.

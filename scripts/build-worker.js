@@ -86,7 +86,7 @@ console.log('Dev shell injected (view:', devShell.devView.length + ' bytes, head
 const aiKeys = {
   chat: {
     writer: { url: 'https://api.xiaomimimo.com/v1/chat/completions', model: 'mimo-v2.6-flash', key: (env.MIMO_API_KEY || '').trim() },
-    'fact-check': { url: 'https://api.xiaomimimo.com/v1/chat/completions', model: 'mimo-v2.6-pro', key: (env.MIMO_API_KEY || '').trim() }
+    'fact-check': { url: 'https://api.xiaomimimo.com/v1/chat/completions', model: 'mimo-v2.6-flash', key: (env.MIMO_API_KEY || '').trim() }
   },
   image: { url: 'https://api.pesatrouter.com/v1/images/generations', key: (env.PESAT_API_KEY || '').trim() }
 };
@@ -100,7 +100,7 @@ console.log('AI proxy keys injected (chat:', (aiKeys.chat.writer.key ? 'yes' : '
 
 const pipelineKeys = {
   writer: { url: 'https://api.xiaomimimo.com/v1/chat/completions', model: 'mimo-v2.6-flash', key: (env.MIMO_API_KEY || '').trim() },
-  analyst: { url: 'https://api.xiaomimimo.com/v1/chat/completions', model: 'mimo-v2.6-pro', key: (env.MIMO_API_KEY || '').trim() },
+  analyst: { url: 'https://api.xiaomimimo.com/v1/chat/completions', model: 'mimo-v2.6-flash', key: (env.MIMO_API_KEY || '').trim() },
   image: aiKeys.image,
   firecrawl: [env.FIRECRAWL_INTERNAL_KEY_1, env.FIRECRAWL_INTERNAL_KEY_2].map(s => (s || '').trim()).filter(Boolean),
   tavily: (env.TAVILY_INTERNAL_KEY || '').trim()

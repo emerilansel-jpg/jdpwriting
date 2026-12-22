@@ -125,7 +125,7 @@ function makeRequest(pathname, body, token, extraHeaders) {
     assert.strictEqual(payload.choices[0].message.content, 'hello', 'Proxy must pass the upstream payload through');
     assert.strictEqual(upstreamCalls.length, 1, 'Proxy must call upstream once');
     const sent = JSON.parse(upstreamCalls[0].opts.body);
-    assert.strictEqual(sent.model, 'mimo-v2.6-pro', 'Alias "fact-check" must map to the real model server-side');
+    assert.strictEqual(sent.model, 'mimo-v2.6-flash', 'Alias "fact-check" must map to the real model server-side');
     assert.strictEqual(sent.thinking.type, 'disabled', 'Proxy must force thinking=disabled regardless of client input');
     assert.strictEqual(upstreamCalls[0].opts.headers.Authorization.indexOf('Bearer sk-'), 0, 'Upstream call must carry the server key');
     console.log('3. Alias mapping + server key + pass-through: PASS');

@@ -138,19 +138,16 @@ function makeRequest(pathname, body, token) {
   assert(sent.includes('live web search'), 'prompt text comes from the server module');
   console.log('PASS step route renders the server prompt and hides the wire model');
 
-  // 3d. Analyst step: stronger model; falls back to writer on upstream error
+  // 3d. Fact-check step runs on the flash model only (no pro model)
   upstream = [];
-  stubFetch((url, opts) => {
-    const b = JSON.parse(opts.body);
-    if (b.model === 'mimo-v2.6-pro') return jsonResponse({ error: 'boom' }, 500);
-    return jsonResponse({ choices: [{ message: { content: 'fallback ok' }, finish_reason: 'stop' }], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } });
-  });
+  stubFetch(() => jsonResponse({ choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } }));
   r = await call(makeRequest('/api/pipeline/step', { step: 'check.facts', vars: { keyword: 'jade plant', article: 'A', info_gain: 'B', eeat_hcu_eav_analysis: 'C' } }, 'user-token'), makeEnv().env);
-  const fb = await r.json();
-  assert.strictEqual(fb.ok, true, JSON.stringify(fb));
-  assert.strictEqual(fb.model, 'writer', 'analyst must fall back to writer');
-  assert.strictEqual(upstream.length, 2);
-  console.log('PASS analyst step falls back to the writer alias');
+  const fc = await r.json();
+  assert.strictEqual(fc.ok, true, JSON.stringify(fc));
+  assert.strictEqual(fc.model, 'analyst');
+  assert.strictEqual(upstream.length, 1);
+  assert.strictEqual(upstream[0].body.model, 'mimo-v2.6-flash', 'fact-check must use the flash model');
+  console.log('PASS fact-check step uses the flash model only');
 
   // 3e. Quota error is passed through with a neutral message
   stubFetch(() => jsonResponse({ error: 'no balance' }, 402));
