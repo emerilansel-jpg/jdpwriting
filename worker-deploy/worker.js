@@ -369,7 +369,7 @@ export default {
     // The browser never sees a provider host, model name or API key.
     // Requires a valid session (D1). Admin sessions can override a key.
     if (url.pathname.indexOf('/api/ai/') === 0) {
-      const AI_PROXY_KEYS = {"chat":{"writer":{"url":"https://api.xiaomimimo.com/v1/chat/completions","model":"mimo-v2.6-flash","key":"sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2"},"fact-check":{"url":"https://api.xiaomimimo.com/v1/chat/completions","model":"mimo-v2.6-flash","key":"sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2"}},"image":{"url":"https://api.pesatrouter.com/v1/images/generations","key":"sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb"}};
+      const AI_PROXY_KEYS = {"chat":{"writer":{"url":"https://api.xiaomimimo.com/v1/chat/completions","model":"mimo-v2.6-flash","key":"sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2"},"fact-check":{"url":"https://api.xiaomimimo.com/v1/chat/completions","model":"mimo-v2.6-pro","key":"sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2"}},"image":{"url":"https://api.pesatrouter.com/v1/images/generations","key":"sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb"}};
       const json = (obj, status) => new Response(JSON.stringify(obj), { status: status || 200, headers: cors });
       if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST,OPTIONS', 'access-control-allow-headers': 'content-type,authorization' } });
@@ -513,7 +513,7 @@ export default {
     // The browser sends a neutral step key plus template variables. It never sees
     // a provider host, a wire model name, an API key or the prompt text.
     if (url.pathname.indexOf('/api/pipeline/') === 0) {
-      const PIPELINE_KEYS = {"writer":{"url":"https://api.xiaomimimo.com/v1/chat/completions","model":"mimo-v2.6-flash","key":"sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2"},"analyst":{"url":"https://api.xiaomimimo.com/v1/chat/completions","model":"mimo-v2.6-flash","key":"sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2"},"image":{"url":"https://api.pesatrouter.com/v1/images/generations","key":"sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb"},"firecrawl":["fc-ff28587bf520455e932c0e458046ab85","fc-8c88400663274899814dc351d05ccd72"],"tavily":"tvly-1eAuNH-n6H6YOHabN4jSxyuzEhkv5saJDBoUXUeoOFFoqiFXs"};
+      const PIPELINE_KEYS = {"writer":{"url":"https://api.xiaomimimo.com/v1/chat/completions","model":"mimo-v2.6-flash","key":"sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2"},"analyst":{"url":"https://api.xiaomimimo.com/v1/chat/completions","model":"mimo-v2.6-pro","key":"sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2"},"image":{"url":"https://api.pesatrouter.com/v1/images/generations","key":"sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb"},"firecrawl":["fc-ff28587bf520455e932c0e458046ab85","fc-8c88400663274899814dc351d05ccd72"],"tavily":"tvly-1eAuNH-n6H6YOHabN4jSxyuzEhkv5saJDBoUXUeoOFFoqiFXs"};
       const json = (obj, status) => new Response(JSON.stringify(obj), { status: status || 200, headers: cors });
       if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST,OPTIONS', 'access-control-allow-headers': 'content-type,authorization' } });

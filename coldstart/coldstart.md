@@ -1,3 +1,18 @@
+## 📌 TL;DR — Sesi 2026-12-22 (Fact-check kembali ke MiMo Jev/Pro)
+
+**Tugas:** setup model fact-check (Step 2J) memakai MiMo Jev (`mimo-v2.6-pro`), sementara step lain tetap flash. Deploy + commit + update coldstart.
+
+**Perubahan:**
+- `scripts/build-worker.js`: alias `analyst` dan `fact-check` kembali memetakan ke `mimo-v2.6-pro`.
+- `worker-deploy/worker.js`: hasil build baru; memuat `mimo-v2.6-flash` dan `mimo-v2.6-pro`.
+- Tes `_audit/test-ai-proxy.js` dan `_audit/test-fr08-pipeline-api.js` disesuaikan kembali ke pro (fallback pro -> flash).
+
+**QA:** `test-fr08-pipeline-api` 10/10 PASS; `test-ai-proxy` 9/9 PASS.
+
+**Deploy:** Worker `jdp-pipeline-admin` 2026-12-22T07:24:03Z.
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-22 (Model hanya MiMo Flash, tanpa Pro)
 
 **Tugas:** ganti penggunaan `mimo-v2.6-pro` menjadi `mimo-v2.6-flash` agar pipeline memakai satu model flash saja. Deploy + commit + update coldstart.
