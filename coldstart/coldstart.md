@@ -1,3 +1,24 @@
+## 📌 TL;DR — Sesi 2026-12-22 (Bug Report untuk User & Admin + Panel Monitoring)
+
+**Tugas:** buat fitur bug report untuk user dan admin, dan pastikan admin bisa memantau laporan bug. Deploy + commit/push + update coldstart.
+
+**Perubahan:**
+- `worker-deploy/d1-schema.sql`: tabel `bug_reports` (id, reporter_email, reporter_name, reporter_role, title, description, area, severity, status, admin_note, created_at, updated_at) + index `idx_bug_reports_status` dan `idx_bug_reports_reporter`. Schema diterapkan ke D1 `jdp-auth-db` (7 statements, tabel `bug_reports` terverifikasi ada).
+- `scripts/auth-backend.js`: route `GET /api/bugs`, `POST /api/bugs`, `PATCH /api/bugs/:id` (semua wajib session D1 valid; `OPTIONS` preflight kini mengizinkan `PATCH`). User hanya bisa membuat laporan dan melihat laporannya sendiri (`?mine=1` juga untuk admin); admin melihat semua laporan, filter `?status=`, dan bisa mengubah `status` (`open`/`in_progress`/`resolved`/`closed`) + `admin_note`. Validasi judul min 3, deskripsi min 10 (max 4000), severity whitelist, status invalid -> 400, update oleh non-admin -> 403.
+- `admin-ui.html`: tombol header **Laporkan Bug** (semua user) dan **Laporan Bug** (`.admin-only-tool`, admin only). Modal user: form judul, area, keparahan, deskripsi + daftar **Laporan Saya** (status + catatan admin). Modal admin: kartu statistik (Total/Terbuka/Diproses/Selesai/Ditutup), filter status, pencarian, daftar laporan dengan pelapor/role/area/tanggal, dropdown status + textarea catatan admin + tombol Simpan; badge jumlah laporan aktif di tombol header admin. Semua isi laporan di-escape sebelum dirender.
+- `worker-deploy/worker.js`: hasil build ulang dengan route + modal bug report.
+- `_audit/test-auth-d1.js`: mock D1 bug_reports + 15 cek baru (total 37/37 PASS).
+- `_audit/test-bug-reports.js` (baru): 42 cek UI/backend/schema/built worker PASS.
+- `_audit/live-test-bugs.js` (baru): smoke live 10/10 PASS (signup user, login admin, kirim laporan user & admin, isolasi akses, 403 non-admin, update status/catatan admin, catatan terlihat user, cleanup D1).
+
+**QA:** `_audit/test-auth-d1.js` 37/37 PASS; `_audit/test-bug-reports.js` 42/42 PASS; `_audit/live-test-bugs.js` 10/10 PASS; `_audit/check-inline-syntax.js` OK; `_audit/audit-dom-refs.js` OK; `_audit/verify-worker-embedded.js` OK; `_audit/test-fr08-pipeline-api.js` 10/10; `_audit/test-cost-visibility.js` 6/6; `_audit/test-ai-proxy.js` 9/9; `_audit/test-g6-devshell.js` PASS; `_audit/test-p1-gating.js` PASS; `_audit/test-error-history.js` PASS; `_audit/test-history-quota.js` PASS; `_audit/test-fr03-06-07.js` PASS; `scripts/test-speed-quality-qa.js` 12/12; `scripts/test-cost-usd-breakdown.js` 7/7; `scripts/test-ui-fixes.js` PASS. Catatan: `_audit/audit-onclick-refs.js` masih melaporkan `getElementById` dari tombol contoh lama di `admin-ui.html` (pre-existing, bukan fitur ini).
+
+**Deploy:** Worker `jdp-pipeline-admin` deployed 2026-12-22T10:05:21.76587Z (630391 bytes upload). Live: HTML `https://jdpwriter.com` memuat kedua modal + handler; `GET /api/bugs` tanpa token -> 401; smoke live 10/10 PASS; data uji dibersihkan (bug_reports 0, test users 0).
+
+**Commit:** `f170596` feat(bug-report): add user/admin bug reports and admin monitor panel (+ commit docs coldstart sesi ini). Working-tree changes lain yang sudah ada sebelumnya (n8n templates, beberapa script test) tidak disentuh/di-commit.
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-22 (Fact-check kembali ke MiMo Jev/Pro)
 
 **Tugas:** setup model fact-check (Step 2J) memakai MiMo Jev (`mimo-v2.6-pro`), sementara step lain tetap flash. Deploy + commit + update coldstart.
