@@ -1,3 +1,26 @@
+## 📌 TL;DR — Sesi 2026-12-22 (Fix modal bug report tidak terbuka — nesting HTML)
+
+**Laporan user:** "pas tekan laporkan bug, dia tidak trigger apa-apa."
+
+**Root cause:** di `admin-ui.html` pada `#settings-modal` ada satu `<div>` nyasar/tidak tertutup (line ~699, sebelum label "AI Engine & Web Search"). Akibatnya `#settings-modal` tidak pernah tertutup sampai akhir dokumen, sehingga `#history-modal`, `#bug-report-modal`, `#bug-reports-modal`, dan `#image-lightbox-modal` semuanya ter-nested di dalam `#settings-modal` yang tersembunyi. Saat `openBugReportModal()` menyetel `display:flex`, computed display tetap `none` karena parent `#settings-modal` hidden — tombol tampak tidak melakukan apa-apa. Bug ini sebenarnya sudah ada sebelum fitur bug report (history/lightbox juga terdampak), tapi baru ketahuan lewat bug report.
+
+**Perubahan:**
+- `admin-ui.html`: hapus 1 `<div>` nyasar di `#settings-modal`. Semua modal kini direct child `<body>`.
+- `_audit/audit-html-nesting.js` (baru): audit statis keseimbangan `<div>` + memastikan semua modal top-level adalah direct child `body` (mencegah regresi nesting).
+
+**QA:**
+- Reproduksi di browser live sebelum fix: klik "Laporkan Bug" -> `#bug-report-modal` style `display:flex` tapi rect 0x0 / computed hidden (parent tersembunyi).
+- Setelah fix di browser live: klik "Laporkan Bug" -> modal terlihat (rect 994x685, `visible:true`); submit laporan via UI -> muncul di "Laporan Saya"; buka panel admin -> laporan tampil di daftar, statistik total=1/open=1, badge header=1; update status ke `in_progress` + catatan via UI -> tersimpan di D1 (`status:in_progress`, `admin_note:"Dicek QA UI."`). Data uji dihapus (bug_reports count 0).
+- `_audit/audit-html-nesting.js` OK; `_audit/test-bug-reports.js` 42/42 PASS; `_audit/test-auth-d1.js` 37/37 PASS; `check-inline-syntax`, `audit-dom-refs`, `verify-worker-embedded` OK; regresi: `test-fr08-pipeline-api.js`, `test-cost-visibility.js`, `test-ai-proxy.js`, `test-error-history.js`, `test-history-quota.js`, `test-fr03-06-07.js`, `test-g6-devshell.js`, `test-p1-gating.js` PASS; `scripts/test-speed-quality-qa.js` 12/12; `scripts/test-cost-usd-breakdown.js` 7/7; `scripts/test-ui-fixes.js` PASS.
+- Catatan: `_audit/audit-onclick-refs.js` masih melaporkan `getElementById` dari tombol contoh lama (pre-existing false positive, tidak terkait).
+
+**Deploy:**
+- Worker `jdp-pipeline-admin` deployed 2026-12-22T10:17:21.545181Z (630378 bytes).
+
+**Commit:** fix HTML nesting + audit script + coldstart.
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-22 (Bug Report untuk User & Admin + Panel Monitoring)
 
 **Tugas:** buat fitur bug report untuk user dan admin, dan pastikan admin bisa memantau laporan bug. Deploy + commit/push + update coldstart.
