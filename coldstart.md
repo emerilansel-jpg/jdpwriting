@@ -1,8 +1,28 @@
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
-> Status: **Production Ready** · Last Updated: **2026-12-18**
+> Status: **Production Ready** · Last Updated: **2026-12-22**
 >
+## 📌 TL;DR — Sesi 2026-12-22 (Fix error 401 di pipeline — auth header hilang di Worker)
+
+**Masalah:** Pipeline JDP error 401 sejak Step 1A.
+
+**Root cause (probe live):** `scripts/pipeline-backend.js` (`fetchJson()`) tidak memasang header auth/API key saat memanggil upstream:
+- LLM (MiMo) dipanggil tanpa `Authorization: Bearer <key>` → MiMo balas 401 → Worker mengembalikan HTTP 502 `{"error":"AI request failed (401)."}`.
+- Firecrawl dipanggil tanpa `Authorization` (key di loop `fcKeys` tidak terpakai) dan Tavily tanpa `api_key` → 401/403 ditelan failover, hanya DDG yang jalan. Key di `.env` valid saat dites langsung.
+
+**Fix (`scripts/pipeline-backend.js`):**
+- `fetchJson(target, payload, ms, extraHeaders)` menerima header tambahan.
+- `/api/pipeline/step`: `Authorization: Bearer <target.key>` untuk MiMo (writer & analyst).
+- `webSearch()`: Firecrawl pakai `Authorization: Bearer <key>` per key; Tavily kirim `api_key` di body.
+- `_audit/test-fr08-pipeline-api.js`: assertion baru untuk header auth LLM, fallback analyst, Firecrawl, dan Tavily.
+
+**QA:** `_audit/test-fr08-pipeline-api.js` ALL PASS; 17 suite regresi PASS (termasuk ai-proxy 9/9, auth-d1 37/37, bug-reports 42/42, speed-quality 12/12, cost-usd-breakdown 7/7, verify-worker-embedded OK).
+
+**Deploy + live verify (2026-12-22T10:45:34Z):** Worker `jdp-pipeline-admin` deployed; `POST /api/pipeline/search` → HTTP 200 dengan `calls:[{credits:0},{credits:2}]` (Firecrawl key 1 402 → key 2 sukses); `POST /api/pipeline/step` (`research.serp`) → HTTP 200, model writer, 386 token.
+
+**Commit:** `a2febde` fix(pipeline): attach server-side auth headers to LLM and search calls — pushed ke `origin/main`.
+
 ## 📌 TL;DR — Sesi 2026-12-18 (QA Output Incomplete: 3A/3B/3C + 2J Fallback)
 
 **Masalah:** Run "how to sleep fast" incomplete: prompt infografis 3B berisi bocoran reasoning model (`Here's a thinking process: ...`) dan terpotong, semua prompt gambar & alt text 3A/3C hanya placeholder `[Run Step 3A/3C to generate]`, AI Image 0 gambar, Step 2J `mimo-jev` 0/4.000 token dengan label `fallback`.
