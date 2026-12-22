@@ -646,11 +646,12 @@ export default {
       const emailOf = (o) => String((o && (o.url || o.href)) || '');
       const clean = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
         .replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
-      async function fetchJson(target, payload, ms) {
+      async function fetchJson(target, payload, ms, extraHeaders) {
         const ctl = new AbortController();
         const tid = setTimeout(() => ctl.abort(), ms || 30000);
         try {
-          const res = await fetch(target, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctl.signal });
+          const headers = Object.assign({ 'Content-Type': 'application/json' }, extraHeaders || {});
+          const res = await fetch(target, { method: 'POST', headers, body: JSON.stringify(payload), signal: ctl.signal });
           const text = await res.text();
           let data = null;
           try { data = JSON.parse(text); } catch { data = null; }
@@ -663,7 +664,7 @@ export default {
         const calls = [];
         const fcKeys = Array.isArray(PIPELINE_KEYS.firecrawl) ? PIPELINE_KEYS.firecrawl : [];
         for (const key of fcKeys) {
-          const r = await fetchJson('https://api.firecrawl.dev/v2/search', { query, limit: max }, 25000);
+          const r = await fetchJson('https://api.firecrawl.dev/v2/search', { query, limit: max }, 25000, { 'Authorization': 'Bearer ' + key });
           if (r.status === 402 || r.status === 401 || r.status === 429) { calls.push({ credits: 0 }); continue; }
           const j = r.data || {};
           let raw = null;
@@ -676,7 +677,7 @@ export default {
           if (r.ok) return { results: [], calls };
         }
         if (PIPELINE_KEYS.tavily) {
-          const r = await fetchJson('https://api.tavily.com/search', { query, max_results: max, include_answer: false }, 20000);
+          const r = await fetchJson('https://api.tavily.com/search', { query, max_results: max, include_answer: false, api_key: PIPELINE_KEYS.tavily }, 20000);
           const raw = (r.data && Array.isArray(r.data.results)) ? r.data.results : [];
           const list = raw.filter(x => x && x.url).map(x => ({ title: x.title || 'Live source', url: String(x.url), description: clean(x.content || x.snippet || '') }));
           calls.push({ credits: 0 });
@@ -757,7 +758,7 @@ export default {
             ]
           };
           payload.thinking = { type: 'disabled' };
-          const r = await fetchJson(target.url, payload, 240000);
+          const r = await fetchJson(target.url, payload, 240000, { 'Authorization': 'Bearer ' + target.key });
           if (r.status === 402) return json({ ok: false, error: 'Quota is empty. Contact the administrator.', code: 'quota' }, 402);
           if (r.status === 429) { lastError = 'AI service is busy. Please retry in a moment.'; continue; }
           if (!r.ok || !r.data) { lastError = 'AI request failed (' + (r.status || 0) + ').'; continue; }

@@ -1,3 +1,25 @@
+## 📌 TL;DR — Sesi 2026-12-22 (Fix error 401 di pipeline — auth header hilang di Worker)
+
+**Laporan user:** pipeline JDP error 401 sejak Step 1A.
+
+**Root cause (dibuktikan lewat probe live):** refactor FR-08 P2–P6 memindahkan panggilan LLM + search ke Worker (`scripts/pipeline-backend.js`), tetapi helper `fetchJson()` hanya mengirim `Content-Type` dan **tidak pernah memasang header auth / key**. Akibatnya:
+- `POST /api/pipeline/step` mengirim request ke MiMo tanpa `Authorization: Bearer <key>` → MiMo balas 401 → Worker membungkusnya jadi HTTP 502 `{"error":"AI request failed (401)."}`. Ini yang muncul di Step 1A dan semua step LLM.
+- `webSearch()` memanggil Firecrawl tanpa `Authorization` (key di loop `fcKeys` tidak terpakai) dan Tavily tanpa `api_key` → keduanya 401/403, error ditelan failover, pipeline hanya mendapat hasil DuckDuckGo.
+- Key di `.env` (MiMo, Firecrawl key 2) tetap valid saat dites langsung (HTTP 200 / 402 untuk key 1).
+
+**Fix (`scripts/pipeline-backend.js`):**
+- `fetchJson(target, payload, ms, extraHeaders)` menerima header tambahan.
+- `/api/pipeline/step`: kirim `Authorization: Bearer <target.key>` ke MiMo (writer & analyst).
+- `webSearch()`: Firecrawl pakai `Authorization: Bearer <key>` per key; Tavily mengirim `api_key` di body.
+- Tidak ada perubahan nama provider/model ke browser; semua tetap server-side.
+
+**QA:** `_audit/test-fr08-pipeline-api.js` ditambah assertion header auth (LLM request, kedua percobaan analyst fallback, Firecrawl, Tavily) — ALL PASS. Regresi 17 suite PASS: test-ai-proxy 9/9, test-g6-devshell, test-auth-d1 37/37, test-bug-reports 42/42, check-inline-syntax, audit-dom-refs, verify-worker-embedded, audit-html-nesting, test-cost-visibility, test-error-history, test-history-quota, speed-quality-qa 12/12, cost-usd-breakdown 7/7, test-3abc-incomplete-qa, test-2e-faq-h3, test-2h-verbatim-quote.
+
+**Deploy:** Worker `jdp-pipeline-admin` deployed 2026-12-22T10:45:34Z (630567 chars upload).
+**Verifikasi live:** `POST /api/pipeline/search` → HTTP 200, `calls:[{credits:0},{credits:2}]` (Firecrawl key 1 402 failover ke key 2 sukses, bukan DDG); `POST /api/pipeline/step` (research.serp) → HTTP 200, model writer, 386 token. Session uji di-logout.
+
+---
+
 ## 📌 TL;DR — Sesi 2026-12-22 (Fix modal bug report tidak terbuka — nesting HTML)
 
 **Laporan user:** "pas tekan laporkan bug, dia tidak trigger apa-apa."
