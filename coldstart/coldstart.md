@@ -1,3 +1,22 @@
+## 📌 TL;DR — Sesi 2026-12-22 (FR-08 P2–P6: prompt, model map, pencarian pindah ke Worker)
+
+**Tugas:** selesaikan sisa FR-08 agar prompt, peta model, dan fungsi pencarian tidak lagi berada di JS browser. Deploy + commit + update coldstart.
+
+**Perubahan:**
+- `scripts/pipeline-backend.js` (baru): route `POST /api/pipeline/step` dan `POST /api/pipeline/search`, auth + kuota harian, pencarian Firecrawl/Tavily/DuckDuckGo dengan failover, model alias `writer`/`analyst` -> MiMo, prompt dari modul server.
+- `scripts/pipeline-prompts.js` (baru): 22 langkah dengan kunci netral (`research.serp`, `check.facts`, `write.article`, `link.external`, dll.), prompt dan peta model hanya di Worker.
+- `scripts/build-worker.js`: membaca `pipeline-prompts.js`, menanamkannya di Worker; menyuntikkan `PIPELINE_KEYS` (model, image, search) dan `AUTOMATION_KEYS` ke `pipeline-backend.js`; menghapus injeksi kunci pencarian ke browser.
+- `admin-ui.html`: `callLLM()` memanggil `/api/pipeline/step` dengan `step` + `vars`; `searchWeb()` memanggil `/api/pipeline/search`; `getKeys()` hanya menyimpan preferensi lokal non-rahasia; step data memakai kunci netral + alias model.
+- `scripts/auth-backend.js`: route `/api/ui/dev-shell` juga mengirim `stepPrompts` hanya untuk admin; `loadDevShell()` menerapkannya lewat `applyStepPrompts()`.
+- `scripts/test-search-failover.js`: test pencarian lama yang mengekstrak fungsi browser diganti menjadi delegasi ke `_audit/test-fr08-pipeline-api.js` karena pencarian kini berjalan di Worker.
+
+**QA:** `test-fr08-pipeline-api` 10/10 PASS; `test-g6-devshell` 19/19 PASS; `test-auth-d1` 23/23 PASS; `check-inline-syntax` OK; `audit-dom-refs` OK; `verify-worker-embedded` OK; `test-cost-usd-breakdown` 7/7 PASS; `test-speed-quality-qa` 12/12 PASS.
+
+**Deploy:** Worker `jdp-pipeline-admin` 2026-12-22T06:10:07.83036Z (600965 bytes).
+
+**Catatan:** pencarian dan prompt tidak lagi ada di HTML yang disajikan; browser hanya melihat kunci langkah netral dan alias model. Uji pipeline penuh belum dijalankan karena saldo MiMo kosong (HTTP 402); perlu top up untuk satu run end-to-end.
+
+---
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.

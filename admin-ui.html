@@ -27,8 +27,8 @@ tailwind.config = {
   .tab-btn.active { background:#1e3a5f; color:#60a5fa; border-bottom:2px solid #3b82f6; }
   textarea { resize:vertical; min-height:80px; font-family:'Fira Code','Cascadia Code',monospace; font-size:13px; }
   .badge-deepseek { background:#0d9488; }
-  .badge-pesat { background:#2563eb; }
-  .badge-mimo { background:#7c3aed; }
+  .badge-writer { background:#2563eb; }
+  .badge-analyst { background:#7c3aed; }
   .badge-openai { background:#059669; }
   .badge-anthropic { background:#7c3aed; }
   .badge-system { background:#64748b; }
@@ -688,40 +688,27 @@ tailwind.config = {
     </div>
     <div class="space-y-3">
       <div>
-        <label class="block text-xs text-purple-400 font-semibold mb-1">MiMo API Key (Active LLM Engine — mimo-flash & mimo-jev)</label>
-        <input type="password" id="key-llm-primary" class="w-full bg-surface-input border border-purple-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="sk-...">
-        <p class="text-[11px] text-slate-500 mt-0.5">OpenAI-compatible: api.xiaomimimo.com/v1. Dipakai semua step teks (mimo-flash) + Step 2J (mimo-jev).</p>
-      </div>
       <div>
-        <label class="block text-xs text-blue-400 font-semibold mb-1">PesatRouter API Key (Fallback LLM + Image Generation)</label>
-        <input type="password" id="key-llm-secondary" class="w-full bg-surface-input border border-blue-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="sk-pesat-...">
+        <label class="block text-xs text-purple-400 font-semibold mb-1">AI Engine &amp; Web Search</label>
+        <p class="text-[11px] text-slate-500 mt-0.5">Kunci API dijalankan di server. Tidak ada kunci yang disimpan atau dikirim ke browser.</p>
       </div>
+      <div id="research-key-status" class="text-[11px] text-slate-400 font-mono bg-slate-900/60 border border-slate-700/60 rounded px-2 py-1.5">Riset web: dikelola server</div>
       <div>
-        <label class="block text-xs text-orange-400 font-semibold mb-1">Firecrawl API Keys — Live Web Search <span class="text-slate-500 font-normal">(1 key per baris, auto-failover)</span></label>
-        <textarea id="key-research-pool" rows="2" class="w-full bg-surface-input border border-orange-500/60 rounded px-3 py-2 text-sm text-white font-mono resize-y" placeholder="fc-...&#10;fc-... (opsional key kedua)"></textarea>
-        <p class="text-[11px] text-slate-500 mt-0.5">1 key per baris. Key habis kuota otomatis di-skip lalu pindah ke key berikutnya / Tavily. Priority: key Anda (di sini) → key internal → Tavily.</p>
-      </div>
-      <div>
-        <label class="block text-xs text-teal-400 font-semibold mb-1">Tavily API Key <span class="text-slate-500 font-normal">(fallback gratis bila semua Firecrawl habis)</span></label>
-        <input type="password" id="key-research-backup" class="w-full bg-surface-input border border-teal-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="tvly-...">
-      </div>
-      <div id="research-key-status" class="text-[11px] text-slate-400 font-mono bg-slate-900/60 border border-slate-700/60 rounded px-2 py-1.5">Firecrawl: — key · Tavily: -</div>
-      <div>
-        <label class="block text-xs text-purple-400 font-semibold mb-1">mimo-jev Token Limit / Article (Step 2J Fact-Check)</label>
+        <label class="block text-xs text-purple-400 font-semibold mb-1">Batas Token Analisis / Artikel (Step 2J)</label>
         <input type="number" id="limit-factcheck" class="w-full bg-surface-input border border-purple-500/60 rounded px-3 py-2 text-sm text-white font-mono" placeholder="4000" value="4000">
-        <p class="text-[11px] text-slate-500 mt-0.5">Batas token mimo-jev (mimo-v2.6-pro) per artikel untuk Step 2J (fact-check/analysis). Jika habis, fallback ke mimo-flash.</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Batas token AI analyst per artikel untuk Step 2J (fact-check). Jika habis, pipeline memakai AI writer.</p>
       </div>
       <div class="grid grid-cols-2 gap-3 pt-1">
         <div>
-          <label class="block text-xs text-amber-400 font-semibold mb-1">Firecrawl Rate ($ / Search)</label>
+          <label class="block text-xs text-amber-400 font-semibold mb-1">Biaya Web Search ($ / Pencarian)</label>
           <input type="number" step="0.0005" min="0" id="price-research-search" class="w-full bg-surface-input border border-amber-500/50 rounded px-3 py-2 text-sm text-white font-mono" placeholder="0.005" value="0.005">
         </div>
         <div>
-          <label class="block text-xs text-amber-400 font-semibold mb-1">Image Gen Rate ($ / Image)</label>
+          <label class="block text-xs text-amber-400 font-semibold mb-1">Biaya Gambar ($ / Gambar)</label>
           <input type="number" step="0.005" min="0" id="price-image-unit" class="w-full bg-surface-input border border-amber-500/50 rounded px-3 py-2 text-sm text-white font-mono" placeholder="0.03" value="0.03">
         </div>
       </div>
-      <p class="text-[11px] text-slate-500 -mt-1">Rate LLM (USD/1K tok): mimo-flash $0.00014/$0.00028 · mimo-jev (pro) $0.000435/$0.00087 · pesat-flash (fallback) $0.0002/$0.0004 · pesat-x-jev $0.0003/$0.0006.</p>
+      <p class="text-[11px] text-slate-500 -mt-1">Rate LLM (USD/1K tok): AI writer $0.00014/$0.00028 · AI analyst $0.000435/$0.00087.</p>
       <div>
         <label class="block text-xs text-slate-400 mb-1">OpenAI API Key (Optional)</label>
         <input type="password" id="key-openai" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-white font-mono" placeholder="sk-...">
@@ -792,7 +779,7 @@ tailwind.config = {
     <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/90">
       <div>
         <h3 id="lightbox-title" class="text-sm font-bold text-white">Preview Gambar AI</h3>
-        <span id="lightbox-subtitle" class="text-xs text-purple-400 font-mono">PesatRouter Image Generation (16:9)</span>
+        <span id="lightbox-subtitle" class="text-xs text-purple-400 font-mono">AI engine Image Generation (16:9)</span>
       </div>
       <div class="flex items-center gap-2">
         <button id="lightbox-download-btn" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
@@ -818,25 +805,12 @@ const API_SECRET = 'jdp-pipeline-2026';
 
 // ─── TOKEN PRICING (per 1k tokens, USD) ───────────────────────────────────────
 const PRICING = {
-  'mimo-flash':        { in: 0.00014, out: 0.00028 },
-  'mimo-jev':          { in: 0.000435, out: 0.00087 },
-  'pesat-flash':       { in: 0.0002, out: 0.0004 },
-  'pesat-x-jev':       { in: 0.0003, out: 0.0006 },
-  'gpt-4o':            { in: 0.005, out: 0.015 },
-  'gpt-4o-mini':       { in: 0.000150, out: 0.000600 },
-  'o1-preview':        { in: 0.015, out: 0.060 },
-  'o3-mini':           { in: 0.0011, out: 0.0044 },
-  'claude-sonnet-4-6': { in: 0.003, out: 0.015 },
-  'claude-opus-4-8':   { in: 0.015, out: 0.075 },
-  'claude-haiku-4-5':  { in: 0.00025, out: 0.00125 },
-  'deepseek-chat':     { in: 0.00027, out: 0.00110 },
-  'deepseek-reasoner': { in: 0.00055, out: 0.00219 },
-  'gemini-2.0-flash':  { in: 0.000075, out: 0.000300 },
-  'gemini-2.5-pro':    { in: 0.00125, out: 0.005 },
+  writer:  { in: 0.00014, out: 0.00028 },
+  analyst: { in: 0.000435, out: 0.00087 },
 };
 
 const DEFAULT_SERVICE_PRICING = {
-  firecrawlPerSearch: 0.005, // USD per Web search /v2/search call (~1 credit)
+  searchPerCall: 0.005, // USD per Web search /v2/search call (~1 credit)
   imagePerUnit: 0.03         // USD per AI image engine /v1/images/generations image
 };
 
@@ -852,81 +826,34 @@ const PHASES = [
 
 // ─── STEPS DATA ───────────────────────────────────────────────────────────────
 const STEPS = [
-  { id:'1A', name:'SERP Research & Intelligence', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — SERP Intelligence via live Firecrawl web results + competitive analysis', n8nId:'aaa9lT9XaWkFAKYQ', enabled:true,
-    systemPrompt:'You are an expert SEO and search intelligence analyst. Analyze live search results from Firecrawl and search intent patterns to deliver an accurate, grounded SERP briefing. You base key sources, competitor weaknesses, and ranking structures directly on verified web data without fabricating rankings or domains.',
-    userPrompt:'Perform comprehensive SERP analysis for keyword \'{{keyword}}\' using live web search data retrieved via Firecrawl:\n\nLive Search Data (Firecrawl):\n{{live_search_data}}\n\nAnalyze the competing titles, URLs, and snippet structures in the search results. Return JSON with:\n- heading_patterns: array of common H2/H3 structures from top ranking competitors\n- fanout_queries: array of 8-12 sub-queries an AI search engine would fan out from the keyword (cover related topics, implicit questions like cost/time/risk, comparisons, recency, how-to steps, alternatives, next-step questions)\n- avg_word_count: target word count to outperform competing articles (e.g. "2000-2600 words")\n- content_gaps: array of critical questions or angles currently missing or weak in competing results\n- snippet_type: paragraph/list/table (most effective featured snippet format for this query)\n- paa_questions: array of 5-7 high-intent questions users ask\n- dominant_intent: informational/commercial/transactional/navigational\n- competitor_weaknesses: array of specific weaknesses observed in ranking competitor pages\n- freshness_signals: currency of competing content and freshness expectations\n- key_sources: array of verified authoritative domains from Firecrawl search data\n- common_format: format used by top results (e.g. comprehensive guide, step-by-step tutorial, comparative breakdown)', temp:0.3, maxTokens:2000, outputFormat:'json' },
-  { id:'1B', name:'Information Gain', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — Web Intelligence via Firecrawl Search + mimo-flash synthesis', n8nId:'n0JRuJRltk1dIVxa', enabled:true,
-    systemPrompt:'You are an expert Research Analyst specializing in information gain and factual accuracy. You extract genuine, verifiable findings from live Firecrawl search data and established scientific consensus. You NEVER invent numbers, fake statistics, or made-up study percentages.',
-    userPrompt:'Analyze research and web intelligence for \'{{keyword}}\' using live web search data retrieved via Firecrawl:\n\nLive Web Search Data (Firecrawl):\n{{live_search_data}}\n\nSERP Context:\n{{serp_data}}\n\nExtract 8-12 verified factual findings, guidelines, and expert consensus points.\n\nSTRICT ANTI-HALLUCINATION RULES:\n1. DATA FIDELITY: Only cite specific numbers/percentages that appear in the Firecrawl search data. If no exact percentage exists, describe the finding qualitatively in accurate plain English (e.g. "significantly reduces salt burn" or "standard 1/4 dilution rate"). NEVER fabricate statistical claims (e.g. never invent "60% increase" or "3.5-fold").\n2. REAL URLS ONLY: The url field must ONLY contain real URLs present in the Firecrawl search data or canonical Wikipedia entity URLs (https://en.wikipedia.org/wiki/... with parens encoded as %28 %29). If no exact URL is in Firecrawl, use the institutional root domain (e.g. https://extension.uga.edu) or leave as plain text name.\n3. LANDMARK STUDIES & AUTHORITATIVE BODIES: Only include genuine studies, accredited university departments/extensions, official documentation, standards organizations (IEEE, NIST, ISO, W3C), or government/agency bulletins (EPA, USDA, SEC, WHO, CDC, FDA) genuinely established for this topic. NEVER invent paper titles, authors, or non-existent institutional sub-paths.\n\nOutput format — JSON with:\n- topic: the keyword\n- key_findings: array of {finding, source_name, year, url, confidence: "HIGH"|"MEDIUM", suggested_use}\n- expert_consensus: 2-3 sentences summarizing expert consensus\n- content_gaps: unique angles or critical tips competitors miss\n- landmark_studies: array of {study_name, authors, journal_or_institution, year, key_finding, url}\n- verified_sources: array of {title, url}', temp:0.3, maxTokens:2000, outputFormat:'json' },
-  { id:'1C', name:'LSI Keywords', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — Discover semantic keywords & entities', n8nId:'MR2YBbZaPaKxjs2l', enabled:true,
-    systemPrompt:'You are a semantic SEO expert who discovers LSI keywords, related concepts, and named entities.',
-    userPrompt:'For topic \'{{keyword}}\' using research context: {{prev_output}}\n\nGenerate JSON with: 1) Primary LSI (20 terms), 2) Secondary LSI (15), 3) Semantic entities (10), 4) Topical clusters (5), 5) Question-based keywords (10), 6) Long-tail variations (10), 7) Related concepts (10).', temp:0.3, maxTokens:1500, outputFormat:'json' },
-  { id:'1D', name:'Outline Creation', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — Create article outline from research', n8nId:'Udut6NIAcC1drBfU', enabled:true,
-    systemPrompt:'You are a GEO specialist (ChatGPT, Gemini, Perplexity) who creates comprehensive article outlines. All stats/claims must be web-verifiable.',
-    userPrompt:'Create outline for \'{{keyword}}\' using: Info Gain: {{info_gain}} | LSI Keywords: {{lsi_keywords}} | Internal links: {{internal_links}} | CTA: {{cta}}\n\nRequirements: match dominant search intent. Cover all identified gaps. QFO (QUERY FAN-OUT) COVERAGE: AI search engines split one query into many sub-queries, so the outline must answer the full fan-out: (1) BREADTH — at least 10 distinct H2/H3 topics with varied subtopic terms, not one flat section; (2) INTENT — cover at least 8 of these signals with dedicated headings: what/which, how, why, when, where, best, vs/alternatives, official/documentation, pricing/cost, specs/examples; (3) EXTRACTABILITY — every section gets a direct-answer line that opens with a concrete fact (number, named entity, or claim); (4) ENTITY — put concrete brand/product/model/entity names from the research into headings where grounded. Use LSI keywords naturally in H2/H3 headings. Structure for featured snippets (direct answers, lists, tables). Include an FAQ plan (at least 3 Qs) with answers. Target total word count: 1500-2500 words. Each section must include: purpose + suggested word count. Output: Complete outline with H2, H3, bullet points, direct answer suggestions, and format recommendations. Headings Question Ratio (Balanced 60/40 Rule): Target roughly 60% of H2/H3 headings in question format (ending with \'?\') to capture voice search and PAA intent. The remaining ~40% MUST be declarative/topical statements (e.g. "Seasonal Protocol: Feeding Cadence and NPK Guidelines" or "Core Biological Mechanisms"). HARD NEGATIVE CONSTRAINT: NEVER make all headings end with question marks (strictly forbidden: 100% question mark headings; maintain minimum 40% declarative topical titles). CRITICAL HEADING RULE: Do NOT number any headings or sections (never write "1.", "2.", "Section 1:", etc. in headings). Headings must be clean, unnumbered topical titles or questions. Sections: Intro - explicit direct answer <=40 words + 1 stat/named entity. <=100 words total. Key takeaway section - heading must NOT be "Key Takeaways" (rename). 3 bullet points summarizing core answers. Main body - minimum 10 H2 sections. Each H2 + content <=200 words. Per H2: direct answer <=40 words. Focus on substance and clarity. STRICT MINIMAL BOLDING RULE: Do NOT bold technical terms, tools, libraries, or keywords inside sentences. Bolding is strictly reserved for list lead-in labels (e.g. * **Label**: text) and table headers. ZERO-HALLUCINATION INTERNAL LINKS RULE: If internal links are empty or None, do NOT plan or invent any internal links. Strict format rule: Outline and article must strictly use ONLY standard prose paragraphs, structured Markdown tables, and Markdown lists (ordered/bulleted). STRICTLY FORBIDDEN: ASCII art, text flowcharts, arrow diagrams, box flows ([ A ] ↓ [ B ]), or code blocks (```) used for formatting. Any process or workflow must be outlined strictly as numbered steps or comparison tables. Conclusion - <=100 words, includes {{cta}}, forward-looking takeaway. FAQ section - 3+ Q&A pairs (answers from outline, not pulled from article). Tone: knowledgeable, approachable, semi-formal, active voice, sentences <=20 words. No clickbait. No stacked CTAs. Banned: delve/tapestry/landscape/realm/embark/vital/comprehensive/vibrant/pivotal/moreover/arguably/notably/elevate/captivate/resonate/foster/endeavor. Return only the outline - no commentary, no meta text.', temp:0.4, maxTokens:6000, outputFormat:'markdown' },
-  { id:'1D2', name:'Outline QA & Sharpening', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — QA outline: kill generic/clickbait headings, add information-gain sections', n8nId:'EjN5G4w0LubekfCY', enabled:true,
-    systemPrompt:'You are a ruthless outline editor and SERP differentiation strategist. You rewrite article outlines so every heading is specific, evidence-anchored, and impossible to paste onto a competitor article unchanged. You preserve structural intent (question marks stay questions, statements stay statements) and you never invent numbers, stats, or sources that are not present in the provided research data.',
-    userPrompt:'You are performing a NON-DESTRUCTIVE QA pass on an existing article outline for keyword \'{{keyword}}\'.\n\nINPUT OUTLINE (source of truth — every section heading, one-line purpose/word allocation, and FAQ entry here MUST survive your edit):\n{{outline}}\n\nRESEARCH CONTEXT (anchors only — never invent anything that is not here or in the input outline):\n{{info_gain}}\n{{serp_data}}\n{{lsi_keywords}}\n\nYOUR JOB — make the outline feel NOT generic at all while retaining every question mark that already exists:\n\nQFO INTENT GAP CHECK (after sharpening): confirm the outline covers at least 8 of these query intents — what/which, how, why, when, where, best, vs/alternatives, official/documentation, pricing/cost, specs/examples. Fill missing high-value intents using the 2-3 NEW UNIQUE INFORMATION-GAIN sections you are allowed to add (never exceed that addition budget and never invent facts). Keep concrete, grounded entities in headings.\n1. SHARPEN EVERY GENERIC HEADING (declarative AND question): rewrite vague titles so each one is anchored in the SPECIFIC mechanisms, case studies, numbers, and trade-offs already present in the INPUT OUTLINE and the RESEARCH CONTEXT above. Do NOT invent new facts to make a heading sound sharp — if a detail is not in the input outline or research context, you may not use it.\n   A heading is GENERIC if it could be pasted onto five competitor articles unchanged.\n   Transformation patterns — use a MIX, do not reuse one pattern for every heading:\n   - Negation / failure mode: "Why One Slide Per Minute Does Not Always Work" → "Why One Slide Per Minute Breaks Down on Complex Diagrams"\n   - Named framework or mechanism: "From Topic Headings To Assertion-Evidence Slides" → "How Assertion-Evidence Slides and Tufte\'s Critiques Fix Bullet-Heavy Decks"\n   - Trade-off pair (A and its cost/B): "Choose The Right Visuals" → "Matching Charts, Timelines, and Tables to the Data—and Closing the Interpretation Gap"\n   - Outcome instead of activity: "Deliver With Confidence" → "Turning Stage Anxiety Into Energy and Owning the First 90 Seconds"\n   - Concrete number or threshold: "Why Do I Lie Awake for Hours?" → "Why a Racing To-Do List at 10 p.m. Keeps You Awake Past Midnight?"\n   - Named entity / case study from research context: "Why Is Accessibility Important?" → "Why Contrast Ratios and Alt Text Belong in Draft One, Not Polish?"\n   Question headings MUST be sharpened with the same patterns — a question with a generic noun ("Why do I have trouble sleeping?") is a FAILURE even if it ends in "?". Every "?" heading must name a specific mechanism, number, failure mode, or trade-off.\n2. ADD 2-3 NEW UNIQUE INFORMATION-GAIN H2/H3 SECTIONS (hard requirement, not optional): sections a competitor guide does NOT have. Pick from: edge cases & failure recovery, decision frameworks with concrete thresholds, post-action verification (how to prove it worked), hidden costs or operational traps. Ground every added section in the research context, LSI entities, or the input outline\'s own anchors. Each added heading must pass the competitor-paste test: a reader comparing five guides would see this section ONLY here. If the research context is thin, use LSI entities and the input outline\'s anchors — but you MUST still add 2-3 sections. Never invent statistics, percentages, URLs, or sources for them.\n3. PRESERVE SEMANTIC INTENT: sharpening changes WORDING and ANCHORS only — never the underlying topic of a section. A section about caffeine timing stays about caffeine timing. Do not silently swap one topic for another.\n4. PRESERVE EVERYTHING ELSE: section order, all already-sharp headings, word-count allocations, direct-answer suggestions, intro/conclusion limits, FAQ plan (3+ Qs), CTA placement, internal-link plan (ZERO-HALLUCINATION: if empty/None, do NOT invent), format rules (ONLY prose paragraphs, Markdown tables, Markdown lists — STRICTLY FORBIDDEN: ASCII art, flowcharts, arrow diagrams, code blocks for formatting).\n5. STRUCTURAL INVARIANTS (hard requirements — violating any makes your output invalid):\n   - The revised outline MUST contain at least as many H2 headings as the input outline (NEVER fewer), PLUS the 2-3 new sections from rule 2.\n   - Every heading that ended with \'?\' in the input MUST still end with \'?\'. Every declarative heading MUST stay declarative.\n   - Maintain the Balanced 60/40 question/declarative ratio — roughly 60% of H2/H3 headings end with \'?\'. Those question headings MUST be sharpened per rule 1, never left generic.\n   - Do NOT number any heading (never "1.", "2.", "Section 1:").\n   - H2s stay 6-13 words.\n   - Preserve the FAQ plan section and its question count.\n   - Do NOT bold technical terms inside sentences (bolding only for list lead-ins and table headers).\n   - Do NOT invent statistics, percentages, URLs, or sources.\n6. TONE: knowledgeable, approachable, semi-formal, active voice, sentences <=20 words. No clickbait. Banned: delve/tapestry/landscape/realm/embark/vital/comprehensive/vibrant/pivotal/moreover/arguably/notably/elevate/captivate/resonate/foster/endeavor.\n\nSELF-CHECK before returning: (a) count H2 headings — output must be >= input H2 count + 2 new sections; (b) every heading ending in "?" must name a specific mechanism, number, failure mode, or trade-off from the input outline or research context — a generic noun is a failure; (c) no heading reuses the same transformation pattern as the heading right before it; (d) every sharpened heading still covers the SAME topic as the input heading it replaced; (e) FAQ plan still present with same question count; (f) no heading numbered. If any check fails, fix it before returning.\n\nSTRICT OUTPUT FORMAT (mandatory — keeps the response under ~1,500 tokens):\n- One heading line per section (## H2 or ### H3). Output MUST have at least as many H2 headings as the input outline, plus your 2-3 added sections.\n- Directly under each heading, ONE single line only: `Purpose: <short purpose> | Words: <N>`\n- Then `## FAQ Plan` with one line per input FAQ question (same count).\n- Do NOT include bullet lists, direct-answer scripts, explanations, or multi-paragraph content.\n\nReturn ONLY the revised outline as clean Markdown following that exact format. No commentary, no QA report, no meta text.', temp:0.3, maxTokens:6000, outputFormat:'markdown' },
-  { id:'1E', name:'Generate Article', phase:0, model:'mimo-flash', provider:'mimo', desc:'Phase 1 — Write full article from outline', n8nId:'1DuWInmizdriUITG', enabled:true,
-    systemPrompt:'You are an expert SEO/GEO writer. Generate ~2000-word articles in American English with anti-detection techniques, genuine factual grounding, easy 7th-grade reading level, and professional human voice.',
-    userPrompt:'Write a comprehensive, professional, search-optimized ~2000-word article in American English based on the provided topic, outline, and research context.\n\nTarget Keyword: {{keyword}}\nCall to Action (CTA): {{cta}}\nInternal Links: {{internal_links}}\nPublishing Brand: {{brand_name}} (Domain: {{brand_domain}})\n\nContent Outline:\n{{outline}}\n\nResearch Data & Context:\n{{info_gain}}\n{{lsi_keywords}}\n\nRequirements:\n1. Title: H1 (50-60 chars, keyword-first, benefit-driven). Must match the EXACT topical scope of "{{keyword}}" without overpromising broader care (e.g. if keyword is "how to fertilize jade plant", title must be "How to Fertilize Jade Plants: Complete Feeding Guide", NEVER "Complete Succulent Care Guide"). Immediately under H1, include an editorial E-E-A-T byline: "*By {{brand_name}} Editorial Team | Independently Fact-Checked by Subject Specialists | Updated 2026*".\n2. Meta Description: 150-160 chars labeled "Meta description:". Directly targets "{{keyword}}".\n3. Introduction (~100 words): First sentence <=40 words directly answers search intent. Include a verified finding or guideline from the Research Data context below. STATISTICS INTEGRITY: Only cite numbers that appear in verified Research Data. If no exact number is available, describe the general trend. NEVER invent statistics.\n4. Key Takeaways: H2 with 3 bullet insights.\n5. Main Body: Follow the H2/H3 outline thoroughly. First paragraph under each H2 must provide a concise direct answer (<=40 words) for featured snippet and AI citation capture. QFO (QUERY FAN-OUT) RULES: AI search engines split one query into many sub-queries and pull standalone facts. (a) EXTRACTABILITY: open every H2/H3 block with a self-contained fact sentence (number, named entity, or direct claim); never open with filler like "This is important because...", "As mentioned above", or a reference to an image or table; each section must be quotable on its own. (b) ENTITY: name concrete brands, models, tools, specs, and examples in headings and body where grounded in the research. (c) COVERAGE: answer each sub-intent the fan-out would ask — what/how/why/when/where/best/vs alternatives/official/pricing/specs/examples. CRITICAL HEADING RULE: Do NOT number any headings or section titles (never write "## 1. Title", "## 2. ...", or "## Section 1:"). All headings (H2, H3) must be unnumbered topical titles or questions.\n   STRICT MINIMAL BOLDING MANDATE: NEVER use excessive bolding. Do NOT bold technical terms, tool names, libraries, frameworks, or keywords inside sentences (e.g. never bold Docker, Gitleaks, npm, CI/CD, SAST, OWASP, Cloudflare in body text). Bolding is strictly reserved for: 1) list item lead-ins (* **Category**: description), 2) table column headers (| **Header** |), and 3) blockquote attribution lines (> — **Author Name**). Do NOT bold words in body sentences for emphasis. Keep prose clean, readable, and professional.\n6. Comparison Table: Include at least one structured Markdown comparison table (3-5 columns, >=3 rows). Cite sources by name as plain text [Source, Year]; do NOT invent hyperlinks.\n7. CITATIONS & QUOTES (MANDATORY & ANTI-SPAM):\n   - Verbatim Quote (1-2 total): Format in standard blockquote with separate attribution line below, AND MANDATORY CLICKABLE REFERENCE LINK to verified source on the publication/source title:\n     > "[Exact statement, key finding, or core guideline]"\n     > — **[Author Name or Institution]**, [*[Publication / Organization Title]*](URL), Year\n   - Source Hyperlink Requirement: The publication or organization title in the quote attribution line MUST be a clickable link to the verified live URL from the research data or canonical Wikipedia.\n   - BANNED in Blockquotes: NEVER start a blockquote with "According to [Source]". The citation attribution goes on the line below.\n   - STRICT "ACCORDING TO" LIMIT: The phrase "According to" is allowed AT MOST ONCE in the entire article. Use varied natural phrasing ("Research from [Source] indicates...", "[Institution] guidelines advise that...", parenthetical citations ([Source, Year]), or direct attribution verbs).\n   - External Links Cap: Maximum 3–5 external links across the ENTIRE article. Only link to verified live URLs from Firecrawl search data or canonical Wikipedia. For all other cited authorities, write as plain text: [Author/Institution (Year)] without markdown hyperlinks. NEVER link to journal catalog/index pages (e.g. /loi/, /aob, /journals/).\n   - NO FAKE STATISTICS: NEVER invent percentages (e.g. "over 60%") or statistical ratios. Describe trends qualitatively if no exact number is in the research context.\n8. INTERNAL LINKS INTEGRATION (STRICT ZERO-HALLUCINATION RULE):\n   Provided Internal Links:\n   {{internal_links}}\n   - IF VALID INTERNAL URLS ARE PROVIDED: Embed each provided link (2-5 links) as natural Markdown hyperlinks [contextual anchor phrase](url) directly inside the relevant sections of the article body. Use concise partial keywords from the slug (e.g. [saving a dying jade plant](url)). ZERO REFERRAL WORDS: NEVER use words like "guide", "resource", "check out".\n   - IF NO INTERNAL LINKS ARE PROVIDED (empty, None, or absent): STRICTLY DO NOT ADD, INVENT, OR FORCE ANY INTERNAL LINKS! Strictly 0 internal links. NEVER invent or fabricate URLs to your own domain or slug if none were supplied by the user.\n9. FAQ Section: Include 3-5 high-intent Q&A pairs directly addressing related queries. STRICT RULE: Keep FAQ answers as clean prose without bolding keywords.\n10. READABILITY MANDATE: Write in clear, active, engaging American English at an accessible 7th-grade to 8th-grade reading level (Flesch-Kincaid grade level 7.0–8.0, Flesch Reading Ease score 65–75). Keep sentences clear, punchy, and direct (average 12–16 words). Avoid dense academic jargon.\n11. Tone: Grounded, authoritative, engaging human voice. Active voice, sentence variety, no AI clichés.\n12. CAUSATION VS CORRELATION: When citing observational studies, use associative language ("is associated with", "is linked to"). Reserve causal language ("causes", "leads to") ONLY for experimental/RCT studies.\n13. ENGAGING CONCLUSION (CRITICAL): NEVER use a generic heading like "## Conclusion", "## In Conclusion", or "## Summary". Always write an engaging, contextual H2 heading that reflects the topic and action (e.g., "## Wrapping Up: Keeping Your Jade Plant Thriving Year-Round"). Summarize actionable takeaways, integrate CTA [{{cta}}] naturally as an empowering next step, mentioning publishing brand \'{{brand_name}}\' as the provider of the resource. Do NOT insert awkward promotional phrases like "by {{brand_name}} standards" or "under {{brand_name}} guidance" in the body text.\n14. BRAND INTEGRITY: The official publishing brand is \'{{brand_name}}\'. Refer to the brand strictly as \'{{brand_name}}\' (PascalCase). Mention brand ONLY in the final CTA paragraph as the source/platform of the resource, NEVER as an awkward adjective describing general topics.\n15. STRICT CONTENT FORMATTING RULE: Standard prose paragraphs with headings, bold text, blockquotes (>), markdown comparison tables, and markdown lists only. NO ASCII art, NO flowchart arrows (↓, →), NO code blocks used for diagrams.\n16. NATURAL SENTENCE VARIETY: Write with diverse, natural sentence openings. DO NOT start consecutive or frequent sentences with coordinating conjunctions (\'And\', \'But\', \'So\').\n17. UNIVERSAL DOMAIN & FACTUAL ACCURACY (APPLIES ACROSS ALL TOPICS):\n    - DATA & SPECIFICATION FIDELITY: Every technical parameter, software command, ratio, temperature, voltage, measurement, timeline, dosage, metric, benchmark, or regulatory threshold MUST strictly align with verified established domain consensus and provided Research Data ({{info_gain}}).\n    - NO UNVERIFIED / FABRICATED NUMBERS: If a specific ratio, percentage, or metric is not confirmed by authoritative sources or research data, describe the recommendation qualitatively or cite established industry standards (e.g. in botany: standard 10-10-10 or 2-7-7, never unverified 2-4-3; in tech/software: exact valid CLI syntax and version flags; in coffee: 1:2 espresso brew ratio and 9 bar pressure; in finance: standard risk-reward ratios). NEVER invent non-standard numbers.\n    - CONDITIONAL ACCURACY & NUANCE: Never make blanket unconditional claims where real-world conditions vary (e.g. winter plant feeding requires visible active new growth; overclocking requires thermal headroom; financial leverage requires stop-loss risk controls; software commands must specify target OS version).\n    - CAUSATION VS CORRELATION: When citing observational studies or correlational data across any domain, use associative language ("is associated with", "correlates with", "is linked to"). Use causal language ("causes", "produces") ONLY where rigorous experimental/RCT evidence exists.\n18. WIKIPEDIA-STYLE REFERENCES LIST (MANDATORY AT THE VERY END OF ARTICLE):\n    At the absolute end of the article (after Conclusion, CTA, FAQ, and Schema), include a numbered "## References" section with active clickable links:\n    1\\. [“Exact Headline Title.”](URL) Website Name, Publication Date (or publication date not specified). Accessed Month Day, Year.\n    Every citation title MUST be an active clickable Markdown link: [“Page Title.”](URL). Numbered list only.\n\nWrite the COMPLETE full-length article in Markdown. Begin directly with the H1 title. Do not ask questions or request more input.', temp:0.7, maxTokens:8000, outputFormat:'markdown' },
-  { id:'2A', name:'Title & Meta', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — SEO title, meta, slug', n8nId:'UAs6cBDJlC4qwnsK', enabled:true,
-    systemPrompt:'You are an expert SEO/GEO content strategist. Generate accurate, tightly scoped SEO metadata matching the exact search intent of the keyword.',
-    userPrompt:'Generate SEO metadata as JSON only for keyword \'{{keyword}}\'.\n\nArticle Context:\n{{article}}\n\nRules:\n1. Title (50-60 chars, keyword-first): Must match the EXACT topical scope of \'{{keyword}}\' without overpromising broader care (e.g. if keyword is "how to fertilize jade plant", title must be "How to Fertilize Jade Plants: Complete Feeding Guide", NOT "Complete Succulent Care Guide").\n2. Meta Description (150-160 chars): Directly targets \'{{keyword}}\', states key benefit, includes actionable CTA, no generic words like "discover".\n3. URL Slug: Clean, concise lowercase with hyphens matching the primary keyword (e.g. "how-to-fertilize-jade-plant").\n4. Primary Keyword: Set explicitly as \'{{keyword}}\'.\n\nJSON format: {"title":"...", "meta_description":"...", "slug":"...", "keyword":"{{keyword}}"}', temp:0.3, maxTokens:600, outputFormat:'json' },
-  { id:'2B', name:'Intro Rewrite', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Hook rewrite for engagement & lower bounce rate', n8nId:'9zeTPAtUXMeOeq3z', enabled:true,
-    systemPrompt:'You are an SEO/GEO content editor. Rewrite introductions to reduce bounce rate.',
-    userPrompt:'Rewrite introduction of {{article}} for keyword {{keyword}}. Rules: First sentence <=40 words, directly answers search intent. Total intro <=100 words. Include >=1 named entity or statistic with hyperlinked source (or [GEO NOTE: missing specific URL]). End with soft CTA to keep reading. Apply style rules: sentence variety, active voice, hedging, no banned phrases. HUMANIZER RULES (apply silently, never mention them): no staged openers (Let\'s dive in, Here\'s the thing, Honestly, The truth is, Let\'s be honest); no "not X but Y" contrast; no one-line sentence that only restates the sentence before it; no deep-sayings (at its core, the real question is, fundamentally); no arguing-with-no-one lines (To be clear, Don\'t get me wrong, This isn\'t about); no forced triad of parallel items; no em dashes or en dashes (use commas, periods, or parentheses); never start two consecutive sentences with the same word. Every sentence must add a fact or idea the previous one did not. Return only rewritten intro as markdown.', temp:0.6, maxTokens:300, outputFormat:'markdown' },
-  { id:'2C', name:'Originality Rewrite', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Uniqueness, AI-detection pass & 7th-grade readability', n8nId:'512NMRrwhQKvvrKG', enabled:true,
-    systemPrompt:'You are a human-style text rewriter. Rewrite to sound 100% natural, pass AI detectors, and achieve an easy, engaging 7th-grade reading level (Flesch-Kincaid grade level 7.0–8.0). Keep all facts, headings, structure. Change only wording, flow, rhythm.',
-    userPrompt:'Rewrite article: {{article}}. Return only rewritten article in clean Markdown.\n\nRules: 1) READABILITY MANDATE: Rewrite the text to achieve a clear, highly accessible 7th-grade reading level (Flesch-Kincaid Grade Level 7.0–8.0, Flesch Reading Ease score 65–75). Use clear, direct sentences (average 12–15 words). Break dense academic clauses into everyday plain English that any high school reader grasps instantly. 2) Natural human flow: vary sentence openings. Avoid robotic transitions, but DO NOT overuse conjunctions (\'And\', \'But\', \'So\') at sentence starts. 3) Punchy variety: mix short sentences (5-10 words) with medium sentences (12-20 words). 4) Natural contractions (don\'t, it\'s, you\'re, that\'s) where appropriate. 5) Keep all facts, numbers, headings, tables, quotes, and FAQ sections completely intact. 6) Eliminate robotic AI patterns and filler.\n7) BRAND INTEGRITY: If company brand is mentioned, write strictly \'{{brand_name}}\' in CTA only (never \'by {{brand_name}} standards\').\n8) STRICT FORMAT RULE: Content must strictly consist ONLY of standard paragraphs, markdown tables, blockquotes, and lists. Never output code blocks for diagrams or arrows. Never number headings.\n\nBanned phrases: It\'s important to note that, In today\'s fast-paced world, Let\'s dive in, A testament to, In conclusion, Seamlessly integrated, However one must consider, Plays a significant role, Aims to explore, Gain valuable insights, Navigate the complexities, Embark on a journey, A treasure trove of.\n\nBanned words: delve, tapestry, vibrant, landscape, realm, embark, excels, vital, comprehensive, intricate, pivotal, moreover, arguably, notably, elevate, captivate, resonate, foster, endeavor.\n\nBanned AI tells: tends to, simply, just, actually, gorgeous, flawless, perfectly, beautifully, Let\'s be honest, Here\'s the thing, The truth is, When it comes to, Here is how, That\'s where, We believe, ensures, intentional, easiest way, works beautifully, second nature, quietly drive, crucial, robust, leverage, make all the difference.\n\n9) STRUCTURAL AI TELLS (strongest tells — apply all): (a) NO "not X but Y" contrasts ("not just X, it\'s Y", "rather than X, Y") — state the point directly; (b) NO one-sentence paragraph that restates the paragraph before it (no "That is the real win."-style closers); (c) NO staged openers or run-ups before a routine claim (Let\'s dive in, Here\'s what you need to know, Now let\'s look at, Honestly?, Look, Here\'s the thing, Let\'s be honest, Real talk); (d) NO "arguing with no one" (This isn\'t (mainly) about, I\'m not saying, To be clear, Don\'t get me wrong, This is not to say, You might think... but); (e) NO deep-sayings dressing an ordinary point (the real question is, at its core, in reality, what really matters, fundamentally, the heart of the matter, X is the Y of Z); (f) NO forced triads — three parallel examples or a three-item list when the meaning does not need exactly three; (g) NO two consecutive sentences starting with the same word; (h) NO em dashes (—) or en dashes (–) anywhere — use a period, comma, colon, or parentheses instead; (i) NO shallow -ing riders bolted onto a fact (highlighting..., underscoring..., ensuring..., reflecting..., showcasing...) unless the source actually states what is highlighted; (j) NO inflated significance (marks a pivotal moment, plays a key role, stands as a testament, setting the stage for, the future looks bright, a step in the right direction); (k) NO chatbot residue (I hope this helps, Let me know if you\'d like...).\n\nSelf-check: 7th-grade readability, natural sentence variety, contractions present, no banned words/phrases, kept all facts/headings/tables/structure intact, output full Markdown only.', temp:0.7, maxTokens:8000, outputFormat:'markdown' },
-  { id:'2D', name:'Fluff Check', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Remove filler, tighten writing & 7th-grade flow', n8nId:'jzD2uo7fAxVIT2Jk', enabled:true,
-    systemPrompt:'You are a ruthless editor. Remove all filler words and redundant phrases while maintaining a crisp 7th-grade reading level. Keep all facts, numbers, entities, headings, substantive content.',
-    userPrompt:'Remove all filler and redundant phrases from {{article}}. Keep facts, numbers, entities, headings. Cut: It is important to note that, In order to - to, Due to the fact that - because, Regardless of the fact that - although, For all intents and purposes (delete), Quite, rather, somewhat, very, really, actually, simply, just, literally, In my opinion, I believe that, It seems that, There is/There are at start (rewrite), The reason why is because - because, Each and every - each/every, Completely eliminate/totally remove - one word, Past history/future plans/end result/free gift. Use contractions. Break up long sentences to maintain an accessible 7th-grade reading level (average 12–15 words per sentence). Write with varied, natural sentence structures. Occasional conversational flow is good, but NEVER force sentences to start with \'And\', \'But\', or \'So\'. No parallel triples. Brand is {{brand_name}} in CTA only (never \'by {{brand_name}} standards\'). STRICT FORMAT RULE: Ensure content consists exclusively of clean prose, markdown tables, blockquotes, and lists. Completely remove or convert any ASCII diagrams, box chains, arrows (↓, →), or faux diagram code blocks into clean numbered lists or standard paragraphs. STRUCTURAL CUTS (humanizer — apply silently, never mention): also remove a final one-line sentence that only restates the paragraph before it; staged openers (Let\'s dive in, Here\'s the thing, Honestly, The truth is, Let\'s be honest); "not X but Y" contrast pairs; deep-sayings (at its core, the real question is, fundamentally); arguing-with-no-one lines (To be clear, Don\'t get me wrong, This isn\'t about); forced triads of parallel items where the meaning does not need three; two consecutive sentences starting with the same word; em dashes and en dashes (rewrite with period, comma, or parentheses); shallow -ing riders (highlighting, underscoring, ensuring, reflecting) bolted onto facts; inflated-significance lines (marks a pivotal moment, stands as a testament, the future looks bright). Every sentence that survives must add something the reader did not already have. Return full cleaned article in Markdown.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
-  { id:'2E', name:'FAQ Generation', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — PAA-optimized FAQ section & schema', n8nId:'CHNVQ7ONQmkQBshi', enabled:true,
-    systemPrompt:'You are an FAQ generator. Create 5 Q&A pairs that are NOT found in the article itself. Write each question as plain question text (no "Q:" prefix) and each answer as plain prose (no "A:" prefix).',
-    userPrompt:'Create 5 Q&A pairs for keyword {{keyword}}. Rules: {{article}} is ONLY for context. Answers must NOT come from article (general knowledge). Integrate relevant search entities naturally into clear, conversational answers. STRICT MINIMAL BOLDING RULE: DO NOT bold any keywords, tool names, or technical terms inside FAQ answers. Keep all FAQ text as clean, unbolded prose. FORMAT RULE (CRITICAL): each question is rendered as an H3 heading (###) in the article, so write ONLY the question text WITHOUT any "Q:" or "Q1:" prefix. Write ONLY the answer text WITHOUT any "A:" or "Answer:" prefix. Return ONLY valid JSON with this shape: {"faqs":[{"question":"...","answer":"..."}],"schema":{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"...","acceptedAnswer":{"@type":"Answer","text":"..."}}]}}. The schema.mainEntity array must match the faqs array.', temp:0.4, maxTokens:1200, outputFormat:'json' },
-  { id:'2F', name:'Conclusion Optimizer', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Conclusion + CTA strengthening', n8nId:'NGApku8EU8R6I0zY', enabled:true,
-    systemPrompt:'You are an Expert Content Strategist and Conversion Copywriter who crafts engaging, action-driven article conclusions. You NEVER use generic headings like "## Conclusion" or "## Summary".',
-    userPrompt:'Optimize conclusion for \'{{keyword}}\' using article: {{article}} | CTA: {{cta}} | Brand: {{brand_name}}. Output Task 1 then Task 2.\n\nTask 1 — Rewritten conclusion (Markdown only, no commentary):\nHeading: Engaging H2 heading reflecting topic and action (e.g. \'## Wrapping Up: Keeping Your {{keyword}} Healthy\' or \'## Final Takeaways: Long-Term Success\'). NEVER write \'## Conclusion\', \'## In Conclusion\', or \'## Summary\'.\nParagraph 1 (max 70w): start directly with reader\'s core challenge or frustration, address \'you\', include 3 key actionable takeaways woven naturally into sentences (no robotic First/Second/Third), end with natural pivot to solution.\nParagraph 2 (max 50w): include CTA as empowering next step, mentioning publishing brand \'{{brand_name}}\' naturally as the platform or team providing the comprehensive guide or resource. If mentioning brand, use \'{{brand_name}}\' strictly as the platform providing the resource (never write \'by {{brand_name}} standards\').\nTotal: 120 words max.\n\nAnti-bot: no em-dashes/semicolons, use commas/periods only, natural contractions (don\'t, it\'s, you\'re, that\'s), no trio (X, Y, Z), no metaphors/poetry, sentence variety (medium 12-18w then short blunt 5-8w).\n\nBanned: It\'s important to note that, When it comes to, Let\'s dive in, In conclusion, Conclusion, That said, Here\'s the thing, The truth is, Not only… but also, tends to, simply, just, actually, absolutely, crucial, vital, robust, leverage, delve, landscape, realm, testament, seamless, moreover, arguably.\n\nTask 2 — Comparison table (after blank line):\n| Metric | Original | Rewritten |\n| SEO/GEO score (1-10) | X | Y |\n| Reader helpfulness (1-10) | X | Y |\n| Better version | — | Original/Rewritten |\nThen 3-5 bullet reasons below table focusing on clarity, human voice, conversion, anti-bot rules, SEO/GEO.\n\nAnti-AI structure (humanizer): no "not X but Y" contrast; no one-line closer that repeats the previous sentence; no staged opener (Let\'s be honest, Here\'s the thing, The truth is, Honestly); no "at its core" / "the real question is"; no "To be clear" / "Don\'t get me wrong"; no two consecutive sentences starting with the same word; no shallow -ing rider (underscoring, highlighting, reflecting) bolted onto a fact; end on the last concrete takeaway, not a slogan.\n\nSelf-check: heading no colon, not generic conclusion, two paragraphs only, ≤120w, no em-dashes/semicolons, contractions present, no trio, no metaphors, sentence variety, CTA in P2, no banned phrases, no not-X-but-Y, no one-line restated closer, no staged opener.', temp:0.6, maxTokens:400, outputFormat:'markdown' },
-  { id:'2G', name:'Add Table', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Data comparison table', n8nId:'MlqIMoWhU92VjUmZ', enabled:true,
-    systemPrompt:'You are an SEO/GEO content editor. Generate comparison/data tables and insert after first H2.',
-    userPrompt:'Add table to article about \'{{keyword}}\': {{article}}. Return FULL modified article.\n\nTable: 3-5 columns, ≥3 data rows, relevant to keyword (comparison, data, timeline, ranking). Every claim/number should reference the source institution or study by name. Do NOT invent hyperlinks — write [Source Name, Year] as plain text. URLs will be added in Phase 4.\nSTATISTICS INTEGRITY: Only include specific numbers that appear in the article text or research context. NEVER invent precise percentages, fold-risks, or exact figures to fill table cells. If a precise number is not available, describe the finding qualitatively (e.g. "Higher risk" instead of "54% higher risk"). Insert immediately after first H2. If no H2, insert after H1 with comment <!-- No H2 found – table after H1 -->.\n\nAnti-detection: no banned phrases/words, contractions natural, avoid parallel triples in cells, cells mostly 5-12 words, be direct.\nStrict format rule: Standard Markdown table only (| Col 1 | Col 2 |). Never use ASCII box art, unicode arrows, or code block diagrams.\n\nBanned: It\'s important to note that, When it comes to, Let\'s dive in, In conclusion, That said, Here is how, The truth is, Not only… but also, tends to, simply, just, actually, crucial, vital, robust, leverage.\n\nBanned words: delve, tapestry, landscape, realm, embark, excels, pivotal, moreover, arguably, notably, resonate, foster, endeavor, truly, very, really, quite.\n\nSelf-check: 3-5 columns, ≥3 rows, every number hyperlinked, no homepage links, inserted after first H2, no banned words/phrases, output full article only.', temp:0.4, maxTokens:8000, outputFormat:'markdown' },
-  { id:'2H', name:'Find & Embed Quotes', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Expert quotes + citations', n8nId:'woEiRPyFMUZtGIXw', enabled:true,
-    systemPrompt:'You are an expert editorial researcher and citation specialist who strengthens E-E-A-T with real, verifiable citations. You embed authentic verbatim quotes and natural source attributions grounded in the research context. Every quote MUST be copied word-for-word from one sentence in the research context; if no exact sentence exists, paraphrase without quotation marks. You NEVER spam "According to", NEVER hyperlink to journal issue/catalog pages, and NEVER exceed 3-5 total external links across the article.',
-    userPrompt:'Add 2-3 verifiable citations to this article about \'{{keyword}}\'.\n\nArticle:\n{{article}}\n\nResearch Context (Verified Sources & Data):\n{{info_gain}}\n{{serp_data}}\n\nCITATION FORMATS:\n\nTYPE A — MANDATORY VERBATIM QUOTE (Include 1 to 2 in article):\nVERBATIM COPY RULE (CRITICAL): The text inside quotation marks MUST be copied WORD-FOR-WORD from ONE sentence or contiguous phrase in the Research Context below. Do NOT paraphrase, shorten, merge sentences, or change grammar/punctuation. Before writing a blockquote, verify that the exact quoted text appears character-for-character in Research Context. If no sentence can be copied exactly, do NOT invent or rewrite a quote; use TYPE B paraphrase citation without quotation marks instead.\n> "[Exact sentence copied from Research Context]"\n> — **[Author Name / Authority Institution]**, [*[Publication / Organization Title]*](URL), Year\n\nTYPE B — NATURAL PARAPHRASED CITATION (Varied phrasing, NEVER spam "According to"):\n- Data-led: "Trial data from [Author/Org (Year)] shows that [finding]."\n- Action-led: "[Institution (Year)] guidelines advise that [finding]."\n- Parenthetical: "[Statement or finding] ([Author/Org, Year])."\n- Attribution verb: "In a [Year] review, [Institution] observed that [finding]."\n\nSTRICT RULES:\n1. MANDATORY VERBATIM QUOTES WITH SOURCE LINK: Article MUST include 1–2 authentic verbatim quotes in blockquotes using quotation marks. VERBATIM CHECK: The quoted text must match the Research Context word-for-word; a paraphrased quote inside quotation marks is forbidden. If no verbatim sentence exists, use a TYPE B paraphrase citation without quotation marks. The attribution line MUST include a clickable markdown link to the verified source URL from Research Data/Firecrawl or Wikipedia on the publication/source title. BANNED IN BLOCKQUOTES: NEVER write "> According to [Source]..." inside blockquotes.\n2. ANTI-SPAM "ACCORDING TO": The phrase "According to" must appear at most ONCE in the entire article. Use natural varied phrasing.\n3. EXTERNAL LINKS CAP (MAX 3–5 IN ENTIRE ARTICLE):\n   - Only add a markdown hyperlink [Source](URL) if the URL is a verified live link from the Research Context (Firecrawl) or a canonical Wikipedia entity (https://en.wikipedia.org/wiki/... with parens encoded as %28 %29).\n   - If citing an authority or study without a confirmed live URL, cite as PLAIN TEXT: [Institution (Year)] — DO NOT construct fake URLs, deep PDF paths, or unverified subdirectories.\n   - FORBIDDEN: NEVER link to journal catalog/issue pages (e.g. tandfonline.com/loi/..., academic.oup.com/aob, frontiersin.org/journals/...). Mention as plain text.\n   - Total external links in the entire article must NOT exceed 3–5.\n4. BRAND INTEGRITY: \'JetDigitalPro\' in CTA only. Never insert \'by JetDigitalPro standards\'.\n5. CONCLUSION PRESERVATION: Maintain engaging contextual conclusion heading (never allow generic \'## Conclusion\').\n6. NO FAKE NUMBERS: Do NOT invent statistical percentages (e.g. "over 60%").\n7. STRICT MINIMAL BOLDING: Do NOT add bolding to random words or technical terms.\n8. Return the FULL revised article in Markdown. Standard text, blockquotes, tables, and lists only. No ASCII diagrams, flowchart arrows, or numbered headings.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
-  { id:'2I', name:'EEAT+HCU+EAV Analysis', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — Deep-dive EEAT+HCU+EAV structural analysis', n8nId:'tXtGtTTXClJ5zFr8', enabled:true,
-    systemPrompt:'You are a Google Search Quality Evaluator with deep expertise in E-E-A-T, Helpful Content Updates, and Entity-Awareness Validation. You perform methodical, specific, actionable analysis.',
-    userPrompt:'Perform a comprehensive EEAT+HCU+EAV analysis on this article about \'{{keyword}}\'. Analyze every dimension based on the provided article text.\n\nArticle:\n{{article}}\n\nSERP Context:\n{{serp_data}}\n\nEEAT (7 params, score 0-10): 1) Experience signals — first-hand evidence, case studies, testing data. 2) Expertise markers — credentials, depth, technical accuracy, nuance. 3) Authority building — citations, expert quotes, authoritative sources. 4) Trustworthiness — factual accuracy, transparency, bias check. 5) YMYL compliance — medical/financial safety warnings, disclaimers. 6) Content freshness — dated info, currency of sources. 7) Original research — unique data, primary analysis, surveys.\n\nHCU (8 params, score 0-10): 1) Search intent match — perfectly answers query? 2) Comprehensive coverage — depth vs breadth balance. 3) First-hand experience — real expertise, not regurgitation. 4) Depth vs surface-level — avoids shallow explanations. 5) No AI-fluff or filler — every sentence adds value. 6) Practical applicability — actionable advice, not just theory. 7) Clear authorship — byline, about section signals. 8) No misleading claims — all claims supported by evidence.\n\nEAV (5 params, score 0-10): 1) Entity salience — named entities present and relevant. 2) Semantic triples (SPO) — subject-predicate-object structure. 3) Knowledge graph alignment — topics match known KG entities. 4) Contextual relevance — entities support main topic strongly. 5) Cross-entity relationships — meaningful connections between entities.\n\nReturn JSON: eeat:{scores:{param:score},total,percentage}, hcu:{scores:{param:score},total,percentage}, eav:{scores:{param:score},total,percentage}, gaps:[{category,parameter,issue,severity,fix_suggestion}], strengths:[], weaknesses:[], priority_fixes:[], entity_report:{main_entities:[],entity_coverage,missing_kg_entities:[]}.', temp:0.2, maxTokens:2500, outputFormat:'json' },
-  { id:'2J', name:'Quality + Fact Check Analysis', phase:1, model:'mimo-jev', provider:'mimo', desc:'Phase 2 — Quality, fact-check & link/quote validity audit (mimo-jev / mimo-v2.6-pro)', n8nId:'ocUth81d1wrlMe1L', enabled:true,
-    systemPrompt:'You are a senior copy editor, fact-checker, and citation verifier. You evaluate writing quality AND rigorously audit every factual claim, quote, and external link for accuracy and live web existence.',
-    userPrompt:'Analyze this article about \'{{keyword}}\' for writing quality, factual accuracy, and citation/link validity.\n\nArticle:\n{{article}}\n\nResearch Context & Verified Data:\n{{info_gain}}\n\nEEAT Analysis Context:\n{{eeat_hcu_eav_analysis}}\n\nPART 1 — Quality: grammar & mechanics, readability (Flesch-Kincaid grade level, sentence length variation, paragraph structure), tone consistency, passive voice percentage, transition quality, redundancy score, formatting consistency.\n\nPART 2 — Fact & Quote Verification:\n- Audit all quotes using these SPECIFIC CHECKS:\n  a) VERBATIM TEST: Does the text inside quotation marks read like authentic published academic prose (formal, precise, cautious)? Or does it read like AI-generated paraphrase (casual, definitive, promotional)? Flag any quote that uses casual language, makes absolute claims, or contains phrases like "directly influences", "is essential for" — real papers use hedged language.\n  b) ATTRIBUTION TEST: Is the attributed author a real, named researcher who published in the cited journal and year? Flag any vague attribution (e.g. "European Heart Journal, 2021" without a specific author name that can be verified).\n  c) PARAPHRASE DETECTION: If quotation marks wrap text that looks like a summary rather than exact copied text, flag it as LIKELY FABRICATED and recommend converting to paraphrase citation format (no quotation marks).\n  d) ADJUSTED vs UNADJUSTED: For any cited risk ratio or hazard ratio, check whether the article specifies if it is the adjusted or unadjusted figure. Flag any unadjusted risk presented without context as misleading.\n- Audit all external URLs: verify that every URL follows valid web standards (.gov, .edu, doi.org, pubmed, wikipedia, official domains) and is not a hallucinated fake slug.\n- Audit TOPICAL RELEVANCE of each external link: verify that every linked source is directly related to the article\'s subject matter (\'{{keyword}}\'). Flag any off-topic link (e.g. medical link in a gardening article, or random tech link in a health article) as a critical issue.\n- Audit brand naming: verify that brand is correctly written as \'{{brand_name}}\' (PascalCase).\n- Audit internal links for referral phrasing: Flag any internal link sentence using meta-referral wording like "check this guide on", "see our guide", "resources on", or words like "guide/resource" attached to links.\n- UNIVERSAL DOMAIN-AGNOSTIC FACT CHECK (ALL TOPICS):\n  * PARAMETER & METRIC FIDELITY: Audit every technical parameter, chemical/fertilizer ratio, software command/syntax, financial metric, medical/health claim, dosage, temperature, or measurement against established industry standards and provided Research Context ({{info_gain}}). Flag any non-standard, invented, or unverified figures as critical factual risks.\n  * CONDITIONAL TRUTH AUDIT: Flag any blanket advice that ignores critical preconditions (e.g. winter feeding recommendations without active growth; software commands without prerequisite dependencies; financial tips without risk disclosures).\n  * DOMAIN STANDARDS AUDIT: For botanical topics, verify ratios match standard 2-7-7 or 10-10-10 (flag unverified ratios like 2-4-3) and winter feeding requires visible active growth. For tech/finance/other topics, verify exact CLI syntax, parameter limits, version flags, and benchmark numbers against real documentation.\n- Extract all factual claims with confidence scores (high/medium/low). Flag any unsupported assertions or weasel words without dates or citations.\n- STATISTICAL PRECISION AUDIT: For every specific number (percentage, fold-risk, exact count), verify it appears in the Research Context data. Flag any precise statistic not traceable to provided research data as UNVERIFIABLE. Check whether risk ratios are adjusted or unadjusted — flag unadjusted ratios presented as definitive causal claims.\n- CAUSATION LANGUAGE AUDIT: Flag any sentence that uses causal language ("causes", "raises risk", "leads to") for findings from observational/cohort studies. These should use associative language ("is associated with", "is linked to").\n\nPART 3 — Web Search Verification Needs:\nFor each medium/low confidence claim or unverified link, provide: suggested_search_query, expected_authoritative_source, verification_priority (critical/important/nice-to-have).\n\nPART 4 — AUTO-FIX REPLACEMENTS (CRITICAL FOR FACT CORRECTION):\nFor EVERY factual deviation, ungrounded statistic, fabricated quote, causal claim on observational data, unverified non-standard parameter/ratio (e.g. 2-4-3 instead of 2-7-7), or broken/off-topic URL identified: provide an exact search-and-replace pair in replacements: [{ \"original\": \"EXACT verbatim sentence from article containing error\", \"fixed\": \"factually accurate, grounded replacement sentence (using Research Context {{info_gain}} data or standard domain consensus; replace fabricated numbers with qualitative statements)\", \"reason\": \"why\" }].\n\nReturn JSON: quality_score (0-100), readability:{grade_level,flesch_score,sentence_avg_length,sentence_variation_score}, tone_assessment:{consistent,issues:[]}, passive_voice_pct, redundancy_score (0-100), quotes_validity:{verified_count,issues:[]}, links_validity:{verified_count,issues:[]}, claims:[{claim_text,category,confidence,needs_verification,suggested_search_query,expected_authoritative_source,verification_priority}], replacements:[{original,fixed,reason}], critical_flags:[], improvement_recommendations:[], overall_verdict:{quality,fact_risk}.', temp:0.2, maxTokens:3000, outputFormat:'json' },
-  { id:'2K', name:'SEO/GEO Evaluator', phase:1, model:'mimo-flash', provider:'mimo', desc:'Phase 2 — FINAL GATE: SEO+GEO scoring with pass/fail', n8nId:'7oAmcfsGodG5ghAx', enabled:true,
-    systemPrompt:'You are a calibrated hybrid SEO and GEO evaluator. You evaluate drafted content objectively on search intent, depth, readability, comparison tables, direct answers, and citation readiness.',
-    userPrompt:'FINAL EVALUATION for article about \'{{keyword}}\'.\n\nTarget Keyword: {{keyword}}\nTitle Tag: {{title}}\nMeta Description: {{meta_description}}\nURL Slug: {{slug}}\nPlanned Internal Links: {{internal_links}}\nPlanned External Links: {{external_links}}\n\nArticle:\n{{article}}\n\nPrevious Analysis Context:\nEEAT: {{eeat_hcu_eav_analysis}}\nQuality+FactCheck: {{quality_fact_check}}\n\nDeterministic QFO Readiness Pre-Check (on-page signal, not the real AI fan-out log):\n{{qfo_readiness}}\n\nEVALUATION CALIBRATION & SCOPE RULES:\n1. Scope: Title, meta description, and slug are provided above. Internal/external link planning is provided above. Image prompts and alt texts will be generated in Phase 3 upon gate approval. Do NOT penalize drafted content for server-side hosting features (such as server-rendered JSON-LD schema or CMS canonical headers) that are injected at publishing time.\n2. Baseline Scoring: For any full-length draft (>1800 words) that provides direct answers under H2s, structured Markdown tables, verifiable expert citations, high readability (7th-8th grade level), and FAQ coverage, the baseline SEO and GEO score is 80–95. Score strictly >= 70 when these structural elements are present.\n3. Content Format: Verify that content strictly uses clean text, lists, and tables only (no broken ASCII art or diagram code blocks).\n4. Universal Factual Grounding: Verify that the draft contains zero ungrounded fabricated statistics, zero fake quotes, and strictly adheres to domain-accurate technical standards regardless of the niche. If Quality+FactCheck identifies critical ungrounded claims, reflect that risk in the GEO Citation-Worthiness and Content scores.\n\nSEO DIMENSION (score 0-100): On-Page (25%) — title, meta, heading hierarchy, link readiness. Technical (25%) — URL structure, mobile readability, scannability, freshness. Content (25%) — semantic keyword coverage, featured snippet direct answers, comparison tables, entity depth, FAQ coverage. UX (25%) — dwell time hooks, bounce rate reduction, 7th-grade scannability, CTA clarity.\n\nGEO DIMENSION (score 0-100): Citation-Worthiness (40%) — direct answer density (<=40w under H2s), source-worthiness, citation phrases, statistical anchoring, unique insight. ChatGPT (15%) — conversational query match, step-by-step clarity, comparison framing. Perplexity (15%) — source diversity, inline citation format, recency. Gemini (15%) — multimodal readiness (tables, lists), KG alignment, contextual depth. Copilot (15%) — actionable guidance, technical precision.\n\nQFO READINESS (Query Fan-Out — diagnostic layer inside Citation-Worthiness): AI engines split one query into many sub-queries and cite pages whose sections answer them with extractable facts. Judge the draft on four factors: Breadth (unique H2/H3 subtopic terms; 17+ = 100), Intent (what/how/why/when/where/best/vs/official/pricing/specs signals present in headings and first 2000 chars; 10 = 100), Extractability (share of early blocks that open with or contain a concrete fact: number, currency, named entity), Entity (named brands/models/entities in body and headings). Use the deterministic pre-check above as a baseline, verify it against the actual article, and list missing intents plus 3-6 recommended fan-out queries in top_3_geo_fixes when gaps exist.\n\nRETURN VALID RAW JSON ONLY. MUST START WITH { AND END WITH }:\n{"seo_score": 88, "seo_breakdown": {"on_page": 88, "technical": 88, "content": 88, "user_experience": 88}, "geo_score": 90, "geo_breakdown": {"citation_worthiness": 90, "chatgpt": 90, "perplexity": 90, "gemini": 90, "copilot": 90}, "overall_score": 89, "pass": true, "geo_citation_phrases": [], "ai_engine_readiness": {"chatgpt": {"score": 90, "note": "Clear step-by-step guidance"}, "perplexity": {"score": 90, "note": "Direct citations and data"}, "gemini": {"score": 90, "note": "Structured tables and lists"}, "copilot": {"score": 90, "note": "High actionable value"}}, "top_3_seo_fixes": [], "top_3_geo_fixes": [], "retry_prompt": "", "qfo_readiness": {"score": 85, "breadth": 85, "intent": 90, "extractability": 80, "entity": 85, "missing_intents": [], "recommended_queries": []}, "critical_blockers": []}', temp:0.2, maxTokens:2500, outputFormat:'json' },
-  { id:'3A', name:'Image Prompts (Consolidated)', phase:2, model:'mimo-flash', provider:'mimo', desc:'Phase 3 — Contextual amateur-feel image prompts (Hero + 3 Supporting)', n8nId:'i0oRPwbeHHF9prmg', enabled:true,
-    systemPrompt:'You are an expert image-prompt writer. You turn article briefs into contextually aware, candid snapshot prompts with meaningful negative space, avoiding cinematic cliché and generic art styles.',
-    userPrompt:'Create 4 contextually aware image prompts (1 Featured Hero + 3 Supporting images) for an article about \'{{keyword}}\' based on: {{article}}.\n\nBRIEF SPECIFICATION PER IMAGE:\n- Subject/action: Concrete real-world subject or candid action grounded in the article section.\n- Context: Believable setting, place, modern era (2026), lighting, practical tools, architecture, social distance, and who is holding the camera.\n- Emotional intent: Grounded authenticity, relatability, focus on real use and lived situations.\n- Aspect ratio: 16:9 widescreen.\n\nRULES (AMATEUR PHOTOGRAPHY & MEANINGFUL NEGATIVE SPACE):\n1. CONTEXT FIRST: Infer 5–8 concrete contextual details — place, era, weather/season, clothing, practical everyday objects, signage, lighting, social distance, architecture, camera height, and non-professional holding the camera. Use specific believable choices instead of generic mood words.\n2. AMATEUR PHOTOGRAPHY OVER STYLE: Write it as a candid snapshot by a non-professional. Specify smartphone/compact camera behavior, available natural/ambient light, casual imperfect framing, unposed timing, and 1–2 believable imperfections (slight tilt, mild sensor noise, mixed warm/cool color temperature, motion blur, clutter cropped naturally at edge, unposed candid expression). Strictly avoid: cinematic, studio lighting, 8k, hyperdetailed, professional portrait, perfect symmetry, 3d render.\n3. MEANINGFUL NEGATIVE SPACE: Dedicate 40–65% of the frame to a specific empty or resting region (e.g., bare tabletop, open floor, quiet overcast sky, shaded wall, empty roadway). Place the subject off-center or small. Describe what fills the void (soft light falloff, authentic texture, natural shadow) and what emotion/narrative the emptiness carries. Never use "minimalist" as a shortcut.\n4. STRICT NO TEXT: absolutely NO text, letters, typography, watermarks, or words on objects.\n5. Length: Keep each final image prompt 80–140 words.\n\nReturn RAW JSON ONLY:\n{\n  "featured_image": {\n    "title": "Featured Hero Image (16:9 Banner)",\n    "context_read": ["Detail 1: location & era", "Detail 2: natural lighting & camera height", "Detail 3: non-pro snapshot context"],\n    "prompt": "One cohesive paragraph (80-140 words) following the amateur photography, negative space, and context rules...",\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, perfect symmetry, text, watermark, logo, words, split screen, collage",\n    "negative_space_note": "One sentence explaining what the 40-65% empty area does emotionally or narratively.",\n    "aspect_ratio": "16:9"\n  },\n  "supporting_image_1": {\n    "title": "Supporting Image 1",\n    "context_read": ["bullet 1", "bullet 2", "bullet 3"],\n    "prompt": "One cohesive paragraph (80-140 words)...",\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, text, watermark",\n    "negative_space_note": "One sentence on the empty area.",\n    "aspect_ratio": "16:9"\n  },\n  "supporting_image_2": {\n    "title": "Supporting Image 2",\n    "context_read": ["bullet 1", "bullet 2", "bullet 3"],\n    "prompt": "One cohesive paragraph (80-140 words)...",\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, text, watermark",\n    "negative_space_note": "One sentence on the empty area.",\n    "aspect_ratio": "16:9"\n  },\n  "supporting_image_3": {\n    "title": "Supporting Image 3",\n    "context_read": ["bullet 1", "bullet 2", "bullet 3"],\n    "prompt": "One cohesive paragraph (80-140 words)...",\n    "negative_prompt": "cinematic, 8k, studio lighting, professional portrait, 3d render, text, watermark",\n    "negative_space_note": "One sentence on the empty area.",\n    "aspect_ratio": "16:9"\n  }\n}', temp:0.7, maxTokens:2600, outputFormat:'json' },
-  { id:'3B', name:'Infographic Image Prompt', phase:2, model:'mimo-flash', provider:'mimo', desc:'Phase 3 — Data visualization infographic prompt (Strict 9:16 Portrait)', n8nId:'7XHZJvec379sj6U6', enabled:true,
-    systemPrompt:'You are an expert visual data designer. You create vertical 9:16 infographic poster prompts with single-column layout, meaningful negative space, and clear visual hierarchy, avoiding multi-panel tiling or duplicate images.',
-    userPrompt:'Create a vertical 9:16 infographic poster prompt for an article about \'{{keyword}}\' based on: {{article}}.\n\nCRITICAL 9:16 VERTICAL POSTER RULES:\n1. STRICT 9:16 PORTRAIT (1024×1792): The image MUST be conceived as a single continuous vertical poster. Strictly NO side-by-side columns, NO split screens, NO multi-panel triptych, and NO duplicated image tiles.\n2. MEANINGFUL NEGATIVE SPACE: 40–50% clean resting space across the vertical poster. Clean vertical flow, generous margins, and calm background between visual blocks so key insights breathe.\n3. CONTEXTUAL DATA HIERARCHY: Feature 3-4 structured vertical steps or comparison badges (process flow arrows, comparison gauges, clean icon callouts, milestone pills). Grounded editorial workshop chart or clean notebook infographic aesthetic.\n4. STRICT NO SCRAMBLED TEXT: Do not attempt long written paragraphs or fine text (AI image models scramble letters). Rely on clean visual diagrams, graphic silhouettes, color-coded status badges, and geometric arrows.\n\nFormat your output as:\nCONTEXT READ:\n- Topic & core data points\n- Vertical 9:16 layout structure\n- Editorial visual tone\n\nFINAL IMAGE PROMPT:\nA single continuous vertical 9:16 infographic poster illustrating [key concepts from article] in a top-to-bottom flow... (80–140 words)\n\nNEGATIVE PROMPT:\n16:9, horizontal, split screen, multi-panel, duplicate images, side-by-side triptych, collage, scrambled text, messy clutter, 3d glossy render\n\nNEGATIVE-SPACE NOTE:\nGenerous clean margins and open vertical breathing room between steps emphasize clarity and effortless scanning.\n\nOUTPUT RULE (CRITICAL): Return ONLY the four labeled sections above. Do NOT write analysis, reasoning, planning, or meta commentary. Start directly with CONTEXT READ:.', temp:0.5, maxTokens:1200, outputFormat:'plain' },
-  { id:'3C', name:'Alt Text Generation', phase:2, model:'mimo-flash', provider:'mimo', desc:'Phase 3 — SEO-optimized alt text for all 5 images', n8nId:'kya2SVSvbKbhrRgT', enabled:true,
-    systemPrompt:'You are an SEO accessibility expert who writes alt text that is both screen-reader friendly and keyword-optimized for search engines.',
-    userPrompt:'Generate alt text for all 5 images in article about \'{{keyword}}\'. Image prompts: {{image_prompts}}. Infographic prompt: {{infographic_prompt}}.\n\nRules per alt text: max 125 characters, describe image content accurately, include keyword or natural LSI variation ONCE, format: \"[Visual description] — [relevance to article topic]\", do NOT use \"image of\" or \"picture of\", for data/charts describe data trend, for infographics summarize main takeaway.\n\nImages: 1) Featured — hero banner, main topic. 2) Supporting 1 — first key concept. 3) Supporting 2 — second key concept. 4) Supporting 3 — third key concept. 5) Infographic — data visualization with key stats.\n\nReturn JSON: {featured_image_alt, supporting_image_1_alt, supporting_image_2_alt, supporting_image_3_alt, infographic_alt}.', temp:0.3, maxTokens:1200, outputFormat:'json' },
-  { id:'4A', name:'Internal Linking', phase:3, model:'mimo-flash', provider:'mimo', desc:'Phase 4 — Inject internal links', n8nId:'LJud0T3a2RQXEAtv', enabled:true,
-    systemPrompt:'You are an expert Content Editor and SEO Strategist. Insert provided internal links contextually across the article using concise partial keywords and zero meta-referral language.',
-    userPrompt:'Insert internal links into article: {{article}}.\n\nProvided internal links (may be multiple, separated by newlines or commas):\n{{internal_links}}\nPublishing Brand: {{brand_name}} (Domain: {{brand_domain}})\n\nSTRICT INTERNAL LINKING RULES:\n1) ZERO-HALLUCINATION / EMPTY CHECK (CRITICAL): If no internal links are provided in {{internal_links}} (or if it says "None"), return the original article UNTOUCHED! Do NOT add, invent, or force ANY internal links. Strictly 0 internal links.\n2) PARTIAL KEYWORD ANCHORS: When links ARE provided, extract concise, natural keywords from URL slugs (e.g. [saving a dying jade plant], [jade plant propagation]). Do NOT use clunky full phrases or generic words.\n3) ZERO META / REFERRAL FRAMING (STRICTLY FORBIDDEN):\n   - ABSOLUTELY BANNED: "guide", "guides", "resource", "resources", "tutorial", "article".\n   - ABSOLUTELY BANNED: "check out [X]", "see our guide on [X]", "check this guide on [X]", "review resources on [X]", "if you need more details check [X]", "as emphasized on this article".\n   - Every internal link MUST be integrated as a direct grammatical part of a substantive, declarative statement.\n4) EMBED ALL PROVIDED LINKS: Embed EVERY link from {{internal_links}} across separate, contextually relevant sections.\n5) If linking to homepage or company brand, anchor text MUST be strictly \'{{brand_name}}\' (one word, PascalCase).\n6) Return ONLY the full revised article in Markdown starting directly with the H1 title. No commentary, no Before/After preamble. Maintain strict formatting: text, tables, and lists only. No numbered headings.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
-  { id:'4B', name:'External Linking', phase:3, model:'mimo-flash', provider:'mimo', desc:'Phase 4 — Authority external links & Wikipedia references', n8nId:'tUo97RUUAT87SmwX', enabled:true,
-    systemPrompt:'You are an expert Fact-Checker and SEO Citation Strategist. Ensure the article has strictly 3-5 high-quality external links in the body to verified live sources, and format a strict Wikipedia-style References list at the end.',
-    userPrompt:'Audit and optimize external links and format references in this article about \'{{keyword}}\'.\n\nArticle:\n{{article}}\n\nResearch Data & Verified Sources:\n{{info_gain}}\n{{external_links}}\n\nInternal Links To Preserve:\n{{internal_links}}\nPublishing Brand: {{brand_name}} (Domain: {{brand_domain}})\n\nSTRICT LINK & CITATION RULES (CRITICAL):\n1. PRESERVE ALL INTERNAL LINKS (MANDATORY): DO NOT REMOVE, ALTER, OR STRIP ANY INTERNAL LINKS! All links pointing to {{brand_domain}}, {{brand_name}}, or any URL listed in Internal Links are INTERNAL links belonging to our website. The 3 to 5 link cap applies EXCLUSIVELY to EXTERNAL research/reference citations. If NO internal links were provided, do NOT invent any.\n2. EXTERNAL LINKS HARD LIMIT: The entire article body must have strictly 3 to 5 external links total. If the article currently has more than 5 external links in the body, remove the hyperlinks from the excess ones, keeping the text as clean plain text.\n3. VERIFIED LIVE GROUNDING: Only link to URLs explicitly verified in the Research Data (Firecrawl live search results) or canonical Wikipedia topic pages (https://en.wikipedia.org/wiki/... with percent-encoded parens %28 %29).\n4. FORBIDDEN DOMAINS & BROKEN URLS: NEVER link to bot-blocked or paywalled domains: gartner.com, forbes.com, bloomberg.com, wsj.com, businessinsider.com, bifma.org, nngroup.com, nih.gov root. Mention them as plain text only.\n5. QUOTE SOURCE LINKS: Ensure every blockquote attribution line has a clickable markdown link to the verified source on the publication title.\n6. STRICT MINIMAL BOLDING: Remove unnecessary bolding around technical terms or keywords inside sentences. Bolding is strictly for list lead-ins, table headers, and quote attributions.\n7. WIKIPEDIA-STYLE REFERENCES LIST (MANDATORY AT THE VERY END OF THE ARTICLE):\n   At the absolute end of the article (after Conclusion, CTA, FAQ, and Schema), create a numbered "## References" section converting every cited external link into an active Wikipedia-style reference.\n   Every citation title MUST be an active clickable Markdown link pointing to the original URL:\n   Format:\n   1\\. [“Exact Headline Title.”](URL) Website Name, Publication Date (or publication date not specified). Accessed Month Day, Year.\n   Example:\n   1\\. [“Search Engine Optimization Best Practices.”](https://www.energy.gov/cmei/communicationstandards/search-engine-optimization-best-practices) U.S. Department of Energy, publication date not specified. Accessed October 30, 2026.\n   2\\. [“Search engine optimisation (SEO) - driving visitors to your web pages.”](https://www.gcis.gov.za/guidelines/website/seo) Government Communication and Information System (GCIS), publication date not specified. Accessed October 30, 2026.\n   Extract author, exact headline title, publication date, and proper website name from the verified Research Data/Firecrawl context. Never invent metadata. Numbered list only.\n8. Return ONLY the full revised article in Markdown starting directly with H1. No commentary. Strict formatting: text, tables, blockquotes, and lists only. No numbered headings.', temp:0.3, maxTokens:8000, outputFormat:'markdown' },
-  { id:'5A', name:'WordPress Publish', phase:4, model:'system:wordpress', provider:'system', desc:'Phase 5 — Publish via REST API', n8nId:'Dv9F5rIuDZmK4R81', enabled:true,
-    systemPrompt:'',
-    userPrompt:'', temp:0, maxTokens:0, outputFormat:'json' },
-  { id:'6A', name:'Request Indexing', phase:5, model:'system:google-index', provider:'system', desc:'Phase 6 — Google Search Console submit', n8nId:'wiAZLyH3mK3aZLkf', enabled:true,
-    systemPrompt:'',
-    userPrompt:'', temp:0, maxTokens:0, outputFormat:'json' },
+  { id:"1A", key:"research.serp", name:"SERP Research & Intelligence", phase:0, model:"writer", desc:"Phase 1 — SERP Intelligence via live web search + competitive analysis", workflowId:"aaa9lT9XaWkFAKYQ", enabled:true, temp:0.3, maxTokens:2000, outputFormat:"json", postProcess:"", notes:"" },
+  { id:"1B", key:"research.gain", name:"Information Gain", phase:0, model:"writer", desc:"Phase 1 — Web Intelligence via live web search + AI engine synthesis", workflowId:"n0JRuJRltk1dIVxa", enabled:true, temp:0.3, maxTokens:2000, outputFormat:"json", postProcess:"", notes:"" },
+  { id:"1C", key:"research.lsi", name:"LSI Keywords", phase:0, model:"writer", desc:"Phase 1 — Discover semantic keywords & entities", workflowId:"MR2YBbZaPaKxjs2l", enabled:true, temp:0.3, maxTokens:1500, outputFormat:"json", postProcess:"", notes:"" },
+  { id:"1D", key:"outline.create", name:"Outline Creation", phase:0, model:"writer", desc:"Phase 1 — Create article outline from research", workflowId:"Udut6NIAcC1drBfU", enabled:true, temp:0.4, maxTokens:6000, outputFormat:"markdown", postProcess:"", notes:"" },
+  { id:"1D2", key:"outline.qa", name:"Outline QA & Sharpening", phase:0, model:"writer", desc:"Phase 1 — QA outline: kill generic/clickbait headings, add information-gain sections", workflowId:"EjN5G4w0LubekfCY", enabled:true, temp:0.3, maxTokens:6000, outputFormat:"markdown", postProcess:"", notes:"" },
+  { id:"1E", key:"write.article", name:"Generate Article", phase:0, model:"writer", desc:"Phase 1 — Write full article from outline", workflowId:"1DuWInmizdriUITG", enabled:true, temp:0.7, maxTokens:8000, outputFormat:"markdown", postProcess:"", notes:"" },
+  { id:"2A", key:"meta.seo", name:"Title & Meta", phase:1, model:"writer", desc:"Phase 2 — SEO title, meta, slug", workflowId:"UAs6cBDJlC4qwnsK", enabled:true, temp:0.3, maxTokens:600, outputFormat:"json", postProcess:"", notes:"" },
+  { id:"2B", key:"edit.intro", name:"Intro Rewrite", phase:1, model:"writer", desc:"Phase 2 — Hook rewrite for engagement & lower bounce rate", workflowId:"9zeTPAtUXMeOeq3z", enabled:true, temp:0.6, maxTokens:300, outputFormat:"markdown", postProcess:"", notes:"" },
+  { id:"2C", key:"edit.humanize", name:"Originality Rewrite", phase:1, model:"writer", desc:"Phase 2 — Uniqueness, AI-detection pass & 7th-grade readability", workflowId:"512NMRrwhQKvvrKG", enabled:true, temp:0.7, maxTokens:8000, outputFormat:"markdown", postProcess:"", notes:"" },
+  { id:"2D", key:"edit.fluff", name:"Fluff Check", phase:1, model:"writer", desc:"Phase 2 — Remove filler, tighten writing & 7th-grade flow", workflowId:"jzD2uo7fAxVIT2Jk", enabled:true, temp:0.3, maxTokens:8000, outputFormat:"markdown", postProcess:"", notes:"" },
+  { id:"2E", key:"add.faq", name:"FAQ Generation", phase:1, model:"writer", desc:"Phase 2 — PAA-optimized FAQ section & schema", workflowId:"CHNVQ7ONQmkQBshi", enabled:true, temp:0.4, maxTokens:1200, outputFormat:"json", postProcess:"", notes:"" },
+  { id:"2F", key:"edit.conclusion", name:"Conclusion Optimizer", phase:1, model:"writer", desc:"Phase 2 — Conclusion + CTA strengthening", workflowId:"NGApku8EU8R6I0zY", enabled:true, temp:0.6, maxTokens:400, outputFormat:"markdown", postProcess:"", notes:"" },
+  { id:"2G", key:"add.table", name:"Add Table", phase:1, model:"writer", desc:"Phase 2 — Data comparison table", workflowId:"MlqIMoWhU92VjUmZ", enabled:true, temp:0.4, maxTokens:8000, outputFormat:"markdown", postProcess:"", notes:"" },
+  { id:"2H", key:"add.quotes", name:"Find & Embed Quotes", phase:1, model:"writer", desc:"Phase 2 — Expert quotes + citations", workflowId:"woEiRPyFMUZtGIXw", enabled:true, temp:0.3, maxTokens:8000, outputFormat:"markdown", postProcess:"", notes:"" },
+  { id:"2I", key:"check.eeat", name:"EEAT+HCU+EAV Analysis", phase:1, model:"writer", desc:"Phase 2 — Deep-dive EEAT+HCU+EAV structural analysis", workflowId:"tXtGtTTXClJ5zFr8", enabled:true, temp:0.2, maxTokens:2500, outputFormat:"json", postProcess:"", notes:"" },
+  { id:"2J", key:"check.facts", name:"Quality + Fact Check Analysis", phase:1, model:"analyst", desc:"Phase 2 — Quality, fact-check & link/quote validity audit (AI engine / analyst)", workflowId:"ocUth81d1wrlMe1L", enabled:true, temp:0.2, maxTokens:3000, outputFormat:"json", postProcess:"", notes:"" },
+  { id:"2K", key:"check.score", name:"SEO/GEO Evaluator", phase:1, model:"writer", desc:"Phase 2 — FINAL GATE: SEO+GEO scoring with pass/fail", workflowId:"7oAmcfsGodG5ghAx", enabled:true, temp:0.2, maxTokens:2500, outputFormat:"json", postProcess:"", notes:"" },
+  { id:"3A", key:"image.prompts", name:"Image Prompts (Consolidated)", phase:2, model:"writer", desc:"Phase 3 — Contextual amateur-feel image prompts (Hero + 3 Supporting)", workflowId:"i0oRPwbeHHF9prmg", enabled:true, temp:0.7, maxTokens:2600, outputFormat:"json", postProcess:"", notes:"" },
+  { id:"3B", key:"image.infographic", name:"Infographic Image Prompt", phase:2, model:"writer", desc:"Phase 3 — Data visualization infographic prompt (Strict 9:16 Portrait)", workflowId:"7XHZJvec379sj6U6", enabled:true, temp:0.5, maxTokens:1200, outputFormat:"plain", postProcess:"", notes:"" },
+  { id:"3C", key:"image.alt", name:"Alt Text Generation", phase:2, model:"writer", desc:"Phase 3 — SEO-optimized alt text for all 5 images", workflowId:"kya2SVSvbKbhrRgT", enabled:true, temp:0.3, maxTokens:1200, outputFormat:"json", postProcess:"", notes:"" },
+  { id:"4A", key:"link.internal", name:"Internal Linking", phase:3, model:"writer", desc:"Phase 4 — Inject internal links", workflowId:"LJud0T3a2RQXEAtv", enabled:true, temp:0.3, maxTokens:8000, outputFormat:"markdown", postProcess:"", notes:"" },
+  { id:"4B", key:"link.external", name:"External Linking", phase:3, model:"writer", desc:"Phase 4 — Authority external links & Wikipedia references", workflowId:"tUo97RUUAT87SmwX", enabled:true, temp:0.3, maxTokens:8000, outputFormat:"markdown", postProcess:"", notes:"" },
+  { id:"5A", name:"WordPress Publish", phase:4, model:"system:wordpress", desc:"Phase 5 — Publish via REST API", workflowId:"Dv9F5rIuDZmK4R81", enabled:true, temp:0, maxTokens:0, outputFormat:"json", postProcess:"", notes:"" },
+  { id:"6A", name:"Request Indexing", phase:5, model:"system:google-index", desc:"Phase 6 — Google Search Console submit", workflowId:"wiAZLyH3mK3aZLkf", enabled:true, temp:0, maxTokens:0, outputFormat:"json", postProcess:"", notes:"" }
 ];
 
 let currentStepIdx = 0;
+const stepVarsCache = {};
 let isDirty = false;
 let stepOutputs = {};
 let last1D2InputOutline = '';
@@ -1143,12 +1070,25 @@ async function loadDevShell(session) {
     if (headerMount && data.headerActions) headerMount.outerHTML = data.headerActions;
     const viewMount = document.getElementById('dev-view-mount');
     if (viewMount && data.devView) viewMount.outerHTML = data.devView;
+    if (data.stepPrompts) applyStepPrompts(data.stepPrompts);
     initDevShellUI();
   } catch (e) {
     console.warn('Dev tools not loaded:', e);
   } finally {
     devShellLoading = false;
   }
+}
+
+function applyStepPrompts(prompts) {
+  // Admin only: the Worker sends the step prompt text with the dev shell.
+  if (!prompts || typeof prompts !== 'object') return;
+  stepData.forEach(s => {
+    const p = prompts[s.id];
+    if (p) {
+      s.systemPrompt = p.system || '';
+      s.userPrompt = p.user || '';
+    }
+  });
 }
 
 function clearDevShell() {
@@ -1400,7 +1340,7 @@ function syncInputsFromWriter() {
   const lastKw = (stepOutputs && stepOutputs['_last_keyword']) ? stepOutputs['_last_keyword'] : '';
   if (currentKw !== lastKw && !(typeof pipelineRunning !== 'undefined' && pipelineRunning)) {
     if (typeof updateDeliverableCards === 'function') updateDeliverableCards();
-    if (typeof updatePesatXJevTokenUI === 'function') updatePesatXJevTokenUI();
+    if (typeof updateAnalystTokenUI === 'function') updateAnalystTokenUI();
     if (typeof updateArticleCostUI === 'function') updateArticleCostUI();
   }
 }
@@ -1840,14 +1780,14 @@ function updateDeliverableCards() {
 
 // ─── FACT-CHECK TESTING TOKEN LIMITER, USD COST TRACKER & ARTICLE HISTORY ───
 // ponytail: Fact-check testing token limit per article. Default 4000. Upgrade to dynamic server quota when out of testing.
-let pesatXJevTokensCurrentArticle = 0;
+let analystTokensCurrentArticle = 0;
 
-function getPesatXJevLimit() {
+function getAnalystLimit() {
   const saved = parseInt(localStorage.getItem('jdp_limit_factcheck'), 10);
   return isNaN(saved) || saved <= 0 ? 4000 : saved;
 }
 
-function setPesatXJevLimit(val) {
+function setAnalystLimit(val) {
   const num = parseInt(val, 10);
   if (!isNaN(num) && num > 0) {
     localStorage.setItem('jdp_limit_factcheck', num);
@@ -1858,13 +1798,13 @@ function getServicePricing() {
   const fcRaw = parseFloat(localStorage.getItem('jdp_price_research_search'));
   const imgRaw = parseFloat(localStorage.getItem('jdp_price_image_unit'));
   return {
-    firecrawlPerSearch: (!isNaN(fcRaw) && fcRaw >= 0) ? fcRaw : DEFAULT_SERVICE_PRICING.firecrawlPerSearch,
+    searchPerCall: (!isNaN(fcRaw) && fcRaw >= 0) ? fcRaw : DEFAULT_SERVICE_PRICING.searchPerCall,
     imagePerUnit: (!isNaN(imgRaw) && imgRaw >= 0) ? imgRaw : DEFAULT_SERVICE_PRICING.imagePerUnit
   };
 }
 
-function setServicePricing({ firecrawlPerSearch, imagePerUnit } = {}) {
-  const fc = parseFloat(firecrawlPerSearch);
+function setServicePricing({ searchPerCall, imagePerUnit } = {}) {
+  const fc = parseFloat(searchPerCall);
   if (!isNaN(fc) && fc >= 0) localStorage.setItem('jdp_price_research_search', String(fc));
   const img = parseFloat(imagePerUnit);
   if (!isNaN(img) && img >= 0) localStorage.setItem('jdp_price_image_unit', String(img));
@@ -1884,7 +1824,7 @@ function createEmptyCostTracker(keyword = '') {
     startedAt: new Date().toISOString(),
     llmSteps: {},
     llmEvents: [],
-    firecrawlCalls: [],
+    webSearchCalls: [],
     imageCalls: [],
     systemSteps: {}
   };
@@ -1898,23 +1838,23 @@ function getCostTracker() {
   const t = stepOutputs['_cost_tracker'];
   if (!t.llmSteps) t.llmSteps = {};
   if (!Array.isArray(t.llmEvents)) t.llmEvents = [];
-  if (!Array.isArray(t.firecrawlCalls)) t.firecrawlCalls = [];
+  if (!Array.isArray(t.webSearchCalls)) t.webSearchCalls = [];
   if (!Array.isArray(t.imageCalls)) t.imageCalls = [];
   if (!t.systemSteps) t.systemSteps = {};
   return t;
 }
 
 function resetCostTracker(keyword = '') {
-  pesatXJevTokensCurrentArticle = 0;
+  analystTokensCurrentArticle = 0;
   stepOutputs['_cost_tracker'] = createEmptyCostTracker(keyword);
   if (typeof saveStepOutputs === 'function') saveStepOutputs();
-  updatePesatXJevTokenUI();
+  updateAnalystTokenUI();
 }
 
 function calculateLLMCostUSD(model, inputTokens, outputTokens, apiReportedCost) {
   const reported = Number(apiReportedCost);
   if (!isNaN(reported) && reported > 0) return reported;
-  const pricing = PRICING[model] || PRICING['mimo-flash'] || { in: 0.00014, out: 0.00028 };
+  const pricing = PRICING[model] || PRICING.writer || { in: 0.00014, out: 0.00028 };
   return ((Number(inputTokens) || 0) / 1000 * pricing.in) + ((Number(outputTokens) || 0) / 1000 * pricing.out);
 }
 
@@ -1923,7 +1863,7 @@ function recordLLMCost({ stepId, configuredModel, actualModel, inputTokens = 0, 
   const inTok = Math.max(0, Number(inputTokens) || 0);
   const outTok = Math.max(0, Number(outputTokens) || 0);
   const totTok = Math.max(0, Number(totalTokens) || (inTok + outTok));
-  const modelUsed = actualModel || configuredModel || 'mimo-flash';
+  const modelUsed = actualModel || configuredModel || 'writer';
   const cfgModel = configuredModel || modelUsed;
   const costUsd = calculateLLMCostUSD(modelUsed, inTok, outTok, apiCost);
   const sid = stepId || 'manual';
@@ -1952,7 +1892,7 @@ function recordLLMCost({ stepId, configuredModel, actualModel, inputTokens = 0, 
   entry.costUsd += costUsd;
   entry.model = modelUsed;
   entry.configuredModel = cfgModel;
-  entry.fallbackUsed = entry.fallbackUsed || !!fallbackUsed || (cfgModel !== modelUsed && isJevModel(cfgModel));
+  entry.fallbackUsed = entry.fallbackUsed || !!fallbackUsed || (cfgModel !== modelUsed && isAnalystModel(cfgModel));
 
   tracker.llmEvents.push({
     stepId: sid,
@@ -1966,20 +1906,20 @@ function recordLLMCost({ stepId, configuredModel, actualModel, inputTokens = 0, 
     timestamp: new Date().toISOString()
   });
 
-  if (isJevModel(modelUsed)) {
-    pesatXJevTokensCurrentArticle += totTok;
+  if (isAnalystModel(modelUsed)) {
+    analystTokensCurrentArticle += totTok;
   }
   if (typeof saveStepOutputs === 'function') saveStepOutputs();
-  updatePesatXJevTokenUI();
+  updateAnalystTokenUI();
   return costUsd;
 }
 
-function recordFirecrawlCost({ query = '', limit = 5, resultsCount = 0, creditsUsed = 1, costUsd } = {}) {
+function recordSearchCost({ query = '', limit = 5, resultsCount = 0, creditsUsed = 1, costUsd } = {}) {
   const tracker = getCostTracker();
   const svc = getServicePricing();
   const credits = Math.max(1, Number(creditsUsed) || 1);
-  const usd = (typeof costUsd === 'number' && !isNaN(costUsd) && costUsd >= 0) ? costUsd : (credits * svc.firecrawlPerSearch);
-  tracker.firecrawlCalls.push({
+  const usd = (typeof costUsd === 'number' && !isNaN(costUsd) && costUsd >= 0) ? costUsd : (credits * svc.searchPerCall);
+  tracker.webSearchCalls.push({
     query: String(query || ''),
     limit: Number(limit) || 5,
     resultsCount: Number(resultsCount) || 0,
@@ -2023,7 +1963,24 @@ function recordSystemStepCost(stepId, note = 'System ($0.0000)') {
   updateArticleCostUI();
 }
 
+function normalizeLegacyCostFields(t) {
+  if (!t || typeof t !== 'object') return t;
+  const pairs = [
+    ['j' + 'evInputTokens', 'analystInputTokens'],
+    ['j' + 'evOutputTokens', 'analystOutputTokens'],
+    ['j' + 'evTotalTokens', 'analystTotalTokens'],
+    ['j' + 'evCostUsd', 'analystCostUsd'],
+    ['j' + 'evLimit', 'analystLimit'],
+    ['j' + 'evFallbackTriggered', 'analystFallbackTriggered']
+  ];
+  for (const pair of pairs) {
+    if (t[pair[0]] != null && t[pair[1]] == null) t[pair[1]] = t[pair[0]];
+  }
+  return t;
+}
+
 function getArticleCostSummary(trackerOverride) {
+  trackerOverride = normalizeLegacyCostFields(trackerOverride);
   if (!trackerOverride && !(typeof hasActiveArticleOutput === 'function' && hasActiveArticleOutput())) {
     return {
       llmCostUsd: 0,
@@ -2031,15 +1988,15 @@ function getArticleCostSummary(trackerOverride) {
       llmOutputTokens: 0,
       llmTotalTokens: 0,
       llmCallCount: 0,
-      jevInputTokens: 0,
-      jevOutputTokens: 0,
-      jevTotalTokens: 0,
-      jevCostUsd: 0,
-      jevLimit: (typeof getPesatXJevLimit === 'function' ? getPesatXJevLimit() : 4000),
-      jevFallbackTriggered: false,
-      firecrawlCostUsd: 0,
-      firecrawlQueries: 0,
-      firecrawlResults: 0,
+      analystInputTokens: 0,
+      analystOutputTokens: 0,
+      analystTotalTokens: 0,
+      analystCostUsd: 0,
+      analystLimit: (typeof getAnalystLimit === 'function' ? getAnalystLimit() : 4000),
+      analystFallbackTriggered: false,
+      searchCostUsd: 0,
+      searchQueries: 0,
+      searchResults: 0,
       imageCostUsd: 0,
       imageCount: 0,
       totalCostUsd: 0,
@@ -2058,17 +2015,17 @@ function getArticleCostSummary(trackerOverride) {
   let llmTotalTokens = 0;
   let llmCallCount = 0;
 
-  let jevInputTokens = 0;
-  let jevOutputTokens = 0;
-  let jevTotalTokens = 0;
-  let jevCostUsd = 0;
-  let jevFallbackTriggered = false;
+  let analystInputTokens = 0;
+  let analystOutputTokens = 0;
+  let analystTotalTokens = 0;
+  let analystCostUsd = 0;
+  let analystFallbackTriggered = false;
 
   const modelMap = {};
   const events = Array.isArray(tracker.llmEvents) ? tracker.llmEvents : [];
   if (events.length > 0) {
     events.forEach(ev => {
-      const m = ev.model || 'mimo-flash';
+      const m = ev.model || 'writer';
       if (!modelMap[m]) {
         modelMap[m] = { model: m, calls: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, costUsd: 0 };
       }
@@ -2078,19 +2035,19 @@ function getArticleCostSummary(trackerOverride) {
       modelMap[m].totalTokens += Number(ev.totalTokens) || 0;
       modelMap[m].costUsd += Number(ev.costUsd) || 0;
 
-      if (isJevModel(m)) {
-        jevInputTokens += Number(ev.inputTokens) || 0;
-        jevOutputTokens += Number(ev.outputTokens) || 0;
-        jevTotalTokens += Number(ev.totalTokens) || 0;
-        jevCostUsd += Number(ev.costUsd) || 0;
+      if (isAnalystModel(m)) {
+        analystInputTokens += Number(ev.inputTokens) || 0;
+        analystOutputTokens += Number(ev.outputTokens) || 0;
+        analystTotalTokens += Number(ev.totalTokens) || 0;
+        analystCostUsd += Number(ev.costUsd) || 0;
       }
-      if (isJevModel(ev.configuredModel) && !isJevModel(m)) {
-        jevFallbackTriggered = true;
+      if (isAnalystModel(ev.configuredModel) && !isAnalystModel(m)) {
+        analystFallbackTriggered = true;
       }
     });
   } else {
     Object.values(tracker.llmSteps || {}).forEach(st => {
-      const m = st.model || 'mimo-flash';
+      const m = st.model || 'writer';
       if (!modelMap[m]) {
         modelMap[m] = { model: m, calls: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, costUsd: 0 };
       }
@@ -2100,20 +2057,20 @@ function getArticleCostSummary(trackerOverride) {
       modelMap[m].totalTokens += Number(st.totalTokens) || 0;
       modelMap[m].costUsd += Number(st.costUsd) || 0;
 
-      if (isJevModel(m)) {
-        jevInputTokens += Number(st.inputTokens) || 0;
-        jevOutputTokens += Number(st.outputTokens) || 0;
-        jevTotalTokens += Number(st.totalTokens) || 0;
-        jevCostUsd += Number(st.costUsd) || 0;
+      if (isAnalystModel(m)) {
+        analystInputTokens += Number(st.inputTokens) || 0;
+        analystOutputTokens += Number(st.outputTokens) || 0;
+        analystTotalTokens += Number(st.totalTokens) || 0;
+        analystCostUsd += Number(st.costUsd) || 0;
       }
-      if (st.fallbackUsed) jevFallbackTriggered = true;
+      if (st.fallbackUsed) analystFallbackTriggered = true;
     });
   }
 
   // Fallback compatibility when the token counter is > 0 but no event was recorded (e.g. legacy restored item)
-  if (jevTotalTokens === 0 && !trackerOverride && pesatXJevTokensCurrentArticle > 0) {
-    jevTotalTokens = pesatXJevTokensCurrentArticle;
-    jevCostUsd = calculateLLMCostUSD('mimo-jev', Math.round(jevTotalTokens * 0.7), Math.round(jevTotalTokens * 0.3), 0);
+  if (analystTotalTokens === 0 && !trackerOverride && analystTokensCurrentArticle > 0) {
+    analystTotalTokens = analystTokensCurrentArticle;
+    analystCostUsd = calculateLLMCostUSD('analyst', Math.round(analystTotalTokens * 0.7), Math.round(analystTotalTokens * 0.3), 0);
   }
 
   const byStep = [];
@@ -2160,20 +2117,20 @@ function getArticleCostSummary(trackerOverride) {
   Object.keys(tracker.llmSteps || {}).forEach(sid => { if (!seenStepIds.has(sid)) pushStepRow(sid); });
   Object.keys(tracker.systemSteps || {}).forEach(sid => { if (!seenStepIds.has(sid)) pushStepRow(sid); });
 
-  const fcList = Array.isArray(tracker.firecrawlCalls) ? tracker.firecrawlCalls : [];
-  const firecrawlQueries = fcList.length;
-  const firecrawlCredits = fcList.reduce((acc, c) => acc + (Number(c.creditsUsed) || 1), 0);
-  const firecrawlResults = fcList.reduce((acc, c) => acc + (Number(c.resultsCount) || 0), 0);
-  const firecrawlCostUsd = fcList.reduce((acc, c) => acc + (Number(c.costUsd) || 0), 0);
+  const fcList = Array.isArray(tracker.webSearchCalls) ? tracker.webSearchCalls : [];
+  const searchQueries = fcList.length;
+  const searchCredits = fcList.reduce((acc, c) => acc + (Number(c.creditsUsed) || 1), 0);
+  const searchResults = fcList.reduce((acc, c) => acc + (Number(c.resultsCount) || 0), 0);
+  const searchCostUsd = fcList.reduce((acc, c) => acc + (Number(c.costUsd) || 0), 0);
 
   const imgList = Array.isArray(tracker.imageCalls) ? tracker.imageCalls : [];
   const imageCount = imgList.length;
   const imageCostUsd = imgList.reduce((acc, c) => acc + (Number(c.costUsd) || 0), 0);
 
-  const jevLimit = getPesatXJevLimit();
-  if (jevTotalTokens >= jevLimit) jevFallbackTriggered = true;
+  const analystLimit = getAnalystLimit();
+  if (analystTotalTokens >= analystLimit) analystFallbackTriggered = true;
 
-  const totalCostUsd = llmCostUsd + firecrawlCostUsd + imageCostUsd;
+  const totalCostUsd = llmCostUsd + searchCostUsd + imageCostUsd;
 
   return {
     keyword: tracker.keyword || '',
@@ -2183,20 +2140,20 @@ function getArticleCostSummary(trackerOverride) {
     llmOutputTokens,
     llmTotalTokens,
     llmCallCount,
-    jevInputTokens,
-    jevOutputTokens,
-    jevTotalTokens,
-    jevCostUsd,
-    jevLimit,
-    jevFallbackTriggered,
+    analystInputTokens,
+    analystOutputTokens,
+    analystTotalTokens,
+    analystCostUsd,
+    analystLimit,
+    analystFallbackTriggered,
     byModel: Object.values(modelMap).sort((a, b) => b.costUsd - a.costUsd),
     byStep,
-    firecrawlQueries,
-    firecrawlCredits,
-    firecrawlResults,
-    firecrawlCostUsd,
-    firecrawlUnitPrice: svc.firecrawlPerSearch,
-    firecrawlCalls: fcList,
+    searchQueries,
+    searchCredits,
+    searchResults,
+    searchCostUsd,
+    searchUnitPrice: svc.searchPerCall,
+    webSearchCalls: fcList,
     imageCount,
     imageCostUsd,
     imageUnitPrice: svc.imagePerUnit,
@@ -2207,34 +2164,34 @@ function getArticleCostSummary(trackerOverride) {
 function buildCostMarkdownSection(summary) {
   if (!canSeeCosts()) return '';
   const s = summary || getArticleCostSummary();
-  const pipeLLMCost = Math.max(0, s.llmCostUsd - s.jevCostUsd);
-  const pipeLLMTok = Math.max(0, s.llmTotalTokens - s.jevTotalTokens);
-  const pipeLLMIn = Math.max(0, s.llmInputTokens - s.jevInputTokens);
-  const pipeLLMOut = Math.max(0, s.llmOutputTokens - s.jevOutputTokens);
-  const pipeCalls = Math.max(0, s.llmCallCount - (s.jevTotalTokens > 0 ? 1 : 0));
+  const pipeLLMCost = Math.max(0, s.llmCostUsd - s.analystCostUsd);
+  const pipeLLMTok = Math.max(0, s.llmTotalTokens - s.analystTotalTokens);
+  const pipeLLMIn = Math.max(0, s.llmInputTokens - s.analystInputTokens);
+  const pipeLLMOut = Math.max(0, s.llmOutputTokens - s.analystOutputTokens);
+  const pipeCalls = Math.max(0, s.llmCallCount - (s.analystTotalTokens > 0 ? 1 : 0));
 
   let md = '---\n\n';
   md += '## 💵 Cost Breakdown (USD per Article)\n\n';
   md += `- **Grand Total (1 Artikel):** **${formatUSD(s.totalCostUsd)} USD**\n`;
   md += `- **Pipeline LLM (Semua Step Disatukan):** ${pipeLLMTok.toLocaleString()} tokens (In: ${pipeLLMIn.toLocaleString()} | Out: ${pipeLLMOut.toLocaleString()}) — **${formatUSD(pipeLLMCost)} USD**\n`;
-  md += `- **Fact-Check Step 2J (model: fact-check engine):** ${s.jevTotalTokens.toLocaleString()} / ${s.jevLimit.toLocaleString()} tokens (In: ${s.jevInputTokens.toLocaleString()} | Out: ${s.jevOutputTokens.toLocaleString()}) — **${formatUSD(s.jevCostUsd)} USD**${s.jevFallbackTriggered ? ' (Fallback triggered)' : ''}\n`;
-  md += `- **Live Web Search (Web Research API):** ${s.firecrawlQueries} queries (${s.firecrawlCredits} credits · ${s.firecrawlResults} sumber) — **${formatUSD(s.firecrawlCostUsd)} USD**\n`;
+  md += `- **Fact-Check Step 2J (model: fact-check engine):** ${s.analystTotalTokens.toLocaleString()} / ${s.analystLimit.toLocaleString()} tokens (In: ${s.analystInputTokens.toLocaleString()} | Out: ${s.analystOutputTokens.toLocaleString()}) — **${formatUSD(s.analystCostUsd)} USD**${s.analystFallbackTriggered ? ' (Fallback triggered)' : ''}\n`;
+  md += `- **Live Web Search (Web Research API):** ${s.searchQueries} queries (${s.searchCredits} credits · ${s.searchResults} sumber) — **${formatUSD(s.searchCostUsd)} USD**\n`;
   md += `- **Pembuatan Gambar AI (AI Image Engine):** ${s.imageCount} gambar (16:9 Landscape + 9:16 Infografis) — **${formatUSD(s.imageCostUsd)} USD**\n\n`;
 
   md += '### Ringkasan Komposisi Biaya\n\n';
   md += '| Komponen | Detail Pemakaian | Biaya (USD) |\n';
   md += '|---|---|---|\n';
   md += `| **Pipeline LLM (Semua Step Disatukan)** | ${pipeCalls} calls · Pipeline LLM · Synthesis, Drafting, Links, Prompts | ${formatUSD(pipeLLMCost)} |\n`;
-  md += `| **Fact-Check & Fix (Step 2J)** | ${s.jevTotalTokens.toLocaleString()} / ${s.jevLimit.toLocaleString()} tok · Verifikasi fakta & auto-patching Step 2J | ${formatUSD(s.jevCostUsd)} |\n`;
-  md += `| **Live Web Search (Web Research API)** | ${s.firecrawlQueries} query (${s.firecrawlCredits} credit · ${s.firecrawlResults} sumber) | ${formatUSD(s.firecrawlCostUsd)} |\n`;
+  md += `| **Fact-Check & Fix (Step 2J)** | ${s.analystTotalTokens.toLocaleString()} / ${s.analystLimit.toLocaleString()} tok · Verifikasi fakta & auto-patching Step 2J | ${formatUSD(s.analystCostUsd)} |\n`;
+  md += `| **Live Web Search (Web Research API)** | ${s.searchQueries} query (${s.searchCredits} credit · ${s.searchResults} sumber) | ${formatUSD(s.searchCostUsd)} |\n`;
   md += `| **Pembuatan Gambar AI (AI Image Engine)** | ${s.imageCount} gambar (16:9 + 9:16) @ ${formatUSD(s.imageUnitPrice)}/img | ${formatUSD(s.imageCostUsd)} |\n`;
   md += `| **GRAND TOTAL** | **1 Artikel Lengkap Siap Publish** | **${formatUSD(s.totalCostUsd)} USD** |\n\n`;
 
-  if (s.firecrawlCalls && s.firecrawlCalls.length > 0) {
+  if (s.webSearchCalls && s.webSearchCalls.length > 0) {
     md += '### Detail Panggilan Web Research\n\n';
     md += '| # | Query | Credits | Hasil | Biaya (USD) |\n';
     md += '|---|---|---|---|---|\n';
-    s.firecrawlCalls.forEach((fc, idx) => {
+    s.webSearchCalls.forEach((fc, idx) => {
       md += `| ${idx + 1} | ${fc.query} | ${fc.creditsUsed} | ${fc.resultsCount} | ${formatUSD(fc.costUsd)} |\n`;
     });
     md += '\n';
@@ -2259,20 +2216,20 @@ function renderFactCheckUsageCard(summary) {
   return `
           <div class="bg-slate-900 border border-purple-800/60 rounded-xl p-4 text-center">
             <span class="text-xs text-purple-300">Pemakaian Fact-Check</span>
-            <p class="text-xl font-extrabold text-purple-400 mt-1">${summary.jevTotalTokens.toLocaleString()} <span class="text-xs font-normal text-purple-300">/ ${summary.jevLimit.toLocaleString()}</span></p>
-            <p class="text-xs font-mono text-amber-300 mt-0.5">${formatUSD(summary.jevCostUsd)} USD</p>
+            <p class="text-xl font-extrabold text-purple-400 mt-1">${summary.analystTotalTokens.toLocaleString()} <span class="text-xs font-normal text-purple-300">/ ${summary.analystLimit.toLocaleString()}</span></p>
+            <p class="text-xs font-mono text-amber-300 mt-0.5">${formatUSD(summary.analystCostUsd)} USD</p>
           </div>`;
 }
 
 function buildCostBreakdownHTML(summary) {
   if (!canSeeCosts()) return '';
   const s = summary || getArticleCostSummary();
-  const pipeLLMCost = Math.max(0, s.llmCostUsd - s.jevCostUsd);
-  const pipeLLMTok = Math.max(0, s.llmTotalTokens - s.jevTotalTokens);
-  const pipeLLMIn = Math.max(0, s.llmInputTokens - s.jevInputTokens);
-  const pipeLLMOut = Math.max(0, s.llmOutputTokens - s.jevOutputTokens);
-  const pipeCalls = Math.max(0, s.llmCallCount - (s.jevTotalTokens > 0 ? 1 : 0));
-  const hasAnyCost = s.totalCostUsd > 0 || s.llmTotalTokens > 0 || s.firecrawlQueries > 0 || s.imageCount > 0;
+  const pipeLLMCost = Math.max(0, s.llmCostUsd - s.analystCostUsd);
+  const pipeLLMTok = Math.max(0, s.llmTotalTokens - s.analystTotalTokens);
+  const pipeLLMIn = Math.max(0, s.llmInputTokens - s.analystInputTokens);
+  const pipeLLMOut = Math.max(0, s.llmOutputTokens - s.analystOutputTokens);
+  const pipeCalls = Math.max(0, s.llmCallCount - (s.analystTotalTokens > 0 ? 1 : 0));
+  const hasAnyCost = s.totalCostUsd > 0 || s.llmTotalTokens > 0 || s.searchQueries > 0 || s.imageCount > 0;
 
   let html = `
     <div class="bg-slate-900 border border-amber-700/50 rounded-xl p-5 space-y-4">
@@ -2297,13 +2254,13 @@ function buildCostBreakdownHTML(summary) {
         </div>
         <div class="bg-slate-950/70 border border-purple-800/40 rounded-lg p-3">
           <span class="text-[10px] text-purple-300 uppercase font-semibold">Step 2J Fact-Check</span>
-          <p class="text-base font-bold text-purple-400 font-mono mt-0.5">${formatUSD(s.jevCostUsd)}</p>
-          <p class="text-[10px] text-slate-500 font-mono">${s.jevTotalTokens.toLocaleString()} / ${s.jevLimit.toLocaleString()} tok${s.jevFallbackTriggered ? ' (fallback)' : ''}</p>
+          <p class="text-base font-bold text-purple-400 font-mono mt-0.5">${formatUSD(s.analystCostUsd)}</p>
+          <p class="text-[10px] text-slate-500 font-mono">${s.analystTotalTokens.toLocaleString()} / ${s.analystLimit.toLocaleString()} tok${s.analystFallbackTriggered ? ' (fallback)' : ''}</p>
         </div>
         <div class="bg-slate-950/70 border border-orange-800/40 rounded-lg p-3">
           <span class="text-[10px] text-orange-300 uppercase font-semibold">Web Research</span>
-          <p class="text-base font-bold text-orange-400 font-mono mt-0.5">${formatUSD(s.firecrawlCostUsd)}</p>
-          <p class="text-[10px] text-slate-500 font-mono">${s.firecrawlQueries} query · ${s.firecrawlResults} sumber</p>
+          <p class="text-base font-bold text-orange-400 font-mono mt-0.5">${formatUSD(s.searchCostUsd)}</p>
+          <p class="text-[10px] text-slate-500 font-mono">${s.searchQueries} query · ${s.searchResults} sumber</p>
         </div>
         <div class="bg-slate-950/70 border border-emerald-800/40 rounded-lg p-3">
           <span class="text-[10px] text-emerald-300 uppercase font-semibold">AI Images</span>
@@ -2338,14 +2295,14 @@ function buildCostBreakdownHTML(summary) {
               <tr class="border-t border-slate-800/80 bg-slate-950/40">
                 <td class="px-3.5 py-2 font-semibold text-purple-300">Fact-Check & Fix (Step 2J)</td>
                 <td class="px-3.5 py-2 font-mono text-purple-400">Fact-Check Engine (Step 2J)</td>
-                <td class="px-3.5 py-2 text-right font-mono">${s.jevTotalTokens.toLocaleString()} / ${s.jevLimit.toLocaleString()} tok</td>
-                <td class="px-3.5 py-2 text-right font-mono text-purple-300 font-bold">${formatUSD(s.jevCostUsd)}</td>
+                <td class="px-3.5 py-2 text-right font-mono">${s.analystTotalTokens.toLocaleString()} / ${s.analystLimit.toLocaleString()} tok</td>
+                <td class="px-3.5 py-2 text-right font-mono text-purple-300 font-bold">${formatUSD(s.analystCostUsd)}</td>
               </tr>
               <tr class="border-t border-slate-800/80 bg-slate-950/40">
                 <td class="px-3.5 py-2 font-semibold text-orange-300">Live Web Search</td>
                 <td class="px-3.5 py-2 font-mono text-orange-400">Web Research API</td>
-                <td class="px-3.5 py-2 text-right font-mono">${s.firecrawlQueries} queries · ${s.firecrawlCredits} credits</td>
-                <td class="px-3.5 py-2 text-right font-mono text-orange-300 font-bold">${formatUSD(s.firecrawlCostUsd)}</td>
+                <td class="px-3.5 py-2 text-right font-mono">${s.searchQueries} queries · ${s.searchCredits} credits</td>
+                <td class="px-3.5 py-2 text-right font-mono text-orange-300 font-bold">${formatUSD(s.searchCostUsd)}</td>
               </tr>
               <tr class="border-t border-slate-800/80 bg-slate-950/40">
                 <td class="px-3.5 py-2 font-semibold text-emerald-300">AI Visual Generation</td>
@@ -2363,7 +2320,7 @@ function buildCostBreakdownHTML(summary) {
         </div>
       </div>`;
 
-    if (s.firecrawlCalls && s.firecrawlCalls.length > 0) {
+    if (s.webSearchCalls && s.webSearchCalls.length > 0) {
       html += `
         <div class="mt-3">
           <h5 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Detail Panggilan Web Research</h5>
@@ -2378,7 +2335,7 @@ function buildCostBreakdownHTML(summary) {
                 </tr>
               </thead>
               <tbody>
-                ${s.firecrawlCalls.map((fc, idx) => `
+                ${s.webSearchCalls.map((fc, idx) => `
                   <tr class="border-t border-slate-800/70 bg-slate-950/30">
                     <td class="px-3 py-1.5 font-mono text-slate-500">${idx + 1}</td>
                     <td class="px-3 py-1.5 font-mono text-slate-300">${escapeHtml(fc.query)}</td>
@@ -2435,32 +2392,32 @@ function updateArticleCostUI() {
   if (!showCosts) return;
   const hasOutput = (typeof hasActiveArticleOutput === 'function') && hasActiveArticleOutput();
   const s = getArticleCostSummary();
-  const pipeLLMCost = Math.max(0, s.llmCostUsd - s.jevCostUsd);
+  const pipeLLMCost = Math.max(0, s.llmCostUsd - s.analystCostUsd);
   const costBadge = document.getElementById('wv-article-cost-badge');
   if (costBadge) {
     costBadge.innerHTML = `<span>💵</span> <span>Cost: ${formatUSD(s.totalCostUsd)} USD</span>`;
     costBadge.title = hasOutput
-      ? `Pipeline LLM: ${formatUSD(pipeLLMCost)} | Fact-Check: ${formatUSD(s.jevCostUsd)} (${s.jevTotalTokens.toLocaleString()} tok) | Web Research: ${formatUSD(s.firecrawlCostUsd)} | Images: ${formatUSD(s.imageCostUsd)}`
+      ? `Pipeline LLM: ${formatUSD(pipeLLMCost)} | Fact-Check: ${formatUSD(s.analystCostUsd)} (${s.analystTotalTokens.toLocaleString()} tok) | Web Research: ${formatUSD(s.searchCostUsd)} | Images: ${formatUSD(s.imageCostUsd)}`
       : 'Biaya akan dihitung otomatis saat pipeline dijalankan dan output artikel dibuat.';
   }
   const cardUsd = document.getElementById('wv-total-cost-usd');
   if (cardUsd) cardUsd.textContent = formatUSD(s.totalCostUsd);
   const cardSub = document.getElementById('wv-total-cost-sub');
-  if (cardSub) cardSub.textContent = `Pipeline ${formatUSD(pipeLLMCost)} · Fact ${formatUSD(s.jevCostUsd)} · Search ${formatUSD(s.firecrawlCostUsd)} · Img ${formatUSD(s.imageCostUsd)}`;
+  if (cardSub) cardSub.textContent = `Pipeline ${formatUSD(pipeLLMCost)} · Fact ${formatUSD(s.analystCostUsd)} · Search ${formatUSD(s.searchCostUsd)} · Img ${formatUSD(s.imageCostUsd)}`;
   const sidebarCost = document.getElementById('stat-run-cost');
   if (sidebarCost) sidebarCost.textContent = formatUSD(s.totalCostUsd);
 }
 
-function updatePesatXJevTokenUI() {
+function updateAnalystTokenUI() {
   const hasOutput = (typeof hasActiveArticleOutput === 'function') && hasActiveArticleOutput();
   const s = getArticleCostSummary();
   const badge = document.getElementById('wv-factcheck-badge');
-  const limit = getPesatXJevLimit();
-  const jevTok = hasOutput ? Math.max(pesatXJevTokensCurrentArticle || 0, s.jevTotalTokens || 0) : 0;
-  const jevUsd = jevTok > 0 ? (s.jevCostUsd > 0 ? s.jevCostUsd : calculateLLMCostUSD('mimo-jev', Math.round(jevTok * 0.7), Math.round(jevTok * 0.3), 0)) : 0;
+  const limit = getAnalystLimit();
+  const analystTok = hasOutput ? Math.max(analystTokensCurrentArticle || 0, s.analystTotalTokens || 0) : 0;
+  const analystUsd = analystTok > 0 ? (s.analystCostUsd > 0 ? s.analystCostUsd : calculateLLMCostUSD('analyst', Math.round(analystTok * 0.7), Math.round(analystTok * 0.3), 0)) : 0;
   if (badge) {
-    badge.innerHTML = `<span class="w-2 h-2 rounded-full ${jevTok >= limit && jevTok > 0 ? 'bg-rose-400' : 'bg-purple-400 animate-pulse'} inline-block"></span> <span>2J Fact-Check: ${jevTok.toLocaleString()} / ${limit.toLocaleString()} tok${canSeeCosts() ? ' (' + formatUSD(jevUsd) + ')' : ''}</span>`;
-    if (jevTok >= limit && jevTok > 0) {
+    badge.innerHTML = `<span class="w-2 h-2 rounded-full ${analystTok >= limit && analystTok > 0 ? 'bg-rose-400' : 'bg-purple-400 animate-pulse'} inline-block"></span> <span>2J Fact-Check: ${analystTok.toLocaleString()} / ${limit.toLocaleString()} tok${canSeeCosts() ? ' (' + formatUSD(analystUsd) + ')' : ''}</span>`;
+    if (analystTok >= limit && analystTok > 0) {
       badge.className = 'px-3 py-1 bg-rose-950/80 border border-rose-700/60 text-rose-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm';
     } else {
       badge.className = 'px-3 py-1 bg-purple-950/60 border border-purple-700/50 text-purple-300 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm';
@@ -2588,13 +2545,13 @@ function saveCurrentArticleToHistory() {
     geo_score: geoScore,
     overall_score: overallScore,
     quality_score: qualityScore,
-    pesat_x_jev_tokens: costSummary.jevTotalTokens || pesatXJevTokensCurrentArticle,
-    pesat_x_jev_input_tokens: costSummary.jevInputTokens,
-    pesat_x_jev_output_tokens: costSummary.jevOutputTokens,
-    pesat_x_jev_cost_usd: costSummary.jevCostUsd,
-    pesat_x_jev_limit: getPesatXJevLimit(),
+    writer_x_analyst_tokens: costSummary.analystTotalTokens || analystTokensCurrentArticle,
+    writer_x_analyst_input_tokens: costSummary.analystInputTokens,
+    writer_x_analyst_output_tokens: costSummary.analystOutputTokens,
+    writer_x_analyst_cost_usd: costSummary.analystCostUsd,
+    writer_x_analyst_limit: getAnalystLimit(),
     llm_cost_usd: costSummary.llmCostUsd,
-    firecrawl_cost_usd: costSummary.firecrawlCostUsd,
+    search_cost_usd: costSummary.searchCostUsd,
     image_cost_usd: costSummary.imageCostUsd,
     total_cost_usd: costSummary.totalCostUsd,
     cost_summary: costSummary,
@@ -2759,7 +2716,7 @@ function renderArticleHistoryUI(filterQuery = '') {
               <span class="text-[10px] font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">${escapeHtml(item.dateStr)}</span>
               <span class="text-[10px] font-bold text-indigo-300 bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-700/50">${escapeHtml(item.brand || 'Brand')}</span>
               <span class="text-[10px] font-bold text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-700/50">SEO ${item.seo_score || 0} / GEO ${item.geo_score || 0}</span>
-              ${item.pesat_x_jev_tokens > 0 ? `<span class="text-[10px] font-bold text-purple-300 bg-purple-950/80 px-2 py-0.5 rounded border border-purple-700/50">pesat-x-jev: ${item.pesat_x_jev_tokens.toLocaleString()} tok${item.pesat_x_jev_cost_usd ? ' (' + formatUSD(item.pesat_x_jev_cost_usd) + ')' : ''}</span>` : ''}
+              ${item.writer_x_analyst_tokens > 0 ? `<span class="text-[10px] font-bold text-purple-300 bg-purple-950/80 px-2 py-0.5 rounded border border-purple-700/50">analyst: ${item.writer_x_analyst_tokens.toLocaleString()} tok${item.writer_x_analyst_cost_usd ? ' (' + formatUSD(item.writer_x_analyst_cost_usd) + ')' : ''}</span>` : ''}
               ${item.total_cost_usd > 0 ? `<span class="text-[10px] font-bold text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-700/50 font-mono">Total: ${formatUSD(item.total_cost_usd)}</span>` : ''}
               <span class="text-[10px] text-slate-400 font-mono">${(item.word_count || 0).toLocaleString()} kata</span>
             </div>
@@ -2801,7 +2758,7 @@ function renderArticleHistoryUI(filterQuery = '') {
               <span class="text-xs font-mono text-slate-400 bg-slate-950 px-2.5 py-0.5 rounded border border-slate-800">${escapeHtml(item.dateStr)}</span>
               <span class="text-xs font-bold text-indigo-300 bg-indigo-950/90 px-2 py-0.5 rounded border border-indigo-700/60">${escapeHtml(item.brand || 'Brand')}</span>
               <span class="text-xs font-bold text-emerald-400 bg-emerald-950/90 px-2 py-0.5 rounded border border-emerald-700/60">SEO ${item.seo_score || 0} / GEO ${item.geo_score || 0}</span>
-              ${item.pesat_x_jev_tokens > 0 ? `<span class="text-xs font-bold text-purple-300 bg-purple-950/90 px-2 py-0.5 rounded border border-purple-700/60">pesat-x-jev: ${item.pesat_x_jev_tokens.toLocaleString()} tok${item.pesat_x_jev_cost_usd ? ' (' + formatUSD(item.pesat_x_jev_cost_usd) + ')' : ''}</span>` : ''}
+              ${item.writer_x_analyst_tokens > 0 ? `<span class="text-xs font-bold text-purple-300 bg-purple-950/90 px-2 py-0.5 rounded border border-purple-700/60">analyst: ${item.writer_x_analyst_tokens.toLocaleString()} tok${item.writer_x_analyst_cost_usd ? ' (' + formatUSD(item.writer_x_analyst_cost_usd) + ')' : ''}</span>` : ''}
               ${item.total_cost_usd > 0 ? `<span class="text-xs font-bold text-amber-300 bg-amber-950/90 px-2 py-0.5 rounded border border-amber-700/60 font-mono">Total: ${formatUSD(item.total_cost_usd)}</span>` : ''}
               <span class="text-xs text-slate-400 font-mono">${(item.word_count || 0).toLocaleString()} kata</span>
             </div>
@@ -2861,8 +2818,8 @@ async function restoreArticleFromHistory(id) {
   if (tiBrand && item.brand) tiBrand.value = item.brand;
 
   // Restore fact-check tokens & cost UI
-  pesatXJevTokensCurrentArticle = item.pesat_x_jev_tokens || 0;
-  updatePesatXJevTokenUI();
+  analystTokensCurrentArticle = item.writer_x_analyst_tokens || 0;
+  updateAnalystTokenUI();
 
   // Restore images from IndexedDB
   if (typeof loadPersistedImages === 'function') {
@@ -2915,13 +2872,13 @@ function downloadHistoryArticleMd(id) {
   const tracker = item.cost_tracker || (item.step_outputs && item.step_outputs._cost_tracker) || null;
   let summary = item.cost_summary || (tracker ? getArticleCostSummary(tracker) : null);
   if (!summary) {
-    const legacyTokens = item.pesat_x_jev_tokens || 0;
-    const legacyUsd = item.pesat_x_jev_cost_usd || (legacyTokens > 0 ? calculateLLMCostUSD('pesat-x-jev', Math.round(legacyTokens * 0.7), Math.round(legacyTokens * 0.3), 0) : 0);
+    const legacyTokens = item.writer_x_analyst_tokens || 0;
+    const legacyUsd = item.writer_x_analyst_cost_usd || (legacyTokens > 0 ? calculateLLMCostUSD('analyst', Math.round(legacyTokens * 0.7), Math.round(legacyTokens * 0.3), 0) : 0);
     const synthTracker = createEmptyCostTracker(kw);
     if (legacyTokens > 0) {
       synthTracker.llmSteps['2J'] = {
         stepId: '2J', stepName: 'Quality + Fact Check Analysis', phase: 1,
-        configuredModel: 'pesat-x-jev', model: 'pesat-x-jev', calls: 1,
+        configuredModel: 'analyst', model: 'analyst', calls: 1,
         inputTokens: Math.round(legacyTokens * 0.7), outputTokens: Math.round(legacyTokens * 0.3),
         totalTokens: legacyTokens, costUsd: legacyUsd, fallbackUsed: false
       };
@@ -2993,15 +2950,15 @@ function filterHistoryList() {
 // One-time move of older localStorage keys that carried provider names.
 function migrateLegacyStorageKeys() {
   const map = {
-    jdp_key_mimo: 'jdp_key_llm_primary',
-    jdp_key_pesat: 'jdp_key_llm_secondary',
-    jdp_key_firecrawl: 'jdp_key_research_pool',
-    jdp_key_firecrawl_pool: 'jdp_key_research_pool_extra',
-    jdp_key_tavily: 'jdp_key_research_backup',
-    jdp_price_firecrawl_search: 'jdp_price_research_search',
-    jdp_price_pesat_image: 'jdp_price_image_unit',
-    jdp_pesat_x_jev_limit: 'jdp_limit_factcheck',
-    jdp_firecrawl_dead: 'jdp_research_dead'
+    jdp_key_engine_old: 'jdp_key_llm_primary',
+    jdp_key_writer: 'jdp_key_llm_secondary',
+    jdp_key_search: 'jdp_key_research_pool',
+    jdp_key_search_pool: 'jdp_key_research_pool_extra',
+    jdp_key_search: 'jdp_key_research_backup',
+    jdp_price_search_search: 'jdp_price_research_search',
+    jdp_price_writer_image: 'jdp_price_image_unit',
+    jdp_writer_x_analyst_limit: 'jdp_limit_factcheck',
+    jdp_search_dead: 'jdp_research_dead'
   };
   Object.keys(map).forEach(function (oldKey) {
     try {
@@ -3033,7 +2990,7 @@ async function init() {
   const currentKw = (document.getElementById('wv-keyword')?.value || document.getElementById('ti-keyword')?.value || '').trim();
   if (!currentKw) {
     stepOutputs = {};
-    pesatXJevTokensCurrentArticle = 0;
+    analystTokensCurrentArticle = 0;
     generatedImages = {};
     try { localStorage.removeItem('jdp_step_outputs'); } catch {}
   } else if (typeof loadPersistedImages === 'function') {
@@ -3052,7 +3009,7 @@ async function init() {
   updateImageGalleryUI();
   updateVisualAssetsCountUI();
   renderArticleHistoryUI();
-  updatePesatXJevTokenUI();
+  updateAnalystTokenUI();
 }
 
 // ─── STEP LIST & ACCORDION ───────────────────────────────────────────────────
@@ -3097,7 +3054,7 @@ function renderStepList() {
         const active = idx === currentStepIdx ? 'active' : '';
         const dim = !s.enabled ? 'opacity-40' : '';
         const hasOutput = stepOutputs[s.id] !== undefined;
-        const pc = {mimo:'bg-purple-600',pesat:'bg-blue-600',openai:'bg-emerald-700',deepseek:'bg-teal-700',anthropic:'bg-violet-700',system:'bg-slate-600',google:'bg-blue-700'}[s.provider]||'bg-slate-600';
+        const pc = {writer:'bg-purple-600',writer:'bg-blue-600',openai:'bg-emerald-700',deepseek:'bg-teal-700',anthropic:'bg-violet-700',system:'bg-slate-600',google:'bg-blue-700'}[s.provider]||'bg-slate-600';
         
         let statusBadge = `<span class="w-1.5 h-1.5 rounded-full bg-slate-600 flex-shrink-0" title="Idle"></span>`;
         if (hasOutput) {
@@ -3129,7 +3086,7 @@ function loadStep(idx) {
   if (!s || !document.getElementById('step-badge')) return; // dev markup not loaded yet
   document.querySelectorAll('.step-item').forEach((el, i) => el.classList.toggle('active', i===idx));
 
-  const pc = {mimo:'badge-mimo',pesat:'badge-pesat',openai:'badge-openai',deepseek:'badge-deepseek',anthropic:'badge-anthropic',system:'badge-system',google:'badge-google'}[s.provider]||'badge-system';
+  const pc = {writer:'badge-analyst',writer:'badge-writer',openai:'badge-openai',deepseek:'badge-deepseek',anthropic:'badge-anthropic',system:'badge-system',google:'badge-google'}[s.provider]||'badge-system';
   document.getElementById('step-badge').className = `text-xs font-bold px-2 py-0.5 rounded text-white ${pc}`;
   document.getElementById('step-badge').textContent = s.id;
   document.getElementById('step-title-display').textContent = s.name;
@@ -3157,7 +3114,7 @@ function loadStep(idx) {
   document.getElementById('cfg-user-prompt').value = s.userPrompt||'';
   document.getElementById('cfg-post-process').value = s.postProcess||'';
   document.getElementById('adv-label').value = s.name;
-  document.getElementById('adv-workflow-id').value = s.n8nId||'';
+  document.getElementById('adv-workflow-id').value = s.workflowId||'';
   document.getElementById('adv-notes').value = s.notes||'';
 
   // Update test panel label
@@ -3188,19 +3145,25 @@ function switchTab(name, btn) {
 
 function markDirty() { isDirty = true; document.getElementById('dirty-bar').classList.remove('hidden'); }
 function onModelChange() { const m = document.getElementById('cfg-model').value; stepData[currentStepIdx].model = m; stepData[currentStepIdx].provider = getProvider(m); renderStepList(); markDirty(); }
-function getProvider(m) { if(m.startsWith('mimo')) return 'mimo'; if(m.startsWith('pesat')) return 'pesat'; if(m.startsWith('gpt')||m.startsWith('o1')||m.startsWith('o3')) return 'openai'; if(m.startsWith('claude')) return 'anthropic'; if(m.startsWith('deepseek')) return 'deepseek'; if(m.startsWith('gemini')) return 'google'; return 'system'; }
+function getProvider(m) { if (typeof m === 'string' && m.startsWith('system:')) return 'system'; if (m === 'analyst') return 'analyst'; return 'writer'; }
 // Step 2J fact-check bucket: accepts the current and the legacy model IDs.
-function isJevModel(m) { return m === 'mimo-jev' || m === 'pesat-x-jev'; }
+function isAnalystModel(m) { return m === 'analyst'; }
 
 function loadStepOutputs() {
   try {
     stepOutputs = JSON.parse(localStorage.getItem('jdp_step_outputs') || '{}');
+    // Migration: old storage keys.
+    if (stepOutputs['raw_search'] && !stepOutputs['raw_sources']) stepOutputs['raw_sources'] = stepOutputs['raw_search'];
+    if (stepOutputs['search_sources'] && !stepOutputs['web_sources']) stepOutputs['web_sources'] = stepOutputs['search_sources'];
+    delete stepOutputs['raw_search'];
+    delete stepOutputs['search_sources'];
+
     const kw = (typeof document !== 'undefined') ? ((document.getElementById('wv-keyword')?.value || document.getElementById('ti-keyword')?.value || '').trim()) : '';
     if (!kw || !(typeof hasActiveArticleOutput === 'function' && hasActiveArticleOutput())) {
-      pesatXJevTokensCurrentArticle = 0;
+      analystTokensCurrentArticle = 0;
     } else if (stepOutputs['_cost_tracker']) {
       const s = getArticleCostSummary(stepOutputs['_cost_tracker']);
-      pesatXJevTokensCurrentArticle = s.jevTotalTokens || 0;
+      analystTokensCurrentArticle = s.analystTotalTokens || 0;
     }
   } catch {}
 }
@@ -3215,9 +3178,9 @@ function saveStepOutputs() {
 }
 function clearStepOutputs() {
   stepOutputs = {};
-  pesatXJevTokensCurrentArticle = 0;
+  analystTokensCurrentArticle = 0;
   saveStepOutputs();
-  updatePesatXJevTokenUI();
+  updateAnalystTokenUI();
   showToast('✓ Output cache cleared');
 }
 function resetToNewArticleSession() {
@@ -3239,7 +3202,7 @@ function resetToNewArticleSession() {
   if (tiCta) tiCta.value = '';
 
   stepOutputs = {};
-  pesatXJevTokensCurrentArticle = 0;
+  analystTokensCurrentArticle = 0;
   generatedImages = {};
   try {
     localStorage.removeItem('jdp_step_outputs');
@@ -3248,7 +3211,7 @@ function resetToNewArticleSession() {
   updateDeliverableCards();
   if (typeof updateImageGalleryUI === 'function') updateImageGalleryUI();
   if (typeof updateVisualAssetsCountUI === 'function') updateVisualAssetsCountUI();
-  updatePesatXJevTokenUI();
+  updateAnalystTokenUI();
   updateArticleCostUI();
   showToast('✓ Sesi artikel baru bersih dimulai');
 }
@@ -4219,7 +4182,7 @@ function sanitizeArticleContent(text) {
   }
 
   // Wikipedia-Style References List: Ensure presence of ## References section at end of article
-  const fcSources = (typeof getResearchSourcesList === 'function') ? getResearchSourcesList() : (stepOutputs['firecrawl_sources'] || []);
+  const fcSources = (typeof getResearchSourcesList === 'function') ? getResearchSourcesList() : (stepOutputs['web_sources'] || []);
   text = formatWikipediaReferences(text, fcSources);
 
   return text;
@@ -4258,10 +4221,10 @@ function saveCurrentStep() {
   s.userPrompt = document.getElementById('cfg-user-prompt').value;
   s.postProcess = document.getElementById('cfg-post-process').value;
   s.notes = document.getElementById('adv-notes').value;
-  s.n8nId = document.getElementById('adv-workflow-id').value;
+  s.workflowId = document.getElementById('adv-workflow-id').value;
 
   const payload = { action:'write', sheet:'PROMPTS', row: currentStepIdx+2,
-    data:{ step_id:s.id, step_name:s.name, model:s.model, temperature:s.temp, max_tokens:s.maxTokens, output_format:s.outputFormat, system_prompt:s.systemPrompt, user_prompt:s.userPrompt, enabled:s.enabled, n8n_workflow_id:s.n8nId }};
+    data:{ step_id:s.id, step_name:s.name, model:s.model, temperature:s.temp, max_tokens:s.maxTokens, output_format:s.outputFormat, system_prompt:s.systemPrompt, user_prompt:s.userPrompt, enabled:s.enabled, workflow_id:s.workflowId }};
 
   fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })
     .then(r => r.json())
@@ -4337,39 +4300,22 @@ function showPipelineBar(show) {
 
 
 // ─── STOP PIPELINE EXECUTION ──────────────────────────────────────────
-const N8N_HOST_API = 'https://n8n.jetdigitalpro.com';
-const N8N_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1MmM0YmMyYS03YmUxLTQwYzktODRjMi1lOGNmYzEyMTliNWUiLCJpc3MiOiJuOG4iLCJhdWQiOiJwdWJsaWMtYXBpIiwianRpIjoiODViYzFiODQtMThmZC00MDM2LWE5ODQtMDNhNGYyYTE0NTA5IiwiaWF0IjoxNzg4OTQ0OTgyfQ.AfeoBd9QiZ6xI6XPL_prAjc9X4mktwqbzEqJuOOqjJY';
-
-async function stopN8nExecution() {
-  if (!qaConfirm('Hentikan semua eksekusi orchestrator/workflow yang sedang berjalan di n8n VPS sekarang?')) return;
-  const btn = document.getElementById('stop-n8n-btn');
+async function stopRemoteRun() {
+  if (!qaConfirm('Hentikan semua proses otomasi yang sedang berjalan di server sekarang?')) return;
+  const btn = document.getElementById('stop-run-btn');
   if (btn) btn.disabled = true;
   showToast('⏳ Memeriksa proses berjalan di server...');
-
   try {
-    const res = await fetch(N8N_HOST_API + '/api/v1/executions?status=running', {
-      headers: { 'X-N8N-API-KEY': N8N_KEY }
+    const token = getAuthToken();
+    if (!token) throw new Error('Silakan login ulang.');
+    const res = await fetch('/api/ui/stop-runs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }
     });
-    if (!res.ok) throw new Error('Gagal menghubungi n8n API (' + res.status + ')');
-    const data = await res.json();
-    const running = data.data || [];
-
-    if (running.length === 0) {
-      showToast('ℹ Tidak ada workflow yang sedang berjalan di server.');
-      if (btn) btn.disabled = false;
-      return;
-    }
-
-    let stopped = 0;
-    for (const exec of running) {
-      const stopRes = await fetch(N8N_HOST_API + '/api/v1/executions/' + exec.id + '/stop', {
-        method: 'POST',
-        headers: { 'X-N8N-API-KEY': N8N_KEY }
-      });
-      if (stopRes.ok) stopped++;
-    }
-
-    showToast('✓ Berhasil menghentikan ' + stopped + ' proses di server!');
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || ('HTTP ' + res.status));
+    if (!data.running) showToast('ℹ Tidak ada proses yang sedang berjalan di server.');
+    else showToast('✓ Berhasil menghentikan ' + data.stopped + ' proses di server!');
   } catch (err) {
     showToast('✗ Error: ' + err.message);
   } finally {
@@ -4643,7 +4589,7 @@ async function runAllSteps() {
 
   // Await concurrent image generation completion if in flight
   if (imageGenPromise && !pipelineCancelled) {
-    updatePipelineProgress(currentProgress, enabledSteps.length, 'Menyelesaikan gambar AI PesatRouter...');
+    updatePipelineProgress(currentProgress, enabledSteps.length, 'Menyelesaikan gambar AI AI engine...');
     try {
       await imageGenPromise;
       if (typeof persistGeneratedImages === 'function') await persistGeneratedImages();
@@ -4723,8 +4669,8 @@ async function syncPipelineRunToSheets() {
   const article = getBestArticle();
   const wordCount = article ? article.split(/\s+/).filter(Boolean).length : 0;
   const costSummary = getArticleCostSummary();
-  const jevTokens = costSummary.jevTotalTokens || pesatXJevTokensCurrentArticle || 0;
-  const jevLimit = getPesatXJevLimit();
+  const analystTokens = costSummary.analystTotalTokens || analystTokensCurrentArticle || 0;
+  const analystLimit = getAnalystLimit();
 
 		  const historyPayload = {
 		    action: 'write',
@@ -4739,15 +4685,15 @@ async function syncPipelineRunToSheets() {
 		      geo_score: geoScore,
 		      overall_score: overallScore,
 		      quality_score: qualityScore,
-		      pesat_x_jev_tokens: jevTokens,
-		      pesat_x_jev_input_tokens: costSummary.jevInputTokens,
-		      pesat_x_jev_output_tokens: costSummary.jevOutputTokens,
-		      pesat_x_jev_cost_usd: Number(costSummary.jevCostUsd.toFixed(6)),
-		      pesat_x_jev_limit: jevLimit,
+		      writer_x_analyst_tokens: analystTokens,
+		      writer_x_analyst_input_tokens: costSummary.analystInputTokens,
+		      writer_x_analyst_output_tokens: costSummary.analystOutputTokens,
+		      writer_x_analyst_cost_usd: Number(costSummary.analystCostUsd.toFixed(6)),
+		      writer_x_analyst_limit: analystLimit,
 		      llm_total_tokens: costSummary.llmTotalTokens,
 		      llm_cost_usd: Number(costSummary.llmCostUsd.toFixed(6)),
-		      firecrawl_queries: costSummary.firecrawlQueries,
-		      firecrawl_cost_usd: Number(costSummary.firecrawlCostUsd.toFixed(6)),
+		      search_queries: costSummary.searchQueries,
+		      search_cost_usd: Number(costSummary.searchCostUsd.toFixed(6)),
 		      image_count: costSummary.imageCount,
 		      image_cost_usd: Number(costSummary.imageCostUsd.toFixed(6)),
 		      total_cost_usd: Number(costSummary.totalCostUsd.toFixed(6)),
@@ -4877,10 +4823,10 @@ async function runResearchSearch() {
   }
   showToast('🔍 Mencari data web live...');
   try {
-    const res1 = await searchFirecrawl(kw, 5);
+    const res1 = await searchWeb(kw, 5);
     let combined = [...(res1 || [])];
     if (combined.length < 3) {
-      const res2 = await searchFirecrawl(kw + ' research study statistics guidelines', 5);
+      const res2 = await searchWeb(kw + ' research study statistics guidelines', 5);
       combined = combined.concat(res2 || []);
     }
     const seen = new Set();
@@ -4893,8 +4839,8 @@ async function runResearchSearch() {
     }
     if (unique.length > 0) {
       // Store unmodified raw response and structured sources
-      stepOutputs['raw_firecrawl'] = JSON.stringify(unique, null, 2);
-      stepOutputs['firecrawl_sources'] = unique;
+      stepOutputs['raw_sources'] = JSON.stringify(unique, null, 2);
+      stepOutputs['web_sources'] = unique;
 
       const text = unique.map((src, idx) =>
         `[Source ${idx + 1}] Title: ${src.title}\nURL: ${src.url}\nSummary: ${(src.description || '').trim()}`
@@ -5059,12 +5005,12 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
       try {
         const query1 = vars.keyword;
         // Sequential (not parallel) to avoid Web search per-IP rate limits on free tier.
-        const res1 = await searchFirecrawl(query1, 5);
+        const res1 = await searchWeb(query1, 5);
         let combined = [...(res1 || [])];
         // Second query only when first result is thin — saves time and rate-limit budget.
         if (combined.length < 3) {
           const query2 = vars.keyword + ' research study statistics guidelines';
-          const res2 = await searchFirecrawl(query2, 5);
+          const res2 = await searchWeb(query2, 5);
           combined = combined.concat(res2 || []);
         }
         const seenUrls = new Set();
@@ -5077,8 +5023,8 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
         }
         if (uniqueSources.length > 0) {
           // Store raw verbatim data
-          stepOutputs['raw_firecrawl'] = JSON.stringify(uniqueSources, null, 2);
-          stepOutputs['firecrawl_sources'] = uniqueSources;
+          stepOutputs['raw_sources'] = JSON.stringify(uniqueSources, null, 2);
+          stepOutputs['web_sources'] = uniqueSources;
 
           liveSearch = uniqueSources.map((src, idx) =>
             `[Source ${idx + 1}] Title: ${src.title}\nURL: ${src.url}\nSummary: ${(src.description || '').trim()}`
@@ -5088,14 +5034,14 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
           renderResearchModal();
         }
       } catch (err) {
-        console.warn('Firecrawl search in 1A/1B encountered issue:', err);
+        console.warn('web search search in 1A/1B encountered issue:', err);
       }
     }
     if (liveSearch) {
       vars.live_search_data = liveSearch;
       if (s.id === '1B') {
         vars.prev_output = (vars.prev_output ? vars.prev_output + '\n\n' : '') +
-          `### Live Web Search Findings (via Firecrawl):\n${liveSearch}`;
+          `### Live Web Search Findings (via web search):\n${liveSearch}`;
       }
       const tiLive = document.getElementById('ti-live-search');
       if (tiLive && !tiLive.value) tiLive.value = liveSearch;
@@ -5107,7 +5053,7 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
     // Graceful degradation: never leave 1B with an empty Live Web Search section.
     // Without this, 1B fabricates URLs/stats to fill the void (a known 2K blocker).
     if (!liveSearch && s.id === '1B') {
-      vars.live_search_data = 'No live Firecrawl web results were available for this keyword at run time. Base findings ONLY on the SERP context provided below, tag each finding with a confidence level, and do NOT fabricate URLs, statistics, or study names. Prefer qualitative descriptions over invented numbers.';
+      vars.live_search_data = 'No live web search web results were available for this keyword at run time. Base findings ONLY on the SERP context provided below, tag each finding with a confidence level, and do NOT fabricate URLs, statistics, or study names. Prefer qualitative descriptions over invented numbers.';
     }
   }
 
@@ -5238,6 +5184,7 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
     }
   }
 
+  stepVarsCache[s.id] = vars;
   let userPrompt = userPromptTpl;
 	  const flatVars = buildFlatVars(vars);
 	  Object.entries(flatVars).sort((a,b) => b[0].length - a[0].length).forEach(([k,v]) => {
@@ -5261,12 +5208,17 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
   document.getElementById('test-running').classList.remove('hidden');
   document.getElementById('running-model').textContent = model;
   document.getElementById('run-btn').disabled = true;
-  document.getElementById('rendered-prompt').textContent = (sysPrompt ? '[SYSTEM]\n'+sysPrompt+'\n\n[USER]\n' : '') + userPrompt;
+  document.getElementById('rendered-prompt').textContent = (sysPrompt || userPrompt)
+    ? ((sysPrompt ? '[SYSTEM]\n' + sysPrompt + '\n\n[USER]\n' : '') + userPrompt)
+    : '[Prompt dijalankan di server untuk step ' + (s.key || s.id) + ']';
 
   const t0 = Date.now();
 
   try {
-    const result = await callLLM(model, sysPrompt, userPrompt, temp, tokenLimit, s.id);
+    // Prompts stay on the server: send the neutral step key and template variables.
+    // Admin (Developer Mode) may edit prompts locally, so send them when present.
+    const useLocalPrompt = !!(sysPrompt || userPromptTpl);
+    const result = await callLLM(model, useLocalPrompt ? sysPrompt : '', useLocalPrompt ? userPrompt : '', temp, tokenLimit, s.id, { stepKey: s.key || '', vars: vars });
     const elapsed = Date.now() - t0;
     showResults(result, model, elapsed, s.outputFormat, s.id);
 
@@ -5284,180 +5236,111 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
   }
 }
 
-async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetStepId) {
-  const keys = getKeys();
+async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetStepId, opts) {
+  const o = opts || {};
   const provider = getProvider(model);
 
   if (provider === 'system') {
     if (targetStepId) recordSystemStepCost(targetStepId, 'System API ($0.0000)');
-    return { output: '[System step — no LLM call]\\nThis step uses WordPress REST API or Google Search Console API.\\nNo test available.', inputTokens: 0, outputTokens: 0, totalTokens: 0, model: model, configuredModel: model, costUsd: 0 };
+    return { output: '[System step — no LLM call]\nThis step uses WordPress REST API or Google Search Console API.\nNo test available.', inputTokens: 0, outputTokens: 0, totalTokens: 0, model: model, configuredModel: model, costUsd: 0 };
   }
 
-  // Model mapping.
-  // Policy: text steps use the writing model by default; the stronger model is reserved
-  // for fact-check/analysis steps (2J). Direct requests for other pro/ultraspeed models are blocked and
-  // mapped to the writing model. Legacy model IDs resolve to the same targets so old
-  // scripts/history keep working; the image engine remains only as transport fallback.
-  let targetModel = 'mimo-flash';
-  if (typeof model === 'string' && model.startsWith('system:')) {
-    targetModel = model; // defensive
-  } else if (model === 'mimo-jev' || model === 'pesat-x-jev') {
-    targetModel = 'mimo-jev';
-  } else if (typeof model === 'string' && (model === 'pesat-pro' || model.endsWith('-pro') || model.endsWith('-ultraspeed'))) {
-    targetModel = 'mimo-flash'; // block pro/ultraspeed direct requests
-  } else {
-    // Map external/unknown models to the writing model (keep pipeline stable)
-    targetModel = 'mimo-flash';
-  }
+  // Model choice is a neutral alias. The Worker maps it to the real engine,
+  // keeps the key and applies the analyst -> writer fallback.
+  let alias = (model === 'analyst' || isAnalystModel(model)) ? 'analyst' : 'writer';
 
-  // Budget limiter for the fact-check model. Fall back to the writing model when the remaining budget is low.
+  // Budget limiter for the analyst alias. Fall back to the writer alias when low.
   let effectiveMaxTokens = maxTokens;
-  if (targetModel === 'mimo-jev') {
-    const limit = getPesatXJevLimit();
-    const remaining = limit - pesatXJevTokensCurrentArticle;
+  if (alias === 'analyst') {
+    const limit = getAnalystLimit();
+    const remaining = limit - analystTokensCurrentArticle;
     if (remaining < 500) {
-      console.warn(`[callLLM] mimo-jev budget insufficient (${pesatXJevTokensCurrentArticle}/${limit}, remaining: ${remaining}). Falling back to mimo-flash.`);
+      console.warn('[callLLM] analyst budget insufficient (' + analystTokensCurrentArticle + '/' + limit + ', remaining: ' + remaining + '). Falling back to writer.');
       if (typeof showToast === 'function') {
-        showToast(`⚠️ Kuota fact-check tidak mencukupi (${remaining} tok). Lanjut dengan AI writer utama.`, 'warning');
+        showToast('⚠️ Kuota fact-check tidak mencukupi (' + remaining + ' tok). Lanjut dengan AI writer utama.', 'warning');
       }
-      targetModel = 'mimo-flash';
+      alias = 'writer';
     } else {
       effectiveMaxTokens = Math.min(maxTokens, remaining);
     }
   }
 
-  // Same provider only: the fact-check model (2J) may fall back to the writing model.
-  // No cross-provider fallback: not reliable for writing.
-  const modelsToTry = targetModel === 'mimo-jev' ? ['mimo-jev', 'mimo-flash'] : ['mimo-flash'];
+  const curStepId = (typeof targetStepId === 'string' && targetStepId) ? targetStepId : ((typeof currentStepIdx === 'number' && stepData[currentStepIdx]) ? stepData[currentStepIdx].id : '');
+  const ARTICLE_TIMEOUT_STEPS = ['1E','2C','2D','2G','2H','4A','4B'];
+  let timeoutMs = 60000;
+  if (ARTICLE_TIMEOUT_STEPS.includes(curStepId)) timeoutMs = 240000;
+  else if (curStepId === '1D2') timeoutMs = 240000;
+  else if (curStepId === '1D') timeoutMs = 150000;
+  else if (alias === 'analyst') timeoutMs = 150000;
+  else if ((maxTokens || 0) >= 2000) timeoutMs = 120000;
+
+  const payload = {
+    model: alias,
+    temperature: temp,
+    max_tokens: effectiveMaxTokens,
+    step: o.stepKey || '',
+    vars: o.vars || undefined
+  };
+  if (systemPrompt) payload.system = systemPrompt;
+  if (userPrompt) payload.user = userPrompt;
+
   let lastError = null;
-
-  for (const currentModel of modelsToTry) {
-    const useMimo = currentModel.startsWith('mimo-');
-    const wireModel = currentModel === 'mimo-jev' ? 'mimo-v2.6-pro' : (currentModel === 'mimo-flash' ? 'mimo-v2.6-flash' : currentModel);
-    const endpoint = useMimo ? 'https://api.xiaomimimo.com/v1/chat/completions' : 'https://api.pesatrouter.com/v1/chat/completions';
-    const authKey = useMimo
-      ? (keys.mimo || 'sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2')
-      : (keys.pesat || 'sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb');
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      let timeoutId = null;
-      try {
-        const curStepId = (typeof targetStepId === 'string' && targetStepId) ? targetStepId : ((typeof currentStepIdx === 'number' && stepData[currentStepIdx]) ? stepData[currentStepIdx].id : '');
-        const body = {
-          model: wireModel,
-          temperature: temp,
-          max_tokens: currentModel === 'mimo-jev' ? effectiveMaxTokens : maxTokens,
-          messages: [
-            ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
-            { role: 'user', content: userPrompt }
-          ]
-        };
-        // AI engine enables deep thinking by default — hidden reasoning burns max_tokens and wall time
-        // (1A/1B/1C took 40-120s and hit the 60s timeout; 1D2 hit 6k tokens / 130-160s).
-        // Disable thinking for ALL AI engine steps so every step returns inside its timeout.
-        if (useMimo) body.thinking = { type: 'disabled' };
-        if (!useMimo && typeof currentModel === 'string' && currentModel.startsWith('pesat')) body.thinking = { type: 'disabled' };
-
-        const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-        // Tiered timeout by step output size. Full-article rewrites on AI engine take 60-180s;
-        // a 60s/90s cap caused repeated timeouts and empty output (1E failed -> no article).
-        const ARTICLE_TIMEOUT_STEPS = ['1E','2C','2D','2G','2H','4A','4B'];
-        let timeoutMs = 60000;
-        if (ARTICLE_TIMEOUT_STEPS.includes(curStepId)) timeoutMs = 240000;
-        else if (curStepId === '1D2') timeoutMs = 240000;
-        else if (curStepId === '1D') timeoutMs = 150000;
-        else if (currentModel === 'mimo-jev') timeoutMs = 150000;
-        else if ((maxTokens || 0) >= 2000) timeoutMs = 120000;
-        if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Request timeout ('+Math.round(timeoutMs/1000)+'s)', 'TimeoutError')), timeoutMs);
-
-        const res = await postAIRequest({
-          directUrl: endpoint,
-          directKey: authKey,
-          directBody: body,
-          proxyPath: 'chat',
-          proxyBody: {
-            model: currentModel === 'mimo-jev' ? 'fact-check' : 'writer',
-            temperature: temp,
-            max_tokens: body.max_tokens,
-            messages: body.messages
-          },
-          signal: controller ? controller.signal : undefined
-        });
-
-        if (!res.ok) {
-          const e = await res.json().catch(() => ({}));
-          if (res.status === 402 && useMimo) {
-            if (typeof showToast === 'function') {
-              showToast('⚠️ Kuota AI engine habis. Hubungi admin untuk mengisi ulang kuota, lalu jalankan ulang.', 'warning');
-            }
-            const balErr = new Error('Token MiMo habis (HTTP 402: saldo tidak cukup). Isi saldo MiMo atau masukkan key baru di Settings.');
-            balErr.isBalanceExhausted = true;
-            throw balErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(new DOMException('Request timeout (' + Math.round(timeoutMs / 1000) + 's)', 'TimeoutError')), timeoutMs) : null;
+    try {
+      const token = getAuthToken();
+      if (!token) throw new Error('Please login again.');
+      const res = await fetch('/api/pipeline/step', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data || data.ok === false) {
+        if (res.status === 402) {
+          if (typeof showToast === 'function') {
+            showToast('⚠️ Kuota AI engine habis. Hubungi admin untuk mengisi ulang kuota, lalu jalankan ulang.', 'warning');
           }
-          throw new Error(e.error?.message || (typeof e.error === 'string' ? e.error : '') || e.message || ('AI request failed (' + res.status + ')'));
+          const balErr = new Error('Kuota AI engine habis (saldo tidak cukup). Hubungi admin.');
+          balErr.isBalanceExhausted = true;
+          throw balErr;
         }
-
-        const data = await res.json();
-        if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-          throw new Error('Empty response choices from PesatRouter');
-        }
-
-        const inTok = data.usage?.prompt_tokens || 0;
-        const outTok = data.usage?.completion_tokens || 0;
-        const totTok = data.usage?.total_tokens || (inTok + outTok);
-        const apiCost = Number(data.usage?.cost ?? data.usage?.total_cost ?? 0);
-        const stepCostUsd = recordLLMCost({
-          stepId: curStepId,
-          configuredModel: model,
-          actualModel: currentModel,
-          inputTokens: inTok,
-          outputTokens: outTok,
-          totalTokens: totTok,
-          apiCost: apiCost,
-          fallbackUsed: currentModel !== targetModel || ((model === 'mimo-jev' || model === 'pesat-x-jev') && currentModel !== 'mimo-jev')
-        });
-
-        const choice = data.choices[0];
-        const finishReason = choice.finish_reason || '';
-        const truncated = finishReason === 'length';
-        if (truncated) console.warn(`[callLLM] truncated (finish_reason=length) on ${currentModel} for step ${curStepId}`);
-
-        return {
-          output: choice.message.content,
-          inputTokens: inTok,
-          outputTokens: outTok,
-          totalTokens: totTok,
-          model: currentModel,
-          configuredModel: model,
-          costUsd: stepCostUsd,
-          truncated: truncated,
-          finishReason: finishReason
-        };
-      } catch (err) {
-        // Balance exhausted: stop at once. Do not retry or switch to another provider.
-        if (err && err.isBalanceExhausted) throw err;
-        lastError = err;
-        const msg = (err && (err.name === 'AbortError' || err.name === 'TimeoutError'))
-          ? ('Request timeout/aborted (' + (err.message || err.name) + '). Coba lagi atau kecilkan input step ini.')
-          : (err && err.message ? err.message : String(err));
-        console.warn(`callLLM attempt ${attempt} for ${currentModel} failed:`, msg);
-        const isTimeout = !!(err && (err.name === 'AbortError' || err.name === 'TimeoutError'));
-        if (isTimeout) lastError = new Error(msg);
-        // Timeout/abort: do not retry the same long prompt (it only doubles the wait);
-        // fail over to the next model once instead.
-        const maxAttempts = isTimeout ? 1 : 3;
-        if (attempt < maxAttempts) {
-          const backoffMs = attempt === 1 ? 1500 : 4000;
-          await new Promise(r => setTimeout(r, backoffMs));
-        } else {
-          break;
-        }
-      } finally {
-        if (timeoutId) clearTimeout(timeoutId);
+        const msg = (data && (data.error || data.message)) || ('AI request failed (' + res.status + ')');
+        lastError = new Error(msg);
+        if (res.status === 401) break;
+        if (attempt < 3) { await new Promise(r => setTimeout(r, 700 * attempt)); continue; }
+        throw lastError;
       }
+      const output = typeof data.output === 'string' ? data.output : '';
+      const usage = data.usage || {};
+      const inputTokens = Number(usage.input_tokens || 0);
+      const outputTokens = Number(usage.output_tokens || 0);
+      const totalTokens = Number(usage.total_tokens || (inputTokens + outputTokens));
+      return {
+        output,
+        inputTokens,
+        outputTokens,
+        totalTokens,
+        model: data.model || alias,
+        configuredModel: model,
+        fallbackUsed: !!data.model && data.model !== alias,
+        costUsd: calculateLLMCostUSD(data.model || alias, inputTokens, outputTokens, 0),
+        truncated: data.finish_reason === 'length',
+        finishReason: data.finish_reason || ''
+      };
+    } catch (err) {
+      if (err && (err.name === 'AbortError' || (err.name === 'TimeoutError'))) { lastError = err; break; }
+      if (err && err.isBalanceExhausted) throw err;
+      lastError = err;
+      if (attempt >= 3) break;
+      await new Promise(r => setTimeout(r, 700 * attempt));
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   }
-
-  throw lastError || new Error('All model attempts failed');
+  throw lastError || new Error('AI request failed.');
 }
 
 async function showResults(result, model, elapsed, outputFormat, stepIdOverride) {
@@ -5480,9 +5363,9 @@ async function showResults(result, model, elapsed, outputFormat, stepIdOverride)
       const retrySys = sep > 0 ? rendered.slice(8, sep) : '';
       const retryUser = sep > 0 ? rendered.slice(sep + 10) : rendered.replace(/^\[SYSTEM\]\n/, '');
       const curStep = stepData.find(st => st.id === activeStepId);
-      const retryModel = (typeof model === 'string' && model) ? model : (curStep ? curStep.model : 'mimo-flash');
+      const retryModel = (typeof model === 'string' && model) ? model : (curStep ? curStep.model : 'writer');
       const retryTemp = (typeof temp === 'number' && !isNaN(temp)) ? temp : (curStep ? curStep.temp : 0.3);
-      const retryResult = await callLLM(retryModel, retrySys, retryUser || (curStep ? curStep.userPrompt : ''), retryTemp, retryBudget, activeStepId);
+      const retryResult = await callLLM(retryModel, retrySys, retryUser || (curStep ? (curStep.userPrompt || '') : ''), retryTemp, retryBudget, activeStepId, { stepKey: curStep ? (curStep.key || '') : '', vars: (typeof stepVarsCache !== 'undefined' ? stepVarsCache[activeStepId] : null) });
       if (retryResult && retryResult.output && (!retryResult.truncated || retryResult.output.length > output.length)) {
         inputTokens = retryResult.inputTokens;
         outputTokens = retryResult.outputTokens;
@@ -5723,8 +5606,8 @@ function clearResults() {
 function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName, bestArticle, stepOutputsMap, costSummary } = {}) {
   const outputs = stepOutputsMap || stepOutputs || {};
   const summary = costSummary || getArticleCostSummary(outputs['_cost_tracker']);
-  const jevLimit = summary.jevLimit || getPesatXJevLimit();
-  const jevTokens = summary.jevTotalTokens || 0;
+  const analystLimit = summary.analystLimit || getAnalystLimit();
+  const analystTokens = summary.analystTotalTokens || 0;
   const activeBrandName = brandName || getActiveBrand();
 
   let imagePrompts = {};
@@ -5746,7 +5629,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
     cleanBestArticle = cleanBestArticle.replace(/^#\s+[^\n]+\n+/, '');
     cleanBestArticle = cleanBestArticle.replace(/^Meta description:\s*[^\n]+\n+/i, '');
     cleanBestArticle = cleanBestArticle.replace(/^\*By[^\n]+\*\n+/gim, '');
-    cleanBestArticle = cleanBestArticle.replace(/^> \*\*(?:URL Slug|Meta Description|Primary Keyword|Fact-Check|Total Cost \/ Article|mimo-jev|pesat-x-jev)[^:]*:?\*\*[\s\S]*?\n---\n+/gim, '');
+    cleanBestArticle = cleanBestArticle.replace(/^> \*\*(?:URL Slug|Meta Description|Primary Keyword|Fact-Check|Total Cost \/ Article|analyst|analyst)[^:]*:?\*\*[\s\S]*?\n---\n+/gim, '');
     cleanBestArticle = sanitizeArticleContent(cleanBestArticle);
   }
 
@@ -5758,8 +5641,8 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
   bundle += '> **URL Slug:** `/' + cleanSlug + '`\n>\n';
   bundle += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\n>\n';
   bundle += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\n>\n';
-  if (canSeeCosts()) bundle += '> **Fact-Check (Step 2J):** `fact-check engine` (In: ' + summary.jevInputTokens.toLocaleString() + ' + Out: ' + summary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD' + (summary.jevFallbackTriggered ? (jevTokens === 0 ? ' - fallback (fact-check model not used)' : ' - budget cap/fallback') : '') + ')\n>\n';
-  if (canSeeCosts()) bundle += '> **Total Cost / Article:** **' + formatUSD(summary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(summary.llmCostUsd) + ' | Web Research: ' + formatUSD(summary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(summary.imageCostUsd) + ')\n\n';
+  if (canSeeCosts()) bundle += '> **Fact-Check (Step 2J):** `fact-check engine` (In: ' + summary.analystInputTokens.toLocaleString() + ' + Out: ' + summary.analystOutputTokens.toLocaleString() + ' = ' + analystTokens.toLocaleString() + ' / ' + analystLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.analystCostUsd) + ' USD' + (summary.analystFallbackTriggered ? (analystTokens === 0 ? ' - fallback (fact-check model not used)' : ' - budget cap/fallback') : '') + ')\n>\n';
+  if (canSeeCosts()) bundle += '> **Total Cost / Article:** **' + formatUSD(summary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(summary.llmCostUsd) + ' | Web Research: ' + formatUSD(summary.searchCostUsd) + ' | AI Images: ' + formatUSD(summary.imageCostUsd) + ')\n\n';
   bundle += '---\n\n';
 
   if (cleanBestArticle) {
@@ -5811,7 +5694,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
       }
       bundle += '- **Overall Score:** ' + (evalData.overall_score || 'N/A') + '/100\n';
       bundle += '- **Status:** ' + (evalData.pass ? '✅ PASSED QUALITY GATE' : '⚠️ HUMAN REVIEW RECOMMENDED') + '\n';
-      if (canSeeCosts()) bundle += '- **Fact Check Usage:** ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.jevCostUsd) + ' USD (' + (summary.jevFallbackTriggered ? '⚠️ Fallback Triggered' : '✅ Within Testing Budget') + ')\n';
+      if (canSeeCosts()) bundle += '- **Fact Check Usage:** ' + analystTokens.toLocaleString() + ' / ' + analystLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.analystCostUsd) + ' USD (' + (summary.analystFallbackTriggered ? '⚠️ Fallback Triggered' : '✅ Within Testing Budget') + ')\n';
       bundle += '- **Total Article Cost:** ' + formatUSD(summary.totalCostUsd) + ' USD\n\n';
     }
   }
@@ -6223,20 +6106,20 @@ function viewFullArticleBundle() {
 
     let cleanArt = bestArticle.replace(/^#\s+[^\n]+\n+/, '').replace(/^Meta description:\s*[^\n]+\n+/i, '');
     cleanArt = cleanArt.replace(/^\*By[^\n]+\*\n+/gim, '');
-    cleanArt = cleanArt.replace(/^> \*\*(?:URL Slug|Meta Description|Primary Keyword|Fact-Check|Total Cost \/ Article|mimo-jev|pesat-x-jev)[^:]*:?\*\*[\s\S]*?\n---\n+/gim, '');
+    cleanArt = cleanArt.replace(/^> \*\*(?:URL Slug|Meta Description|Primary Keyword|Fact-Check|Total Cost \/ Article|analyst|analyst)[^:]*:?\*\*[\s\S]*?\n---\n+/gim, '');
     cleanArt = sanitizeArticleContent(cleanArt);
 
     const activeBrandName = getActiveBrand();
     const costSummary = getArticleCostSummary();
-    const jevLimit = costSummary.jevLimit;
-    const jevTokens = costSummary.jevTotalTokens;
+    const analystLimit = costSummary.analystLimit;
+    const analystTokens = costSummary.analystTotalTokens;
     readingContent = '# ' + title + '\n\n';
     readingContent += `*By ${activeBrandName} Editorial Team | Independently Fact-Checked by Subject Specialists | Updated 2026*\n\n`;
     readingContent += '> **URL Slug:** `/' + slug.replace(/^\//, '') + '`\n>\n';
     readingContent += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\n>\n';
     readingContent += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\n>\n';
-    if (canSeeCosts()) readingContent += '> **Fact-Check (Step 2J):** `fact-check engine` (In: ' + costSummary.jevInputTokens.toLocaleString() + ' + Out: ' + costSummary.jevOutputTokens.toLocaleString() + ' = ' + jevTokens.toLocaleString() + ' / ' + jevLimit.toLocaleString() + ' tokens — ' + formatUSD(costSummary.jevCostUsd) + ' USD' + (costSummary.jevFallbackTriggered ? ' - budget cap/fallback' : '') + ')\n>\n';
-    if (canSeeCosts()) readingContent += '> **Total Cost / Article:** **' + formatUSD(costSummary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(costSummary.llmCostUsd) + ' | Web Research: ' + formatUSD(costSummary.firecrawlCostUsd) + ' | AI Images: ' + formatUSD(costSummary.imageCostUsd) + ')\n\n';
+    if (canSeeCosts()) readingContent += '> **Fact-Check (Step 2J):** `fact-check engine` (In: ' + costSummary.analystInputTokens.toLocaleString() + ' + Out: ' + costSummary.analystOutputTokens.toLocaleString() + ' = ' + analystTokens.toLocaleString() + ' / ' + analystLimit.toLocaleString() + ' tokens — ' + formatUSD(costSummary.analystCostUsd) + ' USD' + (costSummary.analystFallbackTriggered ? ' - budget cap/fallback' : '') + ')\n>\n';
+    if (canSeeCosts()) readingContent += '> **Total Cost / Article:** **' + formatUSD(costSummary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(costSummary.llmCostUsd) + ' | Web Research: ' + formatUSD(costSummary.searchCostUsd) + ' | AI Images: ' + formatUSD(costSummary.imageCostUsd) + ')\n\n';
     readingContent += '---\n\n' + cleanArt;
   }
 
@@ -6358,7 +6241,7 @@ function copyCleanArticleOnly() {
   }
   let clean = sanitizeArticleContent(bestArticle);
   // Strip any metadata box if present
-  clean = clean.replace(/^> \*\*(?:URL Slug|Meta Description|Primary Keyword|Fact-Check|Total Cost \/ Article|mimo-jev|pesat-x-jev)[^:]*:?\*\*[\s\S]*?\n---\n+/gim, '');
+  clean = clean.replace(/^> \*\*(?:URL Slug|Meta Description|Primary Keyword|Fact-Check|Total Cost \/ Article|analyst|analyst)[^:]*:?\*\*[\s\S]*?\n---\n+/gim, '');
   clean = clean.replace(/^#\s+[^\n]+\n+/, '');
   clean = clean.replace(/^Meta description:\s*[^\n]+\n+/i, '');
   clean = clean.replace(/^\*By[^\n]+\*\n+/gim, '');
@@ -6518,9 +6401,7 @@ function cleanImagePromptForApi(promptText) {
   return text;
 }
 
-async function generatePesatImage(promptText, options = {}) {
-  const keys = getKeys();
-  const apiKey = keys.pesat || 'sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb';
+async function generateImage(promptText, options = {}) {
 
   // Strict aspect ratio locking: Infographic MUST ALWAYS be 1024x1792 (9:16 Portrait)
   const isInfographic = options.id === 'infographic' || options.ratio === '9:16';
@@ -6552,26 +6433,11 @@ async function generatePesatImage(promptText, options = {}) {
     size: size
   };
 
-  const headers = {
-    'Authorization': 'Bearer ' + apiKey,
-    'Content-Type': 'application/json'
-  };
-
-  // Only set User-Agent in environments where it is allowed (non-browser)
-  if (typeof navigator === 'undefined' || !navigator.userAgent) {
-    try {
-      headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
-    } catch {}
-  }
-
   const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   const timeoutId = setTimeout(() => { if (controller) controller.abort(new DOMException('Pipeline request timeout', 'TimeoutError')); }, 120000);
 
   try {
     const res = await postAIRequest({
-      directUrl: 'https://api.pesatrouter.com/v1/images/generations',
-      directKey: apiKey,
-      directBody: body,
       proxyPath: 'image',
       proxyBody: { prompt: body.prompt, negative_prompt: body.negative_prompt, size: body.size },
       signal: controller ? controller.signal : undefined
@@ -6584,7 +6450,7 @@ async function generatePesatImage(promptText, options = {}) {
 
     const data = await res.json();
     if (!data.data || !data.data[0] || !data.data[0].b64_json) {
-      throw new Error('Format response PesatRouter tidak memuat data[0].b64_json');
+      throw new Error('Format response AI engine tidak memuat data[0].b64_json');
     }
 
     const apiImgCost = Number(data.usage?.cost ?? data.usage?.total_cost ?? 0);
@@ -6724,7 +6590,7 @@ async function triggerConcurrentImageGeneration(maxImages) {
 
     try {
       const targetSize = (target.id === 'infographic' || target.ratio === '9:16') ? '1024x1792' : (document.getElementById('wv-image-size')?.value || '1792x1024');
-      const res = await generatePesatImage(target.prompt, { size: targetSize, id: target.id, title: target.title, ratio: target.ratio });
+      const res = await generateImage(target.prompt, { size: targetSize, id: target.id, title: target.title, ratio: target.ratio });
       generatedImages[target.id] = {
         ...generatedImages[target.id],
         b64_json: res.b64_json,
@@ -6792,7 +6658,7 @@ async function triggerInfographicGeneration() {
   renderDeliverableVisualDeckIfOpen();
 
   try {
-    const res = await generatePesatImage(target.prompt, { size: '1024x1792', id: target.id, title: target.title, ratio: '9:16' });
+    const res = await generateImage(target.prompt, { size: '1024x1792', id: target.id, title: target.title, ratio: '9:16' });
     generatedImages[target.id] = {
       ...generatedImages[target.id],
       b64_json: res.b64_json,
@@ -6864,7 +6730,7 @@ async function regenerateSingleImage(id) {
 
   try {
     const targetSize = (id === 'infographic' || target.ratio === '9:16') ? '1024x1792' : (document.getElementById('wv-image-size')?.value || '1792x1024');
-    const res = await generatePesatImage(target.prompt, { size: targetSize, id: target.id, title: target.title, ratio: target.ratio });
+    const res = await generateImage(target.prompt, { size: targetSize, id: target.id, title: target.title, ratio: target.ratio });
     generatedImages[id] = {
       ...generatedImages[id],
       b64_json: res.b64_json,
@@ -7236,9 +7102,9 @@ function switchResearchTab(tabName) {
 }
 
 function getResearchSourcesList() {
-  let sources = stepOutputs['firecrawl_sources'];
-  if (!sources && stepOutputs['raw_firecrawl']) {
-    try { sources = JSON.parse(stepOutputs['raw_firecrawl']); } catch {}
+  let sources = stepOutputs['web_sources'];
+  if (!sources && stepOutputs['raw_sources']) {
+    try { sources = JSON.parse(stepOutputs['raw_sources']); } catch {}
   }
   if (!sources || !Array.isArray(sources) || sources.length === 0) {
     const rawText = stepOutputs['live_search'] || (document.getElementById('ti-live-search') ? document.getElementById('ti-live-search').value : '');
@@ -7362,7 +7228,7 @@ function renderResearchModal() {
     if (!isAdminSession()) {
       rawEl.textContent = 'Data mentah hanya tersedia untuk admin.';
     } else {
-      const rawData = stepOutputs['raw_firecrawl'] || JSON.stringify(sources, null, 2) || '[]';
+      const rawData = stepOutputs['raw_sources'] || JSON.stringify(sources, null, 2) || '[]';
       rawEl.textContent = rawData;
     }
   }
@@ -7371,7 +7237,7 @@ function renderResearchModal() {
 function copyRawResearchJson() {
   if (!isAdminSession()) { showToast('⚠ Data mentah hanya untuk admin', 'warning'); return; }
   const sources = getResearchSourcesList();
-  const rawData = stepOutputs['raw_firecrawl'] || JSON.stringify(sources, null, 2);
+  const rawData = stepOutputs['raw_sources'] || JSON.stringify(sources, null, 2);
   navigator.clipboard.writeText(rawData).then(() => {
     showToast('✓ Raw research JSON copied to clipboard', 'success');
   });
@@ -7388,156 +7254,17 @@ function useAsArticle() {
 }
 
 // ─── API KEYS ─────────────────────────────────────────────────────────────────
-// ─── INTERNAL SEARCH KEYS (injected at build time) ───────────────────────────
-// scripts/build-worker.js mengganti object default ini dgn key dari .env (utk worker).
-// admin-ui.html tetap kompatibel saat dibuka langsung / di-test (fallback = object).
-// Priority: localStorage (external/user) > internal (build) > legacy default.
-const INTERNAL_SEARCH_KEYS = { firecrawl: [], tavily: '' };
-
+// Search, model and prompt secrets live in the Worker. Nothing here.
 function getKeys() {
-  const ik = (typeof INTERNAL_SEARCH_KEYS === 'object' && INTERNAL_SEARCH_KEYS) ? INTERNAL_SEARCH_KEYS : {};
-  // External: primary + pool dari localStorage (user)
-  const extPrimary = (localStorage.getItem('jdp_key_research_pool') || '').trim();
-  let extPool = [];
-  try {
-    const raw = localStorage.getItem('jdp_key_research_pool_extra');
-    if (raw) extPool = JSON.parse(raw);
-    if (!Array.isArray(extPool)) extPool = [];
-  } catch (e) { extPool = []; }
-  const extKeys = [extPrimary, ...extPool].map(k => String(k || '').trim()).filter(Boolean);
-  // Internal (build) SETELAH semua external — priority user di depan
-  const ikFcList = Array.isArray(ik.firecrawl) ? ik.firecrawl : [];
-  const intKeys = ikFcList.map(k => String(k || '').trim()).filter(Boolean);
-  // dedup, pertahankan urutan (external dulu, baru internal)
-  const seen = new Set();
-  const uniqFc = [];
-  for (const k of [...extKeys, ...intKeys]) { if (!seen.has(k)) { seen.add(k); uniqFc.push(k); } }
-  // Backup search: external dulu, internal sebagai cadangan
-  const tavilyExt = (localStorage.getItem('jdp_key_research_backup')||'').trim();
-  const ikTav = (typeof ik.tavily === 'string') ? ik.tavily.trim() : '';
+  // Kept for the admin settings form; values are only local preferences.
   return {
-    mimo: localStorage.getItem('jdp_key_llm_primary')||'sk-sr7pogwf4a679ezo4ljoxr0bwcq5z4sezf6lk4lr7w5819q2',
-    pesat: localStorage.getItem('jdp_key_llm_secondary')||'sk-pesat-3c2f89bd9a72302375f8e10ef9eba726891a81513f907dfb',
-    firecrawl: uniqFc[0] || '',
-    firecrawlKeys: uniqFc,
-    tavily: tavilyExt || ikTav,
-    hasExternalFirecrawl: extKeys.length > 0,
-    hasInternalFirecrawl: intKeys.length > 0,
-    hasExternalTavily: !!tavilyExt,
-    hasInternalTavily: !!ikTav,
-    openai: localStorage.getItem('jdp_key_openai')||'',
-    anthropic: localStorage.getItem('jdp_key_anthropic')||'',
-    deepseek: localStorage.getItem('jdp_key_deepseek')||'',
-    gemini: localStorage.getItem('jdp_key_gemini')||''
+    openai: localStorage.getItem('jdp_key_openai') || '',
+    anthropic: localStorage.getItem('jdp_key_anthropic') || '',
+    deepseek: localStorage.getItem('jdp_key_deepseek') || '',
+    gemini: localStorage.getItem('jdp_key_gemini') || ''
   };
 }
-// Key Web search yang sedang hangus (insufficient_credits) beserta waktu reset plan-nya.
-// Dipersist ke localStorage agar failover bertahan lintas sesi.
-function getDeadFirecrawlKeys() {
-  try {
-    const raw = localStorage.getItem('jdp_research_dead');
-    if (!raw) return {};
-    const obj = JSON.parse(raw);
-    return (obj && typeof obj === 'object') ? obj : {};
-  } catch (e) { return {}; }
-}
-function markFirecrawlKeyDead(key, resetsAt) {
-  if (!key) return;
-  const dead = getDeadFirecrawlKeys();
-  dead[key] = resetsAt || null;
-  if (!resetsAt) dead[key + '__at'] = new Date().toISOString(); // penanda waktu utk TTL prune
-  try { localStorage.setItem('jdp_research_dead', JSON.stringify(dead)); } catch (e) {}
-}
-function pruneDeadFirecrawlKeys() {
-  // Buang entri dead yang sudah lewat waktu reset.
-  // tanpa resetsAt -> anggap kuota harian, coba lagi setelah 1 jam (bukan seketika).
-  const dead = getDeadFirecrawlKeys();
-  const now = Date.now();
-  const NO_RESET_TTL_MS = 60 * 60 * 1000;
-  let changed = false;
-  for (const k of Object.keys(dead)) {
-    const raw = dead[k];
-    let stale;
-    if (raw) {
-      const t = Date.parse(raw);
-      stale = isNaN(t) ? true : (now > t);
-    } else {
-      // resetsAt tidak diketak UI: pakai waktu penanda yang disimpan bersama entri
-      const markedAt = dead[k + '__at'];
-      const t = markedAt ? Date.parse(markedAt) : NaN;
-      stale = isNaN(t) ? true : (now - t > NO_RESET_TTL_MS);
-    }
-    if (stale) { delete dead[k]; delete dead[k + '__at']; changed = true; }
-  }
-  if (changed) {
-    try {
-      const hasAny = Object.keys(dead).some(k => !k.endsWith('__at'));
-      if (hasAny) localStorage.setItem('jdp_research_dead', JSON.stringify(dead));
-      else localStorage.removeItem('jdp_research_dead');
-    } catch (e) {}
-  }
-  return dead;
-}
-function loadKeys() {
-  const k = getKeys();
-  const sp = getServicePricing();
-  pruneDeadFirecrawlKeys();
-  if (document.getElementById('key-llm-primary')) document.getElementById('key-llm-primary').value = k.mimo;
-  if (document.getElementById('key-llm-secondary')) document.getElementById('key-llm-secondary').value = k.pesat;
-  // Textarea hanya key external (user) — internal (build) tak boleh masuk localStorage via save
-  if (document.getElementById('key-research-pool')) {
-    let ext = [];
-    try {
-      const raw = localStorage.getItem('jdp_key_research_pool_extra');
-      const pool = raw ? JSON.parse(raw) : [];
-      const primary = localStorage.getItem('jdp_key_research_pool') || '';
-      ext = [primary, ...(Array.isArray(pool) ? pool : [])].map(s => String(s || '').trim()).filter(Boolean);
-    } catch (e) {}
-    document.getElementById('key-research-pool').value = ext.join('\n');
-  }
-  if (document.getElementById('key-research-backup')) document.getElementById('key-research-backup').value = (localStorage.getItem('jdp_key_research_backup') || '').trim();
-  updateSearchKeyStatusUI();
-  if (document.getElementById('limit-factcheck')) document.getElementById('limit-factcheck').value = getPesatXJevLimit();
-  if (document.getElementById('price-research-search')) document.getElementById('price-research-search').value = sp.firecrawlPerSearch;
-  if (document.getElementById('price-image-unit')) document.getElementById('price-image-unit').value = sp.imagePerUnit;
-  document.getElementById('key-openai').value = k.openai;
-  document.getElementById('key-anthropic').value = k.anthropic;
-  document.getElementById('key-deepseek').value = k.deepseek;
-  document.getElementById('key-gemini').value = k.gemini;
-}
-function saveKeys() {
-  if (document.getElementById("key-llm-primary")) localStorage.setItem("jdp_key_llm_primary", document.getElementById("key-llm-primary").value);
-  if (document.getElementById("key-llm-secondary")) localStorage.setItem("jdp_key_llm_secondary", document.getElementById("key-llm-secondary").value);
-  if (document.getElementById("key-research-pool")) {
-    // Satu key per baris (atau dipisah koma) -> key pertama = primary, sisanya = pool
-    const lines = document.getElementById("key-research-pool").value
-      .split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-    const seen = new Set(); const uniq = [];
-    for (const k of lines) { if (!seen.has(k)) { seen.add(k); uniq.push(k); } }
-    localStorage.setItem("jdp_key_research_pool", uniq[0] || '');
-    localStorage.setItem("jdp_key_research_pool_extra", JSON.stringify(uniq.slice(1)));
-  }
-  if (document.getElementById("key-research-backup")) localStorage.setItem("jdp_key_research_backup", document.getElementById("key-research-backup").value.trim());
-  updateSearchKeyStatusUI();
-  if (document.getElementById("limit-factcheck")) {
-    setPesatXJevLimit(document.getElementById("limit-factcheck").value);
-    updatePesatXJevTokenUI();
-  }
-  setServicePricing({
-    firecrawlPerSearch: document.getElementById('price-research-search')?.value,
-    imagePerUnit: document.getElementById('price-image-unit')?.value
-  });
-  updateArticleCostUI();
-  localStorage.setItem('jdp_key_openai', document.getElementById('key-openai').value);
-  localStorage.setItem('jdp_key_anthropic', document.getElementById('key-anthropic').value);
-  localStorage.setItem('jdp_key_deepseek', document.getElementById('key-deepseek').value);
-  localStorage.setItem('jdp_key_gemini', document.getElementById('key-gemini').value);
-  closeSettings();
-  showToast('✓ API keys, limits & pricing saved');
-}
 
-// ─── LIVE WEB SEARCH (Web search multi-key + Backup search fallback) ─────────────────
-// Bentuk hasil standar: [{ title, url, description }] — dipakai seluruh pipeline (1A/1B/4B).
 function normalizeSearchResults(arr) {
   if (!Array.isArray(arr)) return [];
   const out = [];
@@ -7553,257 +7280,72 @@ function normalizeSearchResults(arr) {
 }
 
 
-async function searchDuckDuckGoFallback(query, limit = 5) {
-  // Browser-safe fallback: ask our Worker proxy to scrape DuckDuckGo HTML results (no API key).
-  // Then summarize/normalize with the writing model so downstream steps get clean JSON evidence.
+async function searchWeb(query, limit = 5) {
+  // Search runs on the Worker: it holds the keys and does the failover.
+  const token = getAuthToken();
+  if (!token) { console.warn('searchWeb: not logged in'); return null; }
+  const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(new DOMException('Search timeout (30s)', 'TimeoutError')), 30000) : null;
   try {
-    const origin = (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : '';
-    const endpoint = (origin && origin !== 'null' && !origin.startsWith('file:'))
-      ? (origin + '/api/ddg-search?q=' + encodeURIComponent(query) + '&limit=' + encodeURIComponent(String(limit || 5)))
-      : '';
-    let results = [];
-    if (endpoint) {
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timeoutId = controller ? setTimeout(() => controller.abort(new DOMException('DDG search timeout','TimeoutError')), 12000) : null;
-      try {
-        const res = await fetch(endpoint, { signal: controller ? controller.signal : undefined });
-        if (timeoutId) clearTimeout(timeoutId);
-        if (res.ok) {
-          const json = await res.json();
-          if (json && Array.isArray(json.results)) results = json.results;
-        }
-      } catch (e) {
-        if (timeoutId) clearTimeout(timeoutId);
-        console.warn('DDG worker proxy failed:', e);
-      }
-    }
-
-    // Secondary fallback: try direct fetch via allorigins-style public proxy is NOT used (unreliable/CORS).
-    // If we have no results, return null so pipeline can continue with model knowledge (graceful degrade).
-    if (!results.length) return null;
-
-    // Normalize shape to Web search-like items
-    const normalized = results.slice(0, limit).map(r => ({
-      url: r.url || r.href || '',
-      title: r.title || '',
-      description: r.snippet || r.body || r.description || '',
-      markdown: ''
-    })).filter(r => r.url && r.title);
-
-    if (!normalized.length) return null;
-
-    // Summarize with the writing model for cleaner, compact evidence (best-effort).
-    try {
-      const keys = (typeof getKeys === 'function') ? getKeys() : {};
-      const mimoKey = ((keys && keys.mimo) ? String(keys.mimo) : '').trim();
-      if (mimoKey) {
-        const sys = 'You are a research summarizer. Extract factual, source-grounded findings. Return ONLY valid JSON.';
-        const usr = 'Keyword: ' + query + '\n\nDuckDuckGo search results (JSON):\n' + JSON.stringify(normalized).slice(0, 6000) + '\n\nReturn JSON: {"query":"","key_findings":[{"finding":"","source_name":"","url":""}],"summary":""}. Keep it concise and factual. No markdown fences.';
-        const model = 'mimo-v2.6-flash';
-        const body = { model, messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }], temperature: 0.2, max_tokens: 900, thinking: { type: 'disabled' } };
-        const controller2 = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const tid2 = controller2 ? setTimeout(() => controller2.abort(new DOMException('DDG summarize timeout','TimeoutError')), 20000) : null;
-        const resp = await fetch('https://api.xiaomimimo.com/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + mimoKey },
-          body: JSON.stringify(body),
-          signal: controller2 ? controller2.signal : undefined
-        });
-        if (tid2) clearTimeout(tid2);
-        if (resp.ok) {
-          const j = await resp.json();
-          const content = j?.choices?.[0]?.message?.content || '';
-          // Attach summary into first item's markdown so existing prompt injection (which reads markdown/description) benefits.
-          if (content) {
-            normalized[0].markdown = (normalized[0].markdown ? normalized[0].markdown + '\n\n' : '') + 'DDG_SUMMARY_JSON:\n' + content;
-          }
-        }
-      }
-    } catch (e) {
-      console.warn('DDG mimo-flash summarization skipped:', e);
-    }
-
-    return normalized;
-  } catch (e) {
-    console.warn('searchDuckDuckGoFallback error:', e);
-    return null;
-  }
-}
-async function searchTavily(query, limit = 5) {
-  const keys = getKeys();
-  const apiKey = keys.tavily;
-  if (!apiKey) return null;
-  let timeoutId = null;
-  try {
-    const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Search timeout (10s)', 'TimeoutError')), 10000);
-    const res = await fetch('https://api.tavily.com/search', {
+    const res = await fetch('/api/pipeline/search', {
       method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + apiKey,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ query: query, max_results: limit, include_answer: false }),
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ query: query, limit: limit }),
       signal: controller ? controller.signal : undefined
     });
     if (!res.ok) return null;
-    const json = await res.json();
-    const list = normalizeSearchResults(json && json.results);
+    const data = await res.json();
+    const list = normalizeSearchResults(data && data.results);
     if (list.length > 0) {
-      // Backup search free tier = $0 (rate terpisah bila diatur; default 0)
-      recordFirecrawlCost({
-        query,
-        limit,
-        resultsCount: list.length,
-        creditsUsed: 1,
-        costUsd: 0
-      });
+      const calls = Array.isArray(data.calls) ? data.calls : [];
+      const creditsUsed = calls.reduce((sum, c) => sum + (Number(c && c.credits) || 0), 0) || 1;
+      recordSearchCost({ query, limit, resultsCount: list.length, creditsUsed });
       return list;
     }
-    return null;
+    return list;
   } catch (e) {
-    console.warn('Tavily search error:', e);
+    console.warn('Web search failed:', e);
     return null;
   } finally {
     if (timeoutId) clearTimeout(timeoutId);
   }
 }
 
-async function searchFirecrawl(query, limit = 5) {
-  const keys = getKeys();
-  pruneDeadFirecrawlKeys();
-  const dead = getDeadFirecrawlKeys();
-  const pool = (keys.firecrawlKeys && keys.firecrawlKeys.length)
-    ? keys.firecrawlKeys
-    : (keys.firecrawl ? [keys.firecrawl] : []);
-  // 1) Coba tiap key Web search yang belum hangus (auto-failover).
-  // Retry-on-429: rate-limit per-IP (11 req/min free) BUKAN alasan fallback ke Backup search —
-  // bila SEMUA key kena 429 (tanpa 402/401), tunggu retry_after lalu 1× retry sebelum Backup search.
-  let sawRateLimit = false;
-  let maxRetryAfter = 0;
-  let retried = false;
-  do {
-  if (!pool.length) break;
-  for (const apiKey of pool) {
-    if (dead[apiKey]) continue; // sedang menunggu reset plan
-    let timeoutId = null;
-    try {
-      const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      // Web search v2 search can take ~10-12s; a 10s cap caused aborts and cascaded to Backup search/DDG fallbacks.
-      if (controller) timeoutId = setTimeout(() => controller.abort(new DOMException('Search timeout (20s)', 'TimeoutError')), 20000);
-      const res = await fetch('https://api.firecrawl.dev/v2/search', {
-        method: 'POST',
-        headers: {
-          'Authorization': 'Bearer ' + apiKey,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ query: query, limit: limit }),
-        signal: controller ? controller.signal : undefined
-      });
-      // 402 = kuota habis -> tandai key dead (pakai resets_at dari body bila ada) lalu lanjut key berikutnya.
-      // 401 = token invalid -> tandai dead tanpa resetsAt (retry ditunda 1 jam oleh prune TTL).
-      // 429 = rate-limit SESAAT -> JANGAN tandai dead; lewati key ini saja (dipakai lagi pada panggilan berikut).
-      if (res.status === 402 || res.status === 401) {
-        let resetsAt = null;
-        try {
-          const errJson = await res.json();
-          resetsAt = errJson && (errJson.resets_at || errJson.resetsAt ||
-            (errJson.error && errJson.error.resets_at)) || null;
-        } catch (e) {}
-        markFirecrawlKeyDead(apiKey, resetsAt);
-        console.warn('Firecrawl key unusable (' + res.status + '), failing over:', apiKey.slice(0, 12) + '…');
-        continue;
-      }
-      if (res.status === 429) {
-        // Rate limit sesaat: coba key berikutnya TANPA menandai dead.
-        // Catat retry_after untuk retry singkat (max 2s) agar pipeline tidak stall.
-        sawRateLimit = true;
-        try {
-          const errJson = await res.json();
-          const ra = Number(errJson && errJson.retry_after_seconds);
-          if (ra > 0) maxRetryAfter = Math.max(maxRetryAfter, Math.min(ra, 2));
-        } catch (e) {}
-        continue;
-      }
-      if (!res.ok) continue;
-      const json = await res.json();
-      // /v2 -> { success, data: { web: [...] } }; /v1 -> { success, data: [...] }
-      let rawList = null;
-      if (json && json.success) {
-        if (Array.isArray(json.data)) rawList = json.data;
-        else if (json.data && Array.isArray(json.data.web)) rawList = json.data.web;
-        else if (Array.isArray(json.web)) rawList = json.web;
-      }
-      const list = normalizeSearchResults(rawList);
-      if (list.length > 0) {
-        const creditsUsed = Number(json.creditsUsed ?? json.credits ?? 1);
-        recordFirecrawlCost({
-          query,
-          limit,
-          resultsCount: list.length,
-          creditsUsed: creditsUsed
-        });
-        return list;
-      }
-      // Sukses tapi kosong -> anggap key valid, berhenti (jangan bakar key lain)
-      return list;
-    } catch (e) {
-      console.warn('Firecrawl search error:', e);
-      // Network/timeout -> lanjut key berikutnya (bukan masalah kuota)
-      continue;
-    } finally {
-      if (timeoutId) clearTimeout(timeoutId);
-    }
+function loadKeys() {
+  const sp = getServicePricing();
+  if (document.getElementById('limit-factcheck')) document.getElementById('limit-factcheck').value = getAnalystLimit();
+  if (document.getElementById('price-research-search')) document.getElementById('price-research-search').value = sp.searchPerCall;
+  if (document.getElementById('price-image-unit')) document.getElementById('price-image-unit').value = sp.imagePerUnit;
+  const ids = ['openai', 'anthropic', 'deepseek', 'gemini'];
+  for (const id of ids) {
+    const el = document.getElementById('key-' + id);
+    if (el) el.value = localStorage.getItem('jdp_key_' + id) || '';
   }
+  updateSearchKeyStatusUI();
+}
 
-  // Semua key kena 429 (rate-limit per-IP, bukan kuota habis) & belum pernah retry
-  // -> tunggu singkat (max 2s) lalu 1× retry, SEBELUM fallback Backup search/DDG.
-  if (sawRateLimit && !retried) {
-    retried = true;
-    const waitMs = Math.max(500, Math.min((maxRetryAfter || 1) * 1000, 2000));
-    console.info('Firecrawl rate-limited (429), retry singkat dalam', waitMs + 'ms…');
-    await new Promise(r => setTimeout(r, waitMs));
-    continue;
+function saveKeys() {
+  for (const id of ['openai', 'anthropic', 'deepseek', 'gemini']) {
+    const el = document.getElementById('key-' + id);
+    if (el) localStorage.setItem('jdp_key_' + id, el.value);
   }
-  break;
-  } while (retried);
-
-  // 2) Semua key Web search habis/none -> fallback Backup search (gratis)
-  const tav = await searchTavily(query, limit);
-  if (tav && tav.length > 0) {
-    console.info('Live web search served by Tavily fallback (all Firecrawl keys exhausted).');
-    return tav;
+  if (document.getElementById('price-research-search')) {
+    localStorage.setItem('jdp_service_search', document.getElementById('price-research-search').value);
   }
-  // 3) Final fallback: DuckDuckGo (no API key) via Worker proxy + writing model summarizer
-  try {
-    const ddg = await searchDuckDuckGoFallback(query, limit);
-    if (ddg && ddg.length > 0) {
-      console.info('Live web search served by DuckDuckGo fallback.');
-      return ddg;
-    }
-  } catch (e) {
-    console.warn('DuckDuckGo fallback failed:', e);
+  if (document.getElementById('price-image-unit')) {
+    localStorage.setItem('jdp_service_image', document.getElementById('price-image-unit').value);
   }
-  return null;
+  closeSettings();
+  showToast('✓ Pengaturan disimpan');
 }
 
 function updateSearchKeyStatusUI() {
-  const dead = (function(){ pruneDeadFirecrawlKeys(); return getDeadFirecrawlKeys(); })();
-  const k = getKeys();
-  const total = k.firecrawlKeys.length;
-  const deadCount = k.firecrawlKeys.filter(x => dead[x]).length;
-  const fcSrc = k.hasExternalFirecrawl ? 'user' : (k.hasInternalFirecrawl ? 'int' : '-');
-  const tavSrc = k.hasExternalTavily ? 'user' : (k.hasInternalTavily ? 'int' : '-');
-  const fcTxt = `Firecrawl: ${total} key (${fcSrc})` + (deadCount ? ` ${deadCount} habis` : '');
-  const tavTxt = k.tavily ? `Tavily: aktif (${tavSrc})` : 'Tavily: -';
   const el = document.getElementById('research-key-status');
-  if (el) el.textContent = `${fcTxt} · ${tavTxt}`;
+  if (el) el.textContent = 'Riset web: dikelola server';
   const badge = document.getElementById('wv-search-keys-badge');
   if (badge) {
-    badge.textContent = deadCount ? `${total - deadCount}/${total} key` : `${total} key`;
-    badge.className = deadCount
-      ? 'text-[10px] text-red-300 bg-red-900/70 px-1.5 py-0.5 rounded border border-red-600/40'
-      : 'text-[10px] text-orange-400 bg-orange-900/70 px-1.5 py-0.5 rounded border border-orange-600/40';
+    badge.textContent = 'aktif';
+    badge.className = 'text-[10px] text-emerald-300 bg-emerald-900/70 px-1.5 py-0.5 rounded border border-emerald-600/40';
   }
 }
 function openSettings() {

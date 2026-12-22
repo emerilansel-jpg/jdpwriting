@@ -18,7 +18,7 @@ assert(beforeScript.includes('id="bundle-tab-raw"') && beforeScript.includes('id
 assert(beforeScript.includes('id="wv-article-cost-badge"'), 'Writer mode header must include USD cost badge');
 assert(beforeScript.includes('id="wv-total-cost-usd"'), 'Deliverable card must include USD cost stat');
 assert(beforeScript.includes('id="stat-run-cost"'), 'Sidebar must include live run cost stat');
-assert(beforeScript.includes('id="price-research-search"') && beforeScript.includes('id="price-image-unit"'), 'Settings modal must include Firecrawl & Image USD unit rate inputs');
+assert(beforeScript.includes('id="price-research-search"') && beforeScript.includes('id="price-image-unit"'), 'Settings modal must include web search & Image USD unit rate inputs');
 console.log('1. DOM Audit & UI Elements Verification: ✅ PASS');
 
 // 2. Setup mock sandbox
@@ -120,17 +120,17 @@ vm.runInContext(script, sandbox);
 
 // 3. Test USD rate configuration & formatting
 const defaultSP = sandbox.getServicePricing();
-assert.strictEqual(defaultSP.firecrawlPerSearch, 0.005, 'Default Firecrawl search unit price must be $0.005');
+assert.strictEqual(defaultSP.searchPerCall, 0.005, 'Default web search search unit price must be $0.005');
 assert.strictEqual(defaultSP.imagePerUnit, 0.03, 'Default PesatRouter image unit price must be $0.03');
 assert.strictEqual(sandbox.formatUSD(0), '$0.0000');
 assert.strictEqual(sandbox.formatUSD(0.000045), '$0.000045', 'Small USD values (<0.0001) must preserve 6-decimal precision');
 assert.strictEqual(sandbox.formatUSD(0.1542), '$0.1542');
 
-sandbox.setServicePricing({ firecrawlPerSearch: 0.004, imagePerUnit: 0.025 });
+sandbox.setServicePricing({ searchPerCall: 0.004, imagePerUnit: 0.025 });
 const updatedSP = sandbox.getServicePricing();
-assert.strictEqual(updatedSP.firecrawlPerSearch, 0.004);
+assert.strictEqual(updatedSP.searchPerCall, 0.004);
 assert.strictEqual(updatedSP.imagePerUnit, 0.025);
-sandbox.setServicePricing({ firecrawlPerSearch: 0.005, imagePerUnit: 0.03 }); // restore defaults
+sandbox.setServicePricing({ searchPerCall: 0.005, imagePerUnit: 0.03 }); // restore defaults
 console.log('2. Service Pricing & USD Precision Formatting: ✅ PASS');
 
 // 4. Setup mock article outputs DULU (guard hasActiveArticleOutput() harus aktif sebelum
@@ -148,24 +148,24 @@ vm.runInContext(`
   stepOutputs['2K'] = ${JSON.stringify(JSON.stringify({ seo_score: 91, geo_score: 92, overall_score: 92, pass: true }))};
 `, sandbox);
 
-// 5. Simulate complete article pipeline cost recording (LLM + mimo-jev Step 2J + Firecrawl + Images + System)
+// 5. Simulate complete article pipeline cost recording (LLM + analyst Step 2J + web search + Images + System)
 sandbox.resetCostTracker('how to calibrate espresso machine');
 
-// Firecrawl calls (2 queries)
-sandbox.recordFirecrawlCost({ query: 'how to calibrate espresso machine', limit: 5, resultsCount: 5, creditsUsed: 1 });
-sandbox.recordFirecrawlCost({ query: 'how to calibrate espresso machine research study', limit: 5, resultsCount: 4, creditsUsed: 1 });
+// web search calls (2 queries)
+sandbox.recordSearchCost({ query: 'how to calibrate espresso machine', limit: 5, resultsCount: 5, creditsUsed: 1 });
+sandbox.recordSearchCost({ query: 'how to calibrate espresso machine research study', limit: 5, resultsCount: 4, creditsUsed: 1 });
 
 // LLM steps
-sandbox.recordLLMCost({ stepId: '1A', configuredModel: 'mimo-flash', actualModel: 'mimo-flash', inputTokens: 1800, outputTokens: 600 });
-sandbox.recordLLMCost({ stepId: '1B', configuredModel: 'mimo-flash', actualModel: 'mimo-flash', inputTokens: 2500, outputTokens: 900 });
-sandbox.recordLLMCost({ stepId: '1E', configuredModel: 'mimo-flash', actualModel: 'mimo-flash', inputTokens: 3200, outputTokens: 2800 });
-// Step 2J: mimo-jev (policy: fact-check/fix model) — validates jev tracking
-sandbox.recordLLMCost({ stepId: '2J', configuredModel: 'mimo-jev', actualModel: 'mimo-jev', inputTokens: 2400, outputTokens: 800 });
-// Also verify fallback billing when configuredModel='mimo-jev' falls back to 'mimo-flash'
-sandbox.recordLLMCost({ stepId: '2K', configuredModel: 'mimo-jev', actualModel: 'mimo-flash', inputTokens: 3000, outputTokens: 700 });
-sandbox.recordLLMCost({ stepId: '3A', configuredModel: 'mimo-flash', actualModel: 'mimo-flash', inputTokens: 2000, outputTokens: 500 });
+sandbox.recordLLMCost({ stepId: '1A', configuredModel: 'writer', actualModel: 'writer', inputTokens: 1800, outputTokens: 600 });
+sandbox.recordLLMCost({ stepId: '1B', configuredModel: 'writer', actualModel: 'writer', inputTokens: 2500, outputTokens: 900 });
+sandbox.recordLLMCost({ stepId: '1E', configuredModel: 'writer', actualModel: 'writer', inputTokens: 3200, outputTokens: 2800 });
+// Step 2J: analyst (policy: fact-check/fix model) — validates jev tracking
+sandbox.recordLLMCost({ stepId: '2J', configuredModel: 'analyst', actualModel: 'analyst', inputTokens: 2400, outputTokens: 800 });
+// Also verify fallback billing when configuredModel='analyst' falls back to 'writer'
+sandbox.recordLLMCost({ stepId: '2K', configuredModel: 'analyst', actualModel: 'writer', inputTokens: 3000, outputTokens: 700 });
+sandbox.recordLLMCost({ stepId: '3A', configuredModel: 'writer', actualModel: 'writer', inputTokens: 2000, outputTokens: 500 });
 sandbox.recordSystemStepCost('4A', 'Skipped (0 internal links)');
-sandbox.recordLLMCost({ stepId: '4B', configuredModel: 'mimo-flash', actualModel: 'mimo-flash', inputTokens: 3500, outputTokens: 2600 });
+sandbox.recordLLMCost({ stepId: '4B', configuredModel: 'writer', actualModel: 'writer', inputTokens: 3500, outputTokens: 2600 });
 sandbox.recordSystemStepCost('5A', 'System API ($0.0000)');
 
 // Images (4 images @ $0.03 = $0.12)
@@ -175,32 +175,32 @@ sandbox.recordImageCost({ id: 'supporting_2', title: 'Supporting Image 2', size:
 sandbox.recordImageCost({ id: 'supporting_3', title: 'Supporting Image 3', size: '1792x1024' });
 
 const summary = sandbox.getArticleCostSummary();
-// Manual verification of exact math (current PRICING: mimo-flash in=0.00014/out=0.00028, mimo-jev in=0.000435/out=0.00087):
+// Manual verification of exact math (current PRICING: writer in=0.00014/out=0.00028, analyst in=0.000435/out=0.00087):
 // 1A: 1.8*0.00014 + 0.6*0.00028 = 0.000252 + 0.000168 = 0.000420
 // 1B: 2.5*0.00014 + 0.9*0.00028 = 0.000350 + 0.000252 = 0.000602
 // 1E: 3.2*0.00014 + 2.8*0.00028 = 0.000448 + 0.000784 = 0.001232
-// 2J: 2.4*0.000435 + 0.8*0.00087 = 0.001044 + 0.000696 = 0.001740  (mimo-jev)
+// 2J: 2.4*0.000435 + 0.8*0.00087 = 0.001044 + 0.000696 = 0.001740  (analyst)
 // 2K: 3.0*0.00014 + 0.7*0.00028 = 0.000420 + 0.000196 = 0.000616
 // 3A: 2.0*0.00014 + 0.5*0.00028 = 0.000280 + 0.000140 = 0.000420
 // 4B: 3.5*0.00014 + 2.6*0.00028 = 0.000490 + 0.000728 = 0.001218
 // LLM Total = 0.006248
-// Firecrawl = 2 * 0.005 = 0.01000
+// web search = 2 * 0.005 = 0.01000
 // Images = 4 * 0.03 = 0.12000
 // Grand Total = 0.136248
 assert(Math.abs(summary.llmCostUsd - 0.006248) < 1e-9, `Expected LLM cost 0.006248, got ${summary.llmCostUsd}`);
-assert(Math.abs(summary.jevCostUsd - 0.00174) < 1e-9, `Expected jev cost 0.00174, got ${summary.jevCostUsd}`);
-assert.strictEqual(summary.jevInputTokens, 2400);
-assert.strictEqual(summary.jevOutputTokens, 800);
-assert.strictEqual(summary.jevTotalTokens, 3200);
-assert(Math.abs(summary.firecrawlCostUsd - 0.01000) < 1e-9);
+assert(Math.abs(summary.analystCostUsd - 0.00174) < 1e-9, `Expected jev cost 0.00174, got ${summary.analystCostUsd}`);
+assert.strictEqual(summary.analystInputTokens, 2400);
+assert.strictEqual(summary.analystOutputTokens, 800);
+assert.strictEqual(summary.analystTotalTokens, 3200);
+assert(Math.abs(summary.searchCostUsd - 0.01000) < 1e-9);
 assert(Math.abs(summary.imageCostUsd - 0.12000) < 1e-9);
 assert(Math.abs(summary.totalCostUsd - 0.136248) < 1e-9, `Expected Grand Total 0.136248, got ${summary.totalCostUsd}`);
-assert.strictEqual(summary.byModel.length, 2, 'Should aggregate across mimo-flash and mimo-jev');
+assert.strictEqual(summary.byModel.length, 2, 'Should aggregate across writer and analyst');
 assert(summary.byStep.some(s => s.stepId === '4A' && s.costUsd === 0), 'Skipped 4A must appear as $0.0000 in step breakdown');
 console.log('3. Cost Calculation & Multi-Service Aggregation Math: ✅ PASS ($' + summary.totalCostUsd.toFixed(4) + ' USD)');
 
 // 5. Verify UI updates (badges, deliverable card, sidebar)
-assert(mockElements['wv-factcheck-badge'].innerHTML.includes('3,200 / 4,000 tok ($0.0017)'), 'mimo-jev badge must display tokens + USD');
+assert(mockElements['wv-factcheck-badge'].innerHTML.includes('3,200 / 4,000 tok ($0.0017)'), 'analyst badge must display tokens + USD');
 assert(mockElements['wv-article-cost-badge'].innerHTML.includes('$0.1362 USD'), 'Header cost badge must display total USD');
 assert.strictEqual(mockElements['wv-total-cost-usd'].textContent, '$0.1362', 'Deliverable card must show total USD');
 assert.strictEqual(mockElements['stat-run-cost'].textContent, '$0.1362', 'Sidebar must show live run USD');
@@ -251,11 +251,11 @@ console.log('6. History Persistence, Restore & .md Export with Cost Breakdown: �
 
 // 8. Test showResults actual fallback model billing & Step 4A skipped payload fix
 sandbox.resetCostTracker('fallback test');
-sandbox.showResults({ output: 'Audited OK', inputTokens: 1000, outputTokens: 500, model: 'mimo-flash', configuredModel: 'mimo-jev', costUsd: 0.0004 }, 'mimo-jev', 1200, 'json', '2J');
-assert.strictEqual(mockElements['stat-model-chip'].textContent, 'mimo-flash', 'showResults must display actual routed/fallback model');
+sandbox.showResults({ output: 'Audited OK', inputTokens: 1000, outputTokens: 500, model: 'writer', configuredModel: 'analyst', costUsd: 0.0004 }, 'analyst', 1200, 'json', '2J');
+assert.strictEqual(mockElements['stat-model-chip'].textContent, 'writer', 'showResults must display actual routed/fallback model');
 assert.strictEqual(mockElements['stat-cost'].textContent, '$0.0004', 'showResults must display actual billed USD');
 assert.doesNotThrow(() => {
-  sandbox.showResults({ output: 'Article text', inputTokens: 0, outputTokens: 0, totalTokens: 0, model: 'system:skipped', configuredModel: 'mimo-flash', costUsd: 0 }, 'mimo-flash', 0, 'markdown', '4A');
+  sandbox.showResults({ output: 'Article text', inputTokens: 0, outputTokens: 0, totalTokens: 0, model: 'system:skipped', configuredModel: 'writer', costUsd: 0 }, 'writer', 0, 'markdown', '4A');
 }, 'Step 4A skipped payload must pass showResults cleanly without TypeError');
 console.log('7. Fallback Model Billing & Step 4A Skip Safety: ✅ PASS');
 

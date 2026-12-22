@@ -9,7 +9,7 @@
         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
         <span>Save</span>
       </button>
-      <button onclick="stopN8nExecution()" id="stop-n8n-btn" class="px-2 py-1.5 text-xs bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/40 rounded-lg flex items-center gap-1 font-semibold" title="Stop VPS n8n run">
+      <button onclick="stopRemoteRun()" id="stop-run-btn" class="px-2 py-1.5 text-xs bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/40 rounded-lg flex items-center gap-1 font-semibold" title="Stop server run">
         <span class="w-2 h-2 rounded-full bg-rose-500"></span>
         <span class="hidden sm:inline">Stop</span>
       </button>
@@ -44,7 +44,7 @@
           <h1 id="step-title-display" class="text-xl font-bold text-white">Generate Article</h1>
           <span id="step-search-engine-badge" class="hidden text-xs bg-orange-950/80 border border-orange-700/60 text-orange-300 px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1.5 shadow-sm">
             <span class="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse"></span>
-            <span>Web Search: Firecrawl API Active</span>
+            <span>Web Search: active</span>
           </span>
           <label class="flex items-center gap-1.5 ml-3">
             <input type="checkbox" id="step-enabled" checked onchange="markDirty()" class="w-4 h-4 accent-blue-500">
@@ -80,13 +80,14 @@
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="block text-xs font-semibold text-slate-300">LLM Synthesis Model</label>
-            <span id="cfg-web-search-tag" class="hidden text-[11px] text-orange-400 font-mono font-medium">+ Firecrawl Search</span>
+            <span id="cfg-web-search-tag" class="hidden text-[11px] text-orange-400 font-mono font-medium">+ web search</span>
           </div>
           <select id="cfg-model" onchange="onModelChange()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-white">
-            <optgroup label="PesatRouter (Unified AI)">
-              <option value="mimo-flash">mimo-flash (MiMo-V2.6-Flash · High Quality / Fast)</option>
-              <option value="mimo-jev">mimo-jev (MiMo-V2.6-Pro · Fact-Check & Fix)</option>
-              <option value="pesat-flash">pesat-flash (PesatRouter fallback)</option>
+            <optgroup label="AI engine (server-side)">
+              <option value="writer">writer (text steps)</option>
+              <option value="analyst">analyst (fact-check / step 2J)</option>
+              <option value="system:wordpress">system (WordPress)</option>
+              <option value="system:google-index">system (indexing)</option>
             </optgroup>
             <optgroup label="OpenAI">
               <option value="gpt-4o">gpt-4o</option>
@@ -261,7 +262,7 @@
       <div class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
           <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Step Label</label><input type="text" id="adv-label" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200"></div>
-          <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">n8n Workflow ID</label><input type="text" id="adv-workflow-id" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200 font-mono"></div>
+          <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Workflow ID</label><input type="text" id="adv-workflow-id" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200 font-mono"></div>
         </div>
         <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Extra Context JSON</label><textarea id="adv-context-json" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200 font-mono" rows="3" placeholder='{"tone":"professional","brand":"SF Academy"}'></textarea></div>
         <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Output Variables to Extract</label><input type="text" id="adv-output-vars" onchange="markDirty()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-2 text-sm text-slate-200 font-mono" placeholder="title, meta_description, slug, word_count"></div>
@@ -345,21 +346,21 @@
       <div class="space-y-2">
         <div>
           <label class="block text-xs text-slate-400 mb-1">{{serp_data}}</label>
-          <textarea id="ti-serp" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="3" placeholder="AI will analyze SERP based on Firecrawl results automatically. Paste here only if you want to override."></textarea>
+          <textarea id="ti-serp" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="3" placeholder="AI will analyze SERP based on live web search results automatically. Paste here only if you want to override."></textarea>
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs text-orange-400 font-semibold">{{live_search_data}} <span class="text-slate-500">(Firecrawl Web Results)</span></label>
+            <label class="block text-xs text-orange-400 font-semibold">{{live_search_data}} <span class="text-slate-500">(live web results)</span></label>
             <div class="flex items-center gap-1.5">
-              <button onclick="openResearchModal()" type="button" class="text-[10px] bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm transition cursor-pointer" title="Buka panel inspect data Firecrawl & raw JSON">
+              <button onclick="openResearchModal()" type="button" class="text-[10px] bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm transition cursor-pointer" title="Buka panel inspect data riset web & raw JSON">
                 <span>👁</span> <span>View Results & JSON</span>
               </button>
               <button onclick="runResearchSearch()" type="button" class="admin-only-tool text-[10px] bg-orange-950 hover:bg-orange-900 border border-orange-700/60 text-orange-300 px-2 py-0.5 rounded flex items-center gap-1 shadow-sm transition cursor-pointer">
-                <span>🔍</span> <span>Search with Firecrawl</span>
+                <span>🔍</span> <span>Search web</span>
               </button>
             </div>
           </div>
-          <textarea id="ti-live-search" class="w-full bg-surface-input border border-orange-500/40 rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="3" placeholder="Click 'Search with Firecrawl' to fetch live web data or let pipeline auto-fetch..."></textarea>
+          <textarea id="ti-live-search" class="w-full bg-surface-input border border-orange-500/40 rounded px-3 py-1.5 text-xs text-slate-300 font-mono" rows="3" placeholder="Click 'Search web' to fetch live web data or let pipeline auto-fetch..."></textarea>
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">{{info_gain}}</label>

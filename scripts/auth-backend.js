@@ -124,7 +124,8 @@
           if (!found) return json({ ok: false, error: 'Login required.' }, 401);
           if (found.session.role !== 'admin') return json({ ok: false, error: 'Admin only.' }, 403);
           const shell = (typeof DEV_SHELL === 'object' && DEV_SHELL) ? DEV_SHELL : { headerActions: '', devView: '' };
-          return json({ ok: true, headerActions: shell.headerActions, devView: shell.devView });
+          // FR-08 P3: step prompts are shipped with the admin shell only.
+          return json({ ok: true, headerActions: shell.headerActions, devView: shell.devView, stepPrompts: shell.stepPrompts || {} });
         }
 
         return json({ ok: false, error: 'Not found.' }, 404);

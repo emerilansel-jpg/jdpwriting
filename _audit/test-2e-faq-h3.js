@@ -5,6 +5,10 @@ const vm = require('vm');
 
 const htmlFile = process.env.HTML_FILE || 'admin-ui.html';
 const html = fs.readFileSync(htmlFile, 'utf8');
+// FR-08: step prompts live in the Worker module now.
+const PIPELINE_STEPS = new Function(fs.readFileSync('scripts/pipeline-prompts.js', 'utf8') + String.fromCharCode(10) + 'return PIPELINE_STEPS;')();
+function serverPrompt(id) { const found = Object.values(PIPELINE_STEPS).find(s => s.id === id); return found || { systemPrompt: '', userPrompt: '', temp: 0, maxTokens: 0 }; }
+
 const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
 const mockElements = {};
@@ -81,12 +85,12 @@ console.log('4. Sanitizer normalizes leftover FAQ Q:/A:: PASS');
 
 // 5) Step 2E prompt requires H3-style question/answer and forbids Q:/A: prefixes
 const step2E = vm.runInContext("stepData.find(s => s.id === '2E')", sandbox);
-assert(step2E.userPrompt.includes('FORMAT RULE (CRITICAL)'), '2E prompt must contain format rule');
-assert(step2E.userPrompt.includes('H3 heading (###)'), '2E prompt must require H3 question rendering');
-assert(step2E.userPrompt.includes('WITHOUT any "Q:"'), '2E prompt must forbid Q: prefix');
-assert(step2E.userPrompt.includes('WITHOUT any "A:"'), '2E prompt must forbid A: prefix');
-assert(step2E.userPrompt.includes('"faqs"'), '2E prompt must require faqs array in JSON');
-assert(step2E.systemPrompt.includes('no "Q:" prefix'), '2E system prompt must forbid Q: prefix');
+assert(serverPrompt('2E').userPrompt.includes('FORMAT RULE (CRITICAL)'), '2E prompt must contain format rule');
+assert(serverPrompt('2E').userPrompt.includes('H3 heading (###)'), '2E prompt must require H3 question rendering');
+assert(serverPrompt('2E').userPrompt.includes('WITHOUT any "Q:"'), '2E prompt must forbid Q: prefix');
+assert(serverPrompt('2E').userPrompt.includes('WITHOUT any "A:"'), '2E prompt must forbid A: prefix');
+assert(serverPrompt('2E').userPrompt.includes('"faqs"'), '2E prompt must require faqs array in JSON');
+assert(serverPrompt('2E').systemPrompt.includes('no "Q:" prefix'), '2E system prompt must forbid Q: prefix');
 console.log('5. Step 2E prompt rules: PASS');
 
 console.log('\nALL STEP 2E FAQ H3 TESTS PASSED');

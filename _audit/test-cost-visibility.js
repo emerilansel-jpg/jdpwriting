@@ -4,6 +4,10 @@ const fs = require('fs');
 const assert = require('assert');
 
 const html = fs.readFileSync('admin-ui.html', 'utf8');
+// FR-08: step prompts live in the Worker module now.
+const PIPELINE_STEPS = new Function(fs.readFileSync('scripts/pipeline-prompts.js', 'utf8') + String.fromCharCode(10) + 'return PIPELINE_STEPS;')();
+function serverPrompt(id) { const found = Object.values(PIPELINE_STEPS).find(s => s.id === id); return found || { systemPrompt: '', userPrompt: '', temp: 0, maxTokens: 0 }; }
+
 const htmlPart = html.slice(0, html.lastIndexOf('<script>'));
 const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
@@ -31,13 +35,14 @@ assert(script.includes("costCardEl.style.display = showCosts ? '' : 'none'"), 'c
 console.log('4. Cost badge + card hidden for non-admin: PASS');
 
 // 5. Token badge shows USD only to admin
-assert(script.includes("${canSeeCosts() ? ' (' + formatUSD(jevUsd) + ')' : ''}"), '2J token badge must hide USD for non-admin');
+assert(script.includes("${canSeeCosts() ? ' (' + formatUSD(analystUsd) + ')' : ''}"), '2J token badge must hide USD for non-admin');
 console.log('5. Token badge USD admin-only: PASS');
 
 // 6. Every AI call goes through the proxy helper (no direct browser call by default)
-assert((script.match(/postAIRequest\(\{/g) || []).length >= 2, 'callLLM and image generation must use postAIRequest');
+assert(script.includes("fetch('/api/pipeline/step'"), 'callLLM must use the server step route');
+assert(script.includes("fetch('/api/pipeline/search'"), 'web search must use the server search route');
 assert(script.includes("const AI_PROXY_BASE = '/api/ai/';"), 'proxy base must be the app domain');
-assert(script.includes("proxyPath: 'chat'") && script.includes("proxyPath: 'image'"), 'chat and image must both use the proxy');
+assert(script.includes("proxyPath: 'image'"), 'image generation must use the proxy');
 console.log('6. AI calls routed through proxy: PASS');
 
 console.log('\n=== ALL COST VISIBILITY CHECKS PASSED ===');

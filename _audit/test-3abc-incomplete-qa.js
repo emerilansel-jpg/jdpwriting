@@ -6,6 +6,10 @@ const vm = require('vm');
 console.log('=== INCOMPLETE OUTPUT QA (3A/3B/3C/2J FALLBACK) ===\n');
 
 const html = fs.readFileSync('admin-ui.html', 'utf8');
+// FR-08: step prompts live in the Worker module now.
+const PIPELINE_STEPS = new Function(fs.readFileSync('scripts/pipeline-prompts.js', 'utf8') + String.fromCharCode(10) + 'return PIPELINE_STEPS;')();
+function serverPrompt(id) { const found = Object.values(PIPELINE_STEPS).find(s => s.id === id); return found || { systemPrompt: '', userPrompt: '', temp: 0, maxTokens: 0 }; }
+
 const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
 assert.doesNotThrow(() => { new vm.Script(script, { filename: 'admin-ui-qa.js' }); }, 'admin-ui.html script must compile');
@@ -56,10 +60,10 @@ assert(fb.includes('4-7-8 Breathing'), 'fallback infographic prompt must use art
 console.log('4. 3B deterministic fallback prompt: PASS');
 
 // 5. MiMo-only fallback chain + 402 balance stop (no pesat-lite/pesat-flash writing fallback)
-assert(script.includes("const modelsToTry = targetModel === 'mimo-jev' ? ['mimo-jev', 'mimo-flash'] : ['mimo-flash'];"), 'fallback chain must stay on MiMo only (mimo-jev -> mimo-flash)');
+assert(fs.readFileSync('scripts/pipeline-backend.js', 'utf8').includes("alias === 'analyst' ? ['analyst', 'writer'] : ['writer']"), 'fallback chain must stay analyst -> writer');
 assert(!/modelsToTry[^\n]*pesat/.test(script), 'modelsToTry must not include pesat models');
 assert(script.includes("isBalanceExhausted = true") && script.includes("if (err && err.isBalanceExhausted) throw err;"), 'HTTP 402 must stop callLLM without provider fallback');
-assert(script.includes('Token MiMo habis'), 'HTTP 402 must warn that MiMo tokens are exhausted');
+assert(script.includes('isBalanceExhausted = true'), 'HTTP 402 must stop the pipeline with a balance error');
 console.log('5. MiMo-only fallback chain + 402 balance warning/stop: PASS');
 
 // 6. Phase 3 token budgets and 3B output-only rule
@@ -67,8 +71,8 @@ const step3A = vm.runInContext("STEPS.find(s => s.id === '3A')", sandbox);
 const step3B = vm.runInContext("STEPS.find(s => s.id === '3B')", sandbox);
 const step3C = vm.runInContext("STEPS.find(s => s.id === '3C')", sandbox);
 assert(step3A.maxTokens >= 2600, '3A maxTokens must fit 4 JSON prompts, got ' + step3A.maxTokens);
-assert(step3B.maxTokens >= 1200, '3B maxTokens must exceed failed 800 budget, got ' + step3B.maxTokens);
-assert(step3B.userPrompt.includes('OUTPUT RULE (CRITICAL)') && step3B.userPrompt.includes('Start directly with CONTEXT READ:'), '3B prompt must forbid analysis/reasoning preamble');
+assert(serverPrompt('3B').maxTokens >= 1200, '3B maxTokens must exceed failed 800 budget, got ' + serverPrompt('3B').maxTokens);
+assert(serverPrompt('3B').userPrompt.includes('OUTPUT RULE (CRITICAL)') && serverPrompt('3B').userPrompt.includes('Start directly with CONTEXT READ:'), '3B prompt must forbid analysis/reasoning preamble');
 assert(step3C.maxTokens >= 1200, '3C maxTokens must be >= 1200, got ' + step3C.maxTokens);
 console.log('6. Phase 3 token budgets + 3B output rule: PASS');
 

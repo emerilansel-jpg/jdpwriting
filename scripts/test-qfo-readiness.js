@@ -5,6 +5,10 @@ const vm = require('vm');
 console.log('=== QFO (QUERY FAN-OUT) READINESS TEST ===\n');
 
 const html = fs.readFileSync('admin-ui.html', 'utf8');
+// FR-08: step prompts live in the Worker module now.
+const PIPELINE_STEPS = new Function(fs.readFileSync('scripts/pipeline-prompts.js', 'utf8') + String.fromCharCode(10) + 'return PIPELINE_STEPS;')();
+function serverPrompt(id) { const found = Object.values(PIPELINE_STEPS).find(s => s.id === id); return found || { systemPrompt: '', userPrompt: '', temp: 0, maxTokens: 0 }; }
+
 const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
 // 1. Script compiles
@@ -138,7 +142,7 @@ console.log('7b. refresh + render QFO card: PASS (stored total=' + storedQfo.tot
 
 // 8. Prompt rules injected
 const stepData = vm.runInContext('stepData', sandbox);
-const byId = (id) => stepData.find(s => s.id === id);
+const byId = (id) => serverPrompt(id);
 assert(byId('1A').userPrompt.includes('fanout_queries'), '1A prompt must ask for fanout_queries');
 assert(byId('1D').userPrompt.includes('QFO (QUERY FAN-OUT) COVERAGE'), '1D prompt must include QFO coverage rule');
 assert(byId('1D2').userPrompt.includes('QFO INTENT GAP CHECK'), '1D2 prompt must include QFO intent gap check');
