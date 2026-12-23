@@ -3,6 +3,21 @@
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
 > Status: **Production Ready** · Last Updated: **2026-12-23**
 >
+## 📌 TL;DR — Sesi 2026-12-23 (Audit additional_instruction + fix edge case)
+
+**Audit:** `additional_instruction` terbukti bekerja end-to-end (Writer mode via server template, Dev mode via local prompt, placeholder, reset) memakai harness Worker + VM `admin-ui.html`. Ditemukan satu bug nyata: dedupe lama `out.includes(additionalInstruction)` / `out.includes(userText)` melewati instruksi jika teks instruksi (mis. `table`, `casual`) sudah muncul alami di prompt; di sisi client, `flatVars` juga bisa mengganti placeholder sebelum helper dipanggil.
+
+**Fix (`admin-ui.html`, `scripts/pipeline-backend.js`):**
+- Client `applyAdditionalInstructionToPrompt`: dedupe hanya berdasarkan marker `ADDITIONAL INSTRUCTION (USER-SPECIFIED`; placeholder `{{additional_instruction}}` diganti persis sekali (atau dibersihkan jika instruksi kosong); `runTestInternal` menerapkannya sebelum `flatVars` dan menghapus key `additional_instruction` dari substitusi umum; payload menandai `additional_applied` saat prompt lokal sudah diproses.
+- Server `/api/pipeline/step`: helper `appendAdditionalInstruction`; `applyVars` mendeteksi placeholder di template mentah sebelum substitusi; `explicitUser` menghormati `additional_applied` agar tidak dobel di Dev mode; `out.includes(additionalInstruction)` dihapus.
+- `scripts/test-internal-linking-rules.js` ditambah assertion untuk instruksi pendek yang sudah ada di prompt, placeholder kosong, dan flag `additional_applied`.
+
+**QA:** `scripts/test-internal-linking-rules.js` 7/7 PASS; `scripts/test-internal-links-brand.js` 7/7 PASS; `scripts/test-inject-internal.js` PASS; `scripts/test-internal-linking-facts.js` PASS; `scripts/test-speed-quality-qa.js` 12/12 PASS; `scripts/test-ui-fixes.js` PASS; `_audit/test-fr08-pipeline-api.js` ALL PASS; `_audit/test-3abc-incomplete-qa.js` 9/9 PASS; audit harness Worker+VM PASS.
+
+**Deploy + live verify (2026-12-23T04:11:26Z):** Worker `jdp-pipeline-admin` deployed (build 667.564 bytes); `https://jdpwriter.com` HTTP 200 memuat `wv-additional-instruction` dan `payload.additional_applied = true`; built worker memuat `appendAdditionalInstruction` dan `body.additional_applied`.
+
+**Commit:** `97232e7` fix(pipeline): apply additional instruction reliably on server and dev prompts.
+
 ## 📌 TL;DR — Sesi 2026-12-23 (Internal linking 7 rules, contextual key takeaway, additional instruction)
 
 **Masalah:** Internal link belum mengikuti 7 aturan baku (min 3 link, max 2 per section, anchor wajib sesuai slug, tanpa link di title/meta/alt/heading, 1 link = 1 keyword, tanpa link 1 kalimat penuh), heading `Key Takeaways` terlalu generik, dan belum ada field instruksi tambahan opsional.
