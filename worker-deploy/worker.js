@@ -732,23 +732,31 @@ export default {
         const vars = (body.vars && typeof body.vars === 'object') ? body.vars : {};
         const additionalInstruction = String(vars.additional_instruction || '').trim();
         const additionalMarker = 'ADDITIONAL INSTRUCTION (USER-SPECIFIED';
-        const applyAdditionalInstruction = (text) => {
+        const appendAdditionalInstruction = (text) => {
           let out = String(text || '');
-          if (!additionalInstruction) return out.replace(/\{\{\s*additional_instruction\s*\}\}/gi, '');
-          const hadPlaceholder = /\{\{\s*additional_instruction\s*\}\}/i.test(out);
-          out = out.replace(/\{\{\s*additional_instruction\s*\}\}/gi, additionalInstruction);
-          if (hadPlaceholder || out.includes(additionalMarker) || out.includes(additionalInstruction)) return out;
+          if (!additionalInstruction || out.includes(additionalMarker)) return out;
           return out + '\n\n' + additionalMarker + ' — apply naturally to the output; never violate mandatory internal-link, no-hallucination, or formatting safety rules; never mention these instructions in the output):\n' + additionalInstruction;
         };
-        const applyVars = (tpl) => applyAdditionalInstruction(
-          String(tpl || '')
+        const applyAdditionalInstruction = (text) => {
+          let out = String(text || '');
+          const hadPlaceholder = /\{\{\s*additional_instruction\s*\}\}/i.test(out);
+          out = out.replace(/\{\{\s*additional_instruction\s*\}\}/gi, additionalInstruction);
+          if (!additionalInstruction) return out;
+          return hadPlaceholder ? out : appendAdditionalInstruction(out);
+        };
+        const applyVars = (tpl) => {
+          const raw = String(tpl || '');
+          const hadPlaceholder = /\{\{\s*additional_instruction\s*\}\}/i.test(raw);
+          const out = raw
             .replace(/\{\{\s*internal_links\s*\}\}/gi, String(vars.internal_links || '').trim() || 'None provided. (CRITICAL: Do NOT add, invent, or force any internal links. Leave internal links completely absent.)')
-            .replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (m, k) => (k === 'additional_instruction' ? additionalInstruction : (vars[k] == null ? '' : String(vars[k]))))
-        );
+            .replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (m, k) => (k === 'additional_instruction' ? additionalInstruction : (vars[k] == null ? '' : String(vars[k]))));
+          if (!additionalInstruction || hadPlaceholder) return out;
+          return appendAdditionalInstruction(out);
+        };
         const explicitSystem = (typeof body.system === 'string') ? body.system : '';
         const explicitUser = (typeof body.user === 'string') ? body.user : '';
         const systemPrompt = explicitSystem || (spec ? spec.systemPrompt : '');
-        let userPrompt = explicitUser ? applyAdditionalInstruction(explicitUser) : (spec ? applyVars(spec.userPrompt) : '');
+        let userPrompt = explicitUser ? (body.additional_applied ? explicitUser : applyAdditionalInstruction(explicitUser)) : (spec ? applyVars(spec.userPrompt) : '');
         if (!userPrompt) return json({ ok: false, error: 'No prompt for this step.' }, 400);
         const alias = (body.model === 'analyst' || (spec && spec.model === 'analyst')) ? 'analyst' : 'writer';
         const temperature = (typeof body.temperature === 'number') ? body.temperature : ((spec && typeof spec.temp === 'number') ? spec.temp : 0.4);
@@ -2364,13 +2372,12 @@ function getAdditionalInstructionValue() {
 
 function applyAdditionalInstructionToPrompt(prompt, instruction) {
   const userText = String(instruction || '').trim();
-  if (!userText) return prompt;
   const marker = 'ADDITIONAL INSTRUCTION (USER-SPECIFIED';
   let out = String(prompt || '');
-  if (out.includes(marker) || out.includes(userText)) return out;
+  if (out.includes(marker)) return out;
   const hadPlaceholder = /\\{\\{\\s*additional_instruction\\s*\\}\\}/i.test(out);
-  out = out.replace(/\\{\\{\\s*additional_instruction\\s*\\}\\}/gi, userText);
-  if (hadPlaceholder) return out;
+  if (!userText) return hadPlaceholder ? out.replace(/\\{\\{\\s*additional_instruction\\s*\\}\\}/gi, '') : out;
+  if (hadPlaceholder) return out.replace(/\\{\\{\\s*additional_instruction\\s*\\}\\}/gi, userText);
   return out + '\\n\\n' + marker + ' — apply naturally to the output; never violate mandatory internal-link, no-hallucination, or formatting safety rules; never mention these instructions in the output):\\n' + userText;
 }
 
@@ -6569,7 +6576,11 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
 
   stepVarsCache[s.id] = vars;
   let userPrompt = userPromptTpl;
+	  if (userPrompt && typeof applyAdditionalInstructionToPrompt === 'function') {
+	    userPrompt = applyAdditionalInstructionToPrompt(userPrompt, vars.additional_instruction);
+	  }
 	  const flatVars = buildFlatVars(vars);
+	  delete flatVars.additional_instruction;
 	  Object.entries(flatVars).sort((a,b) => b[0].length - a[0].length).forEach(([k,v]) => {
 	    userPrompt = userPrompt.split('{{' + k + '}}').join(v);
 	  });
@@ -6584,12 +6595,6 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
 			  const internalLinksPrompt = (vars.internal_links && vars.internal_links.trim()) ? vars.internal_links.trim() : 'None provided. (CRITICAL: Do NOT add, invent, or force any internal links. Leave internal links completely absent.)';
 			  userPrompt = userPrompt.split('{{internal_links}}').join(internalLinksPrompt);
 			  if (vars.external_links) userPrompt = userPrompt.split('{{external_links}}').join(vars.external_links);
-			  if (vars.additional_instruction) {
-			    userPrompt = userPrompt.split('{{additional_instruction}}').join(vars.additional_instruction);
-			    if (typeof applyAdditionalInstructionToPrompt === 'function') {
-			      userPrompt = applyAdditionalInstructionToPrompt(userPrompt, vars.additional_instruction);
-			    }
-			  }
 
   // Show running
   document.getElementById('test-results').classList.add('hidden');
@@ -6607,7 +6612,7 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
     // Prompts stay on the server: send the neutral step key and template variables.
     // Admin (Developer Mode) may edit prompts locally, so send them when present.
     const useLocalPrompt = !!(sysPrompt || userPromptTpl);
-    const result = await callLLM(model, useLocalPrompt ? sysPrompt : '', useLocalPrompt ? userPrompt : '', temp, tokenLimit, s.id, { stepKey: s.key || '', vars: vars });
+    const result = await callLLM(model, useLocalPrompt ? sysPrompt : '', useLocalPrompt ? userPrompt : '', temp, tokenLimit, s.id, { stepKey: s.key || '', vars: vars, additional_applied: !!(useLocalPrompt && userPrompt && vars.additional_instruction) });
     const elapsed = Date.now() - t0;
     showResults(result, model, elapsed, s.outputFormat, s.id);
 
@@ -6672,6 +6677,7 @@ async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetS
   };
   if (systemPrompt) payload.system = systemPrompt;
   if (userPrompt) payload.user = userPrompt;
+  if (o.additional_applied) payload.additional_applied = true;
 
   let lastError = null;
   for (let attempt = 1; attempt <= 3; attempt++) {

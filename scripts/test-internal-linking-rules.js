@@ -185,7 +185,13 @@ const placeholder = vm.runInContext(`applyAdditionalInstructionToPrompt('Prompt 
 assert(placeholder.includes('Use metric units') && !placeholder.includes('{{additional_instruction}}') && !placeholder.includes('ADDITIONAL INSTRUCTION (USER-SPECIFIED'), 'Placeholder instruction must substitute cleanly without duplicate block');
 const emptyInstr = vm.runInContext(`applyAdditionalInstructionToPrompt('Original prompt', '')`, sandbox);
 assert.strictEqual(emptyInstr, 'Original prompt', 'Empty instruction must leave prompt unchanged');
+const shortInstr = vm.runInContext(`applyAdditionalInstructionToPrompt('Prompt mentions a table naturally.', 'table')`, sandbox);
+assert(shortInstr.includes('ADDITIONAL INSTRUCTION (USER-SPECIFIED') && shortInstr.endsWith('table'), 'Short instruction text already present in prompt must still be applied');
+const emptyPlaceholder = vm.runInContext(`applyAdditionalInstructionToPrompt('Prompt {{additional_instruction}} slot', '')`, sandbox);
+assert(!emptyPlaceholder.includes('{{additional_instruction}}'), 'Empty instruction must clear placeholder');
 assert(backend.includes('additional_instruction') && backend.includes('applyAdditionalInstruction') && backend.includes('ADDITIONAL INSTRUCTION (USER-SPECIFIED'), 'Worker backend must apply additional_instruction server-side');
+assert(backend.includes('additional_applied') && !backend.includes('out.includes(additionalInstruction)'), 'Worker backend must not skip short instructions that naturally appear in prompt text');
+assert(html.includes('additional_applied') && html.includes('payload.additional_applied = true'), 'Client must mark locally-applied prompts to prevent server double-application');
 assert(html.includes('applyAdditionalInstructionToPrompt(userPrompt, vars.additional_instruction)'), 'Client local prompt path must apply additional_instruction');
 const PROM = new Function(promptsSrc + '\nreturn PIPELINE_STEPS;')();
 const mustPrompt = (key, re, label) => assert(re.test(PROM[key].userPrompt), 'Prompt ' + key + ' missing rule: ' + label);

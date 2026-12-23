@@ -160,23 +160,31 @@
         const vars = (body.vars && typeof body.vars === 'object') ? body.vars : {};
         const additionalInstruction = String(vars.additional_instruction || '').trim();
         const additionalMarker = 'ADDITIONAL INSTRUCTION (USER-SPECIFIED';
-        const applyAdditionalInstruction = (text) => {
+        const appendAdditionalInstruction = (text) => {
           let out = String(text || '');
-          if (!additionalInstruction) return out.replace(/\{\{\s*additional_instruction\s*\}\}/gi, '');
-          const hadPlaceholder = /\{\{\s*additional_instruction\s*\}\}/i.test(out);
-          out = out.replace(/\{\{\s*additional_instruction\s*\}\}/gi, additionalInstruction);
-          if (hadPlaceholder || out.includes(additionalMarker) || out.includes(additionalInstruction)) return out;
+          if (!additionalInstruction || out.includes(additionalMarker)) return out;
           return out + '\n\n' + additionalMarker + ' — apply naturally to the output; never violate mandatory internal-link, no-hallucination, or formatting safety rules; never mention these instructions in the output):\n' + additionalInstruction;
         };
-        const applyVars = (tpl) => applyAdditionalInstruction(
-          String(tpl || '')
+        const applyAdditionalInstruction = (text) => {
+          let out = String(text || '');
+          const hadPlaceholder = /\{\{\s*additional_instruction\s*\}\}/i.test(out);
+          out = out.replace(/\{\{\s*additional_instruction\s*\}\}/gi, additionalInstruction);
+          if (!additionalInstruction) return out;
+          return hadPlaceholder ? out : appendAdditionalInstruction(out);
+        };
+        const applyVars = (tpl) => {
+          const raw = String(tpl || '');
+          const hadPlaceholder = /\{\{\s*additional_instruction\s*\}\}/i.test(raw);
+          const out = raw
             .replace(/\{\{\s*internal_links\s*\}\}/gi, String(vars.internal_links || '').trim() || 'None provided. (CRITICAL: Do NOT add, invent, or force any internal links. Leave internal links completely absent.)')
-            .replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (m, k) => (k === 'additional_instruction' ? additionalInstruction : (vars[k] == null ? '' : String(vars[k]))))
-        );
+            .replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (m, k) => (k === 'additional_instruction' ? additionalInstruction : (vars[k] == null ? '' : String(vars[k]))));
+          if (!additionalInstruction || hadPlaceholder) return out;
+          return appendAdditionalInstruction(out);
+        };
         const explicitSystem = (typeof body.system === 'string') ? body.system : '';
         const explicitUser = (typeof body.user === 'string') ? body.user : '';
         const systemPrompt = explicitSystem || (spec ? spec.systemPrompt : '');
-        let userPrompt = explicitUser ? applyAdditionalInstruction(explicitUser) : (spec ? applyVars(spec.userPrompt) : '');
+        let userPrompt = explicitUser ? (body.additional_applied ? explicitUser : applyAdditionalInstruction(explicitUser)) : (spec ? applyVars(spec.userPrompt) : '');
         if (!userPrompt) return json({ ok: false, error: 'No prompt for this step.' }, 400);
         const alias = (body.model === 'analyst' || (spec && spec.model === 'analyst')) ? 'analyst' : 'writer';
         const temperature = (typeof body.temperature === 'number') ? body.temperature : ((spec && typeof spec.temp === 'number') ? spec.temp : 0.4);
