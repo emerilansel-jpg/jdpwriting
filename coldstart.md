@@ -1,8 +1,30 @@
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
-> Status: **Production Ready** · Last Updated: **2026-12-22**
+> Status: **Production Ready** · Last Updated: **2026-12-23**
 >
+## 📌 TL;DR — Sesi 2026-12-23 (Internal linking 7 rules, contextual key takeaway, additional instruction)
+
+**Masalah:** Internal link belum mengikuti 7 aturan baku (min 3 link, max 2 per section, anchor wajib sesuai slug, tanpa link di title/meta/alt/heading, 1 link = 1 keyword, tanpa link 1 kalimat penuh), heading `Key Takeaways` terlalu generik, dan belum ada field instruksi tambahan opsional.
+
+**Fix (`admin-ui.html`):**
+- Enforcement deterministik baru: `parseProvidedInternalLinks` (slug-only, tanpa alias hardcoded), `deriveInternalAnchorFromUrl` / `buildInternalAnchorPhrases`, `sanitizeInternalAnchor`, `anchorMatchesSlugTopic`, `looksLikeFullSentenceAnchor`, `enforceInternalLinkRules` (min 3 link, max 2 per section, dedupe URL, fallback `## Related Reading` max 2 link per blok), `injectMissingInternalLinks`.
+- Sanitasi metadata & heading: `stripLinksFromHeadingsAndMetadata`, `sanitizeMetadataTextValue` / `sanitizeMetadataValue` / `sanitizeMetadataOutput` (strip link dari title, meta description, alt text), hook di `showResults` (1D/1D2/2A/3A/3C), vars, bundle, reading preview, dan visual deck.
+- Heading generik di-rename kontekstual: `normalizeTopicLabel`, `getArticleContextTopic`, `buildContextualTakeawayHeading`, `buildContextualConclusionHeading`, `sanitizeHeadingStructure` (mis. `Key Takeaways for <Topik>`), tetap dikenali sebagai section takeaway/conclusion.
+- `formatWikipediaReferences` mengecualikan domain internal agar tidak duplikat link di `## References`.
+- Field opsional `#wv-additional-instruction` (Writer) + `#ti-additional-instruction` (Dev shell) + chip `{{additional_instruction}}`, `getAdditionalInstructionValue`, substitusi/append di prompt lokal.
+- Hook sanitasi `2A`/`3C` dan pembersihan heading/outline `1D`/`1D2` di `showResults`.
+
+**Fix server (`scripts/pipeline-prompts.js`, `scripts/pipeline-backend.js`, `scripts/dev-shell.html`):**
+- Semua prompt terkait (`outline.create`, `outline.qa`, `write.article`, `meta.seo`, `image.alt`, `link.internal`, `link.external` + system prompt 4A) memuat 7 aturan internal link, larangan link di heading/meta/alt, dan aturan rename key takeaway kontekstual.
+- `/api/pipeline/step` menerapkan `applyAdditionalInstruction` (substitusi placeholder atau append blok `ADDITIONAL INSTRUCTION`, dedupe).
+
+**QA:** `scripts/test-internal-linking-rules.js` 7/7 PASS; `scripts/test-internal-links-brand.js` 7/7 PASS; `scripts/test-inject-internal.js` PASS; `scripts/test-internal-linking-facts.js` PASS; `scripts/test-speed-quality-qa.js` 12/12 PASS; `scripts/test-cost-usd-breakdown.js` 7/7 PASS; `scripts/test-ui-fixes.js` PASS (helper ekstraksi disinkronkan); `_audit/test-fr08-pipeline-api.js` ALL PASS; regresi `_audit` 2e/2h/3abc/QFO/auth/bug-report/g6/dll PASS. Catatan: `scripts/test-fact-check-autofix.js` gagal pre-existing karena masih cek teks prompt 2J di `admin-ui.html` (prompt sudah pindah server-side).
+
+**Deploy + live verify (2026-12-23T03:57:45Z):** Worker `jdp-pipeline-admin` deployed (build 667.125 bytes, verified embedded OK); `https://jdpwriter.com` HTTP 200 memuat `wv-additional-instruction`, `ti-additional-instruction`, `enforceInternalLinkRules`, dan `Key Takeaways for`.
+
+**Commit:** `26f0a08` fix(pipeline): enforce internal linking rules, contextual takeaways, and additional instruction.
+
 ## 📌 TL;DR — Sesi 2026-12-22 (Fix error 401 di pipeline — auth header hilang di Worker)
 
 **Masalah:** Pipeline JDP error 401 sejak Step 1A.
