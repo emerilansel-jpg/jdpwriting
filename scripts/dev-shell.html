@@ -162,6 +162,7 @@
             <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{cta}}')">{{cta}}</span>
             <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{internal_links}}')">{{internal_links}}</span>
             <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{external_links}}')">{{external_links}}</span>
+            <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{additional_instruction}}')">{{additional_instruction}}</span>
             <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{serp_data}}')">{{serp_data}}</span>
             <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{info_gain}}')">{{info_gain}}</span>
             <span class="text-xs bg-slate-700 px-1.5 py-0.5 rounded cursor-pointer hover:bg-slate-600 text-slate-300" onclick="insertVar('{{lsi_keywords}}')">{{lsi_keywords}}</span>
@@ -328,6 +329,10 @@
         <div>
           <label class="block text-xs text-slate-400 mb-1">{{external_links}}</label>
           <input type="text" id="ti-external-links" value="" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-sm text-white" placeholder="Comma-separated authority URLs">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">{{additional_instruction}} <span class="text-slate-500">(optional special output instruction)</span></label>
+          <textarea id="ti-additional-instruction" rows="2" oninput="syncInputsToWriter()" class="w-full bg-surface-input border border-surface-border rounded px-3 py-1.5 text-xs text-white resize-y" placeholder="e.g. Add a local case study, use a more casual tone, keep budget options front and center"></textarea>
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">{{article}} <span class="text-slate-600">(paste article for optimization steps)</span></label>

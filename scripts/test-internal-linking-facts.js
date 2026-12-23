@@ -5,22 +5,30 @@ const vm = require('vm');
 console.log('=== TEST SUITE: STRICT INTERNAL LINKING & FACTUAL ACCURACY ===');
 
 const html = fs.readFileSync('admin-ui.html', 'utf8');
+const promptsSrc = fs.readFileSync('scripts/pipeline-prompts.js', 'utf8');
 const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
-// 1. Prompts must enforce PARTIAL KEYWORD and ZERO REFERRAL LANGUAGE
-assert(html.includes('PARTIAL KEYWORDS ONLY') || html.includes('PARTIAL KEYWORD ANCHORS'), 'Prompts must enforce partial keyword anchors');
-assert(html.includes('ZERO REFERRAL / META LANGUAGE (STRICTLY BANNED)'), 'Step 1E must ban referral language');
-assert(html.includes('ZERO META / REFERRAL FRAMING (STRICTLY FORBIDDEN)'), 'Step 4A must ban referral language');
-assert(html.includes('BANNED: "If your jade is sick, check this guide on'), 'Step 1E must include negative examples');
+// 1. Server-side prompts must enforce slug-matched anchors and zero referral language
+const PROM = new Function(promptsSrc + '\nreturn PIPELINE_STEPS;')();
+const writerPrompt = PROM['write.article'].userPrompt;
+const internalPrompt = PROM['link.internal'].userPrompt;
+assert(internalPrompt.includes('ANCHOR MUST MATCH URL SLUG/TOPIC'), 'Prompts must enforce slug-matched keyword anchors');
+assert(writerPrompt.includes('ANCHOR MUST MATCH URL SLUG/TOPIC'), 'Writer prompt must enforce slug-matched anchors');
+assert(writerPrompt.includes('ZERO REFERRAL WORDS'), 'Step 1E must ban referral language');
+assert(internalPrompt.includes('ZERO META / REFERRAL FRAMING (STRICTLY FORBIDDEN)'), 'Step 4A must ban referral language');
+assert(internalPrompt.includes('check this guide on [X]'), 'Step 4A must include negative examples');
+assert(writerPrompt.includes('NEVER use the generic heading "Key Takeaways"'), 'Step 1E must require contextual key takeaway heading');
+assert(internalPrompt.includes('MAXIMUM 2 LINKS PER OUTLINE SECTION'), 'Step 4A must cap 2 links per section');
+assert(internalPrompt.includes('NO LINKS IN TITLE/META/HEADINGS/ALT'), 'Step 4A must ban links in title/meta/headings/alt');
 console.log('1. Prompt Rules & Anti-Pattern Examples: ✅ PASS');
 
 // 2. Factual Accuracy Prompt Rules
-assert(html.includes('2-7-7'), 'Step 1E prompt must mandate standard 2-7-7 ratio');
-assert(html.includes('2-4-3'), 'Step 1E prompt must mention/ban fake 2-4-3 ratio');
-assert(html.includes('only provide dilute feeding in winter if the plant is actively producing visible new leaves') || html.includes('visible active new growth'), 'Winter feeding must be conditioned on visible new growth');
+assert(writerPrompt.includes('2-7-7'), 'Step 1E prompt must mandate standard 2-7-7 ratio');
+assert(writerPrompt.includes('2-4-3'), 'Step 1E prompt must mention/ban fake 2-4-3 ratio');
+assert(writerPrompt.includes('visible active new growth') || writerPrompt.includes('visible new growth'), 'Winter feeding must be conditioned on visible new growth');
 console.log('2. Factual Accuracy Rules (2-7-7 NPK & Winter Growth): ✅ PASS');
 
-// 3. Test sanitizeArticleContent on the exact user-pasted article with bad referral phrasing
+// 3. Test sanitizeArticleContent on an article with bad referral phrasing
 const testText = `
 Understanding feeding needs during [jade plant propagation](https://knowngarden.com/jade-plant-propagation/) keeps stems healthy:
 * **Root Establishment**: Keep the soil damp without adding nutrients. As with [propagating a philodendron](https://knowngarden.com/propagating-a-philodendron/) or other houseplants, baby roots burn easily from chemical salts.
@@ -34,7 +42,10 @@ const scriptContext = {
       if (id === 'wv-internal-links' || id === 'ti-links') {
         return { value: 'https://knowngarden.com/how-to-save-a-dying-jade-plant/\nhttps://knowngarden.com/jade-plant-propagation/' };
       }
-      return { value: 'KnownGarden', classList: { add: () => {}, remove: () => {} }, style: { setProperty: () => {} } };
+      if (id === 'wv-brand' || id === 'ti-brand') {
+        return { value: 'KnownGarden' };
+      }
+      return { value: '', classList: { add: () => {}, remove: () => {}, toggle: () => {} }, style: { setProperty: () => {} } };
     },
     querySelector: () => ({ classList: { add: () => {}, remove: () => {} } }),
     querySelectorAll: () => []

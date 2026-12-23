@@ -38,14 +38,29 @@ function extractFn(name) {
 
 // Transitive deps sanitize: getActiveBrand->inferBrandName, injectMissingInternalLinks,
 // deClutterExcessiveBolding->extractProperWebsiteName, extractAllExternalLinks,
-// ensureQuoteSourceLinks, formatWikipediaReferences->getFormattedAccessDate
+// ensureQuoteSourceLinks, formatWikipediaReferences->getFormattedAccessDate,
+// and the internal-link/takeaway helpers introduced by the linking rules.
 const helpers = [
-  'escapeRegex', 'inferBrandName', 'getActiveBrand', 'injectMissingInternalLinks',
+  'escapeRegex', 'inferBrandName', 'getActiveBrand',
+  'normalizeUrlForCompare', 'extractSlugFromUrl', 'makeGerundVerb', 'isLikelyActionVerb',
+  'deriveInternalAnchorFromUrl', 'buildInternalAnchorPhrases',
+  'parseProvidedInternalLinks', 'flattenMarkdownLinksInLine', 'isMetadataLine',
+  'stripLinksFromHeadingsAndMetadata',
+  'sanitizeMetadataTextValue', 'sanitizeMetadataValue', 'sanitizeMetadataOutput',
+  'normalizeTopicLabel', 'getArticleContextTopic', 'simpleStringHash',
+  'buildContextualTakeawayHeading', 'buildContextualConclusionHeading',
+  'sanitizeHeadingStructure', 'normalizeLinkToken',
+  'anchorMatchesSlugTopic', 'looksLikeFullSentenceAnchor',
+  'sanitizeInternalAnchor', 'isInternalLinkUrl', 'replacePhraseOutsideLinks',
+  'injectLinkIntoArticleLines', 'enforceInternalLinkRules', 'injectMissingInternalLinks',
   'deClutterExcessiveBolding', 'extractProperWebsiteName', 'extractAllExternalLinks',
   'ensureQuoteSourceLinks', 'getFormattedAccessDate', 'formatWikipediaReferences'
 ].map(extractFn).filter(Boolean).join('\n');
+const constsStart = html.indexOf('const INTERNAL_LINK_STOPWORDS');
+const constsEnd = html.indexOf('\n', html.indexOf(']);', constsStart));
+const constants = (constsStart >= 0 && constsEnd > constsStart) ? html.slice(constsStart, constsEnd + 1) : '';
 
-const sanitizeArticleContent = new Function('text', 'stepOutputs', 'document', 'localStorage', 'console', helpers + '\n' + fnCode);
+const sanitizeArticleContent = new Function('text', 'stepOutputs', 'document', 'localStorage', 'console', constants + '\n' + helpers + '\n' + fnCode);
 const _docStub = { getElementById: () => ({ value: '', dataset: {} }) };
 const _lsStub = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const run = (t) => sanitizeArticleContent(t, {}, _docStub, _lsStub, console);

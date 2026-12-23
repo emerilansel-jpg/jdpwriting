@@ -297,8 +297,8 @@ tailwind.config = {
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tautan Internal <span class="text-slate-500 font-normal">(1 per baris)</span></label>
-          <textarea id="wv-internal-links" oninput="onInternalLinksInput();syncInputsFromWriter();" rows="2" placeholder="https://yourdomain.com/article-1&#10;https://yourdomain.com/article-2" class="w-full bg-slate-950 border border-surface-border rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 outline-none resize-y"></textarea>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tautan Internal <span class="text-slate-500 font-normal">(1 per baris, minimal 3 disarankan)</span></label>
+          <textarea id="wv-internal-links" oninput="onInternalLinksInput();syncInputsFromWriter();" rows="2" placeholder="https://yourdomain.com/article-1&#10;https://yourdomain.com/article-2&#10;https://yourdomain.com/article-3" class="w-full bg-slate-950 border border-surface-border rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 outline-none resize-y"></textarea>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Brand / Situs <span class="text-slate-500 font-normal">(Auto dari link atau kustom)</span></label>
@@ -308,6 +308,11 @@ tailwind.config = {
           <label class="block text-xs font-semibold text-slate-300 mb-1.5">Ajakan Aksi (CTA) <span class="text-slate-500 font-normal">(Ditenun di penutup artikel)</span></label>
           <input type="text" id="wv-cta" oninput="syncInputsFromWriter()" placeholder="Unduh jadwal pemupukan lengkap kami" class="w-full bg-slate-950 border border-surface-border rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 outline-none">
         </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Instruksi Tambahan <span class="text-slate-500 font-normal">(Opsional — instruksi khusus agar output lebih fleksibel)</span></label>
+        <textarea id="wv-additional-instruction" oninput="syncInputsFromWriter()" rows="2" placeholder="mis. Tambahkan studi kasus lokal, fokus ke opsi anggaran rendah, atau ubah gaya bahasa lebih santai" class="w-full bg-slate-950 border border-surface-border rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 outline-none resize-y"></textarea>
       </div>
 
       <!-- Pembuatan Gambar AI Options Bar -->
@@ -993,6 +998,7 @@ const stepData = STEPS.map(s => ({...s}));
 
 const inputFieldMap = {
   keyword: 'ti-keyword', cta: 'ti-cta', brand_name: 'ti-brand', brand: 'ti-brand', internal_links: 'ti-links', external_links: 'ti-external-links',
+  additional_instruction: 'ti-additional-instruction',
   article: 'ti-article', prev_output: 'ti-prev', serp_data: 'ti-serp', info_gain: 'ti-info-gain',
   live_search_data: 'ti-live-search',
   lsi_keywords: 'ti-lsi', outline: 'ti-outline', eeat_hcu_eav_analysis: 'ti-eeat',
@@ -1460,10 +1466,12 @@ function syncInputsFromWriter() {
   const wvLinks = document.getElementById('wv-internal-links');
   const wvBrand = document.getElementById('wv-brand');
   const wvCta = document.getElementById('wv-cta');
+  const wvAdditional = document.getElementById('wv-additional-instruction');
   if (wvKw && document.getElementById('ti-keyword')) document.getElementById('ti-keyword').value = wvKw.value;
   if (wvLinks && document.getElementById('ti-links')) document.getElementById('ti-links').value = wvLinks.value;
   if (wvBrand && document.getElementById('ti-brand')) document.getElementById('ti-brand').value = wvBrand.value;
   if (wvCta && document.getElementById('ti-cta')) document.getElementById('ti-cta').value = wvCta.value;
+  if (wvAdditional && document.getElementById('ti-additional-instruction')) document.getElementById('ti-additional-instruction').value = wvAdditional.value;
 
   const currentKw = (wvKw ? wvKw.value : '').trim();
   const lastKw = (stepOutputs && stepOutputs['_last_keyword']) ? stepOutputs['_last_keyword'] : '';
@@ -1479,10 +1487,12 @@ function syncInputsToWriter() {
   const tiLinks = document.getElementById('ti-links');
   const tiBrand = document.getElementById('ti-brand');
   const tiCta = document.getElementById('ti-cta');
+  const tiAdditional = document.getElementById('ti-additional-instruction');
   if (tiKw && tiKw.value && document.getElementById('wv-keyword')) document.getElementById('wv-keyword').value = tiKw.value;
   if (tiLinks && tiLinks.value && document.getElementById('wv-internal-links')) document.getElementById('wv-internal-links').value = tiLinks.value;
   if (tiBrand && tiBrand.value && document.getElementById('wv-brand')) document.getElementById('wv-brand').value = tiBrand.value;
   if (tiCta && tiCta.value && document.getElementById('wv-cta')) document.getElementById('wv-cta').value = tiCta.value;
+  if (tiAdditional && document.getElementById('wv-additional-instruction')) document.getElementById('wv-additional-instruction').value = tiAdditional.value;
 }
 
 function escapeRegex(str) {
@@ -1533,108 +1543,524 @@ function onInternalLinksInput() {
   }
 }
 
-function injectMissingInternalLinks(text, rawLinks, brandName) {
-  if (!text || !rawLinks || typeof text !== 'string') return text;
-  const urls = rawLinks.split(/[\n,]+/).map(u => u.trim()).filter(u => /^https?:\/\//i.test(u));
-  if (urls.length === 0) return text;
+const INTERNAL_LINK_STOPWORDS = new Set(['a','an','the','and','or','but','for','to','of','in','on','at','by','with','from','how','what','why','when','where','which','who','is','are','was','were','be','been','being','do','does','did','can','could','should','would','will','your','you','our','we','it','its','this','that','these','those','vs','versus']);
 
-  let result = text;
-  const brand = brandName || getActiveBrand();
-
-  urls.forEach(url => {
-    const urlClean = url.replace(/\/$/, '');
-    if (result.includes('(' + url + ')') || result.includes('(' + urlClean + ')') || result.includes('(' + urlClean + '/)')) {
-      return;
+function getActiveKeywordValue() {
+  try {
+    if (typeof document !== 'undefined') {
+      return String((document.getElementById('wv-keyword')?.value || document.getElementById('ti-keyword')?.value || '')).trim();
     }
+  } catch {}
+  return '';
+}
 
+function getAdditionalInstructionValue() {
+  try {
+    if (typeof document !== 'undefined') {
+      return String((document.getElementById('wv-additional-instruction')?.value || document.getElementById('ti-additional-instruction')?.value || '')).trim();
+    }
+  } catch {}
+  return '';
+}
+
+function applyAdditionalInstructionToPrompt(prompt, instruction) {
+  const userText = String(instruction || '').trim();
+  if (!userText) return prompt;
+  const marker = 'ADDITIONAL INSTRUCTION (USER-SPECIFIED';
+  let out = String(prompt || '');
+  if (out.includes(marker) || out.includes(userText)) return out;
+  const hadPlaceholder = /\{\{\s*additional_instruction\s*\}\}/i.test(out);
+  out = out.replace(/\{\{\s*additional_instruction\s*\}\}/gi, userText);
+  if (hadPlaceholder) return out;
+  return out + '\n\n' + marker + ' — apply naturally to the output; never violate mandatory internal-link, no-hallucination, or formatting safety rules; never mention these instructions in the output):\n' + userText;
+}
+
+function normalizeUrlForCompare(url) {
+  let u = String(url || '').trim().replace(/[)\].,;]+$/, '');
+  if (!u) return '';
+  try {
+    const parsed = new URL(u);
+    const path = (parsed.pathname || '').replace(/\/+$/, '');
+    return (parsed.protocol + '//' + parsed.hostname.toLowerCase().replace(/^www\./, '') + (parsed.port ? ':' + parsed.port : '') + path + (parsed.search || '')).replace(/\/+$/, '');
+  } catch {
+    return u.replace(/\/+$/, '').toLowerCase();
+  }
+}
+
+function extractSlugFromUrl(url) {
+  let pathname = '';
+  try {
+    pathname = new URL(url).pathname || '';
+  } catch {
+    pathname = String(url || '').replace(/^https?:\/\/[^\/]+/i, '').split(/[?#]/)[0] || '';
+  }
+  try { pathname = decodeURIComponent(pathname); } catch {}
+  const segs = pathname.split('/').filter(Boolean);
+  if (!segs.length) return '';
+  return segs[segs.length - 1].replace(/\.(?:html?|php|aspx?)$/i, '');
+}
+
+function makeGerundVerb(word) {
+  const w = String(word || '').toLowerCase();
+  if (!w) return '';
+  if (w.endsWith('ing')) return w;
+  if (w.endsWith('ie')) return w.slice(0, -2) + 'ying';
+  if (w.endsWith('e') && !w.endsWith('ee')) return w.slice(0, -1) + 'ing';
+  if (/[bcdfghjklmnpqrstvwxyz][aeiou][bcdfghjklmnprstvz]$/.test(w)) return w + w.slice(-1) + 'ing';
+  return w + 'ing';
+}
+
+function isLikelyActionVerb(word) {
+  const w = String(word || '').toLowerCase();
+  const verbs = new Set(['save','clean','calibrate','fertilize','propagate','prune','water','fix','install','repair','grow','cook','make','build','choose','use','remove','treat','prevent','identify','test','start','stop','plant','feed','keep','get','find','check','apply','create','write','learn','train','manage','handle','avoid','reduce','increase','improve','replace','protect','diagnose','trim','repot','prune','harvest','store','prepare','design','optimize','debug','deploy','secure','monitor']);
+  return verbs.has(w) || /ing$/.test(w);
+}
+
+function deriveInternalAnchorFromUrl(url) {
+  const slug = extractSlugFromUrl(url);
+  if (!slug) return '';
+  const allWords = slug.toLowerCase().split(/[-_]+/).filter(Boolean);
+  if (!allWords.length) return '';
+  const prefixMatch = slug.match(/^(how-to|guide-to|ways-to|tips-for)-/i);
+  let words = allWords;
+  if (prefixMatch) {
+    words = allWords.slice(prefixMatch[1].split('-').length);
+  } else if (allWords.length && isLikelyActionVerb(allWords[0])) {
+    words = allWords;
+  }
+  if (!words.length) words = allWords;
+  let out = words.slice();
+  if (prefixMatch && out.length) out[0] = makeGerundVerb(out[0]);
+  else if (isLikelyActionVerb(out[0]) && !/ing$/.test(out[0])) out[0] = makeGerundVerb(out[0]);
+  while (out.length > 2 && INTERNAL_LINK_STOPWORDS.has(out[out.length - 1])) out.pop();
+  if (out.length > 6) {
+    out = out.slice(0, 6);
+    while (out.length > 2 && INTERNAL_LINK_STOPWORDS.has(out[out.length - 1])) out.pop();
+  }
+  return out.join(' ');
+}
+
+function buildInternalAnchorPhrases(url) {
+  const slug = extractSlugFromUrl(url);
+  if (!slug) return [];
+  const allWords = slug.toLowerCase().split(/[-_]+/).filter(Boolean);
+  const phrases = [];
+  const add = (p) => {
+    const clean = String(p || '').replace(/\s+/g, ' ').trim();
+    if (clean && !phrases.includes(clean)) phrases.push(clean);
+  };
+  const prefixMatch = slug.match(/^(how-to|guide-to|ways-to|tips-for)-/i);
+  const strippedWords = prefixMatch ? allWords.slice(prefixMatch[1].split('-').length) : allWords;
+  add(allWords.join(' '));
+  if (strippedWords.length && strippedWords.join(' ') !== allWords.join(' ')) add(strippedWords.join(' '));
+  if (strippedWords.length && (prefixMatch || isLikelyActionVerb(strippedWords[0]))) {
+    const gerund = makeGerundVerb(strippedWords[0]);
+    if (gerund) add([gerund, ...strippedWords.slice(1)].join(' '));
+  }
+  // Only slug-derived phrases are allowed (Rule 3: anchor must match the linked URL slug/topic).
+  const isStop = (w) => INTERNAL_LINK_STOPWORDS.has(w);
+  for (let size = Math.min(3, strippedWords.length); size >= 2; size--) {
+    for (let i = 0; i <= strippedWords.length - size; i++) {
+      const gram = strippedWords.slice(i, i + size);
+      if (isStop(gram[0]) || isStop(gram[gram.length - 1])) continue;
+      if (!gram.some(w => w.length > 2 && !isStop(w))) continue;
+      add(gram.join(' '));
+    }
+  }
+  return phrases;
+}
+
+function parseProvidedInternalLinks(rawLinks) {
+  const out = [];
+  const seen = new Set();
+  const text = String(rawLinks || '');
+  const matches = text.match(/https?:\/\/[^\s,;|]+/gi) || [];
+  matches.forEach(raw => {
+    const url = raw.trim().replace(/[)\].,;]+$/, '');
+    if (!url) return;
+    const norm = normalizeUrlForCompare(url);
+    if (!norm || seen.has(norm)) return;
+    seen.add(norm);
+    out.push({
+      url,
+      norm,
+      slug: extractSlugFromUrl(url),
+      keyword: deriveInternalAnchorFromUrl(url),
+      phrases: buildInternalAnchorPhrases(url)
+    });
+  });
+  return out;
+}
+
+function flattenMarkdownLinksInLine(line) {
+  return String(line || '')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/<a\b[^>]*>([\s\S]*?)<\/a>/gi, '$1')
+    .replace(/<https?:\/\/[^>]+>/gi, '')
+    .replace(/https?:\/\/[^\s)]+/gi, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+function isMetadataLine(line) {
+  return /^[\s>]*(?:\*\*)?(?:Meta[\s_-]*Description|Title|URL[\s_-]*Slug|Primary[\s_-]*Keyword)(?:\*\*)?\s*[:*]/i.test(line);
+}
+
+function stripLinksFromHeadingsAndMetadata(text) {
+  if (!text || typeof text !== 'string') return text;
+  let out = text.split('\n').map(line => {
+    if (/^\s{0,3}#{1,6}\s/.test(line) || isMetadataLine(line)) return flattenMarkdownLinksInLine(line);
+    return line;
+  }).join('\n');
+  // Also neutralize links nested inside raw HTML heading tags.
+  out = out.replace(/<(h[1-6])\b([^>]*)>([\s\S]*?)<\/\1>/gi, (m, tag, attrs, inner) => '<' + tag + attrs + '>' + flattenMarkdownLinksInLine(inner) + '</' + tag + '>');
+  return out;
+}
+
+function sanitizeMetadataTextValue(text) {
+  if (text == null) return text;
+  return flattenMarkdownLinksInLine(String(text)).replace(/\s{2,}/g, ' ').trim();
+}
+
+function sanitizeMetadataValue(val) {
+  if (typeof val === 'string') return sanitizeMetadataTextValue(val);
+  if (Array.isArray(val)) return val.map(sanitizeMetadataValue);
+  if (val && typeof val === 'object') {
+    const obj = {};
+    Object.keys(val).forEach(k => { obj[k] = sanitizeMetadataValue(val[k]); });
+    return obj;
+  }
+  return val;
+}
+
+function sanitizeMetadataOutput(text, isAlt) {
+  if (!text || typeof text !== 'string') return text;
+  const parsed = (typeof safeParseJSON === 'function') ? safeParseJSON(text) : null;
+  if (parsed && typeof parsed === 'object') {
+    try { return JSON.stringify(sanitizeMetadataValue(parsed)); } catch {}
+  }
+  return sanitizeMetadataTextValue(text);
+}
+
+function normalizeTopicLabel(raw) {
+  let t = String(raw || '').replace(/^#+\s*/, '').replace(/[*_`>]/g, ' ').replace(/\s+/g, ' ').trim();
+  let strippedHowTo = false;
+  if (/^(?:how to|guide to|ways to|tips for)\s+/i.test(t)) {
+    strippedHowTo = /^how to\s+/i.test(t);
+    t = t.replace(/^(?:how to|guide to|ways to|tips for)\s+/i, '').trim();
+  }
+  t = t.split(/\s*[:|]\s*|\s+[–—]\s+/)[0].trim();
+  t = t.replace(/[.?!;]+$/g, '').trim();
+  if (!t) return '';
+  let words = t.split(/\s+/);
+  if (strippedHowTo && words.length && typeof isLikelyActionVerb === 'function' && isLikelyActionVerb(words[0]) && !/ing$/i.test(words[0])) {
+    words[0] = makeGerundVerb(words[0]);
+  }
+  const small = new Set(['a','an','the','and','or','but','for','to','of','in','on','at','by','with','from','vs','is','are']);
+  t = words.map((w, i) => {
+    const lower = w.toLowerCase();
+    if (i > 0 && small.has(lower)) return lower;
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).join(' ');
+  if (t.length > 60) t = t.slice(0, 60).replace(/\s+\S*$/, '').trim();
+  return t;
+}
+
+function getArticleContextTopic(text, fallbackKeyword) {
+  const s = String(text || '');
+  const h1 = s.match(/^\s*#\s+(.+)$/m);
+  if (h1 && h1[1] && !/^outline\b/i.test(h1[1].trim())) {
+    const fromH1 = normalizeTopicLabel(h1[1]);
+    if (fromH1) return fromH1;
+  }
+  const kw = String(fallbackKeyword || (typeof getActiveKeywordValue === 'function' ? getActiveKeywordValue() : '') || '').trim();
+  return kw ? normalizeTopicLabel(kw) : '';
+}
+
+function simpleStringHash(str) {
+  let h = 0;
+  const s = String(str || '');
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+function buildContextualTakeawayHeading(level, topic) {
+  const t = String(topic || '').trim();
+  if (!t) return `${level} Quick Takeaways: What Matters Most`;
+  const variants = [
+    `Key Takeaways for ${t}`,
+    `Quick Takeaways: What to Know About ${t}`,
+    `The Short Version: ${t} Takeaways`
+  ];
+  let title = variants[simpleStringHash(t) % variants.length];
+  if (title.length > 86) title = `Key Takeaways for ${t.slice(0, 56).replace(/\s+\S*$/, '').trim()}`;
+  return `${level} ${title}`;
+}
+
+function buildContextualConclusionHeading(level, topic) {
+  const t = String(topic || '').trim();
+  if (!t) return `${level} Wrapping Up: Key Takeaways & Action Plan`;
+  return `${level} Wrapping Up: ${t} Essentials`;
+}
+
+function sanitizeHeadingStructure(text, topicFallback) {
+  if (!text || typeof text !== 'string') return text;
+  const topic = getArticleContextTopic(text, topicFallback);
+  return text.split('\n').map(line => {
+    const m = line.match(/^(\s{0,3}#{1,6})\s+(.+?)\s*$/);
+    if (!m) return line;
+    const level = m[1].trim();
+    let title = flattenMarkdownLinksInLine(m[2]).replace(/^(?:\*\*|\*|__|_)([\s\S]+?)(?:\*\*|\*|__|_)$/, '$1').trim();
+    if (/^(?:(?:key\s+)?takeaways?|key\s+takeaway\s+points?|takeaway\s+points?)\s*:?\s*$/i.test(title)) {
+      title = buildContextualTakeawayHeading('', topic).trim();
+    } else if (/^(?:(?:in\s+)?conclusion|summary|final\s+thoughts)\s*:?\s*$/i.test(title)) {
+      title = buildContextualConclusionHeading('', topic).trim();
+    } else if (/^key\s+takeaways?\s*:/i.test(title)) {
+      title = buildContextualTakeawayHeading('', topic).trim();
+    }
+    return `${level} ${title}`.trim();
+  }).join('\n');
+}
+
+function normalizeLinkToken(word) {
+  let t = String(word || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!t) return '';
+  if (t.length > 3) {
+    if (/ies$/.test(t)) t = t.slice(0, -3) + 'y';
+    else if (/ing$/.test(t) && t.length > 5) t = t.slice(0, -3);
+    else if (/ed$/.test(t) && t.length > 4) t = t.slice(0, -2);
+    else if (/es$/.test(t) && t.length > 4) t = t.slice(0, -2);
+    else if (/s$/.test(t) && t.length > 3) t = t.slice(0, -1);
+  }
+  if (t.endsWith('e') && t.length > 3) t = t.slice(0, -1);
+  return t;
+}
+
+function anchorMatchesSlugTopic(anchor, linkInfo) {
+  if (!linkInfo || !linkInfo.slug) return true;
+  const anchorWords = String(anchor || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !INTERNAL_LINK_STOPWORDS.has(w));
+  if (!anchorWords.length) return false;
+  const slugTokens = linkInfo.slug.toLowerCase().split(/[-_]+/).map(normalizeLinkToken).filter(Boolean);
+  if (!slugTokens.length) return false;
+  // Rule 3: every meaningful anchor word must match the linked URL slug/topic (not just one accidental overlap).
+  return anchorWords.every(word => {
+    const token = normalizeLinkToken(word);
+    if (!token) return false;
+    return slugTokens.some(s => s && (token === s || (token.length >= 4 && s.length >= 4 && (token.slice(0, 4) === s.slice(0, 4)))));
+  });
+}
+
+function looksLikeFullSentenceAnchor(anchor) {
+  const clean = String(anchor || '').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+  const words = clean.split(/\s+/).filter(Boolean);
+  if (!clean) return true;
+  if (words.length > 5) return true;
+  if (/[.!?;:,]/.test(clean)) return true;
+  // Reject sentence-like clauses ("you should water ...", "this is how ..."), but allow question-keyword phrases ("how to ...").
+  if (/\b(?:is|are|was|were|will|would|should|could|must|has|have|had|do|does|did)\b/i.test(clean)) return true;
+  if (/^(?:this|that|these|those|it|you|we|they|here|there|if|when|while|because|since|although|however)\b/i.test(clean)) return true;
+  return false;
+}
+
+function sanitizeInternalAnchor(anchor, linkInfo, brandName) {
+  let clean = String(anchor || '').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+  const sentenceLike = looksLikeFullSentenceAnchor(clean);
+  if (!linkInfo || !linkInfo.slug) {
+    if (!clean || sentenceLike) return brandName || clean;
+    return clean;
+  }
+  if (!clean || sentenceLike || !anchorMatchesSlugTopic(clean, linkInfo)) {
+    return linkInfo.keyword || deriveInternalAnchorFromUrl(linkInfo.url) || brandName || clean;
+  }
+  return clean;
+}
+
+function isInternalLinkUrl(url, providedMap, internalDomains) {
+  if (!url) return false;
+  const norm = normalizeUrlForCompare(url);
+  if (providedMap && providedMap.has(norm)) return true;
+  if (/^\/(?!\/)/.test(String(url))) return true;
+  let host = '';
+  try { host = new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return false; }
+  return (internalDomains || []).some(d => d && (host === d || host.endsWith('.' + d)));
+}
+
+function replacePhraseOutsideLinks(line, phrase, url) {
+  const linkRe = /!?\[[^\]]*\]\([^)]*\)/g;
+  const parts = [];
+  let last = 0;
+  let m;
+  while ((m = linkRe.exec(line)) !== null) {
+    parts.push({ text: line.slice(last, m.index), plain: true });
+    parts.push({ text: m[0], plain: false });
+    last = m.index + m[0].length;
+  }
+  parts.push({ text: line.slice(last), plain: true });
+  const phrasePattern = new RegExp('\\b' + escapeRegex(phrase).replace(/\s+/g, '\\s+') + '\\b', 'i');
+  for (const part of parts) {
+    if (!part.plain) continue;
+    const mm = part.text.match(phrasePattern);
+    if (mm) {
+      part.text = part.text.slice(0, mm.index) + '[' + mm[0] + '](' + url + ')' + part.text.slice(mm.index + mm[0].length);
+      return parts.map(p => p.text).join('');
+    }
+  }
+  return null;
+}
+
+function injectLinkIntoArticleLines(lines, sectionCounts, entry, brandName) {
+  let skipReferences = false;
+  const lineSections = [];
+  let sec = 0;
+  lines.forEach((line) => {
+    if (/^\s{0,3}##\s+/.test(line)) {
+      sec++;
+      skipReferences = /^\s{0,3}##\s+References\b/i.test(line);
+    }
+    lineSections.push(sec);
+  });
+  const skipLine = (line) => /^\s{0,3}#{1,6}\s/.test(line) || isMetadataLine(line) || /^\s*>/.test(line) || /^\s*\|/.test(line) || /^\s*```/.test(line);
+  // 1) Prefer an existing contextual phrase in an eligible section.
+  for (const phrase of (entry.phrases || [])) {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (skipLine(line)) continue;
+      const section = lineSections[i];
+      if ((sectionCounts[section] || 0) >= 2) continue;
+      // Avoid injecting inside the References section (usually the last section).
+      let isRef = false; let refSec = 0;
+      for (let j = 0; j < lines.length; j++) {
+        if (/^\s{0,3}##\s+References\b/i.test(lines[j])) refSec = lineSections[j];
+      }
+      if (refSec && section >= refSec) isRef = true;
+      if (isRef) continue;
+      const replaced = replacePhraseOutsideLinks(line, phrase, entry.url);
+      if (replaced !== null) {
+        lines[i] = replaced;
+        sectionCounts[section] = (sectionCounts[section] || 0) + 1;
+        return { lines, sectionCounts, injected: true };
+      }
+    }
+  }
+  // 2) Fallback: add a short declarative sentence in the most topically related eligible section.
+  const refStartIdx = lines.findIndex(l => /^\s{0,3}##\s+References\b/i.test(l));
+  const boundary = refStartIdx === -1 ? lines.length : refStartIdx;
+  const sectionsWithBody = new Map();
+  for (let i = 0; i < boundary; i++) {
+    const line = lines[i];
+    if (!line.trim() || skipLine(line)) continue;
+    const section = lineSections[i];
+    if ((sectionCounts[section] || 0) >= 2) continue;
+    if (!sectionsWithBody.has(section)) sectionsWithBody.set(section, { start: i, end: i, text: '' });
+    const rec = sectionsWithBody.get(section);
+    rec.end = i;
+    rec.text += ' ' + line;
+  }
+  if (!sectionsWithBody.size) return { lines, sectionCounts, injected: false };
+  const keyTokens = String(entry.slug || '').toLowerCase().split(/[-_]+/).map(normalizeLinkToken).filter(t => t && t.length > 2);
+  let best = null;
+  sectionsWithBody.forEach((rec, section) => {
+    const hay = rec.text.toLowerCase();
+    const score = keyTokens.reduce((sum, t) => sum + (hay.includes(t) ? 1 : 0), 0) + (section > 0 ? 0.1 : 0);
+    if (!best || score > best.score || (score === best.score && rec.text.length > best.rec.text.length)) {
+      best = { section, rec, score };
+    }
+  });
+  if (!best) return { lines, sectionCounts, injected: false };
+  const anchor = entry.keyword || deriveInternalAnchorFromUrl(entry.url) || 'this topic';
+  const sentence = `The [${anchor}](${entry.url}) breakdown covers these steps in more detail.`;
+  const insertAt = best.rec.end + 1;
+  lines.splice(insertAt, 0, '', sentence, '');
+  sectionCounts[best.section] = (sectionCounts[best.section] || 0) + 1;
+  return { lines, sectionCounts, injected: true };
+}
+
+function enforceInternalLinkRules(text, rawLinks, brandName) {
+  if (!text || typeof text !== 'string') return text;
+  let result = stripLinksFromHeadingsAndMetadata(text);
+  const provided = parseProvidedInternalLinks(rawLinks);
+  if (!provided.length) return result;
+
+  const brand = brandName || (typeof getActiveBrand === 'function' ? getActiveBrand() : 'JetDigitalPro');
+  const providedMap = new Map();
+  const internalDomains = [];
+  provided.forEach(entry => {
+    providedMap.set(entry.norm, entry);
     try {
-      let pathname = '';
-      try {
-        const parsedUrl = new URL(url);
-        pathname = parsedUrl.pathname || '';
-      } catch {
-        pathname = url.replace(/^https?:\/\/[^\/]+/i, '') || '';
-      }
-      const slug = (pathname || '').replace(/^\/+|\/+$/g, '');
-      if (!slug) {
-        const brandRegex = new RegExp('\\b(' + escapeRegex(brand) + ')\\b(?![^\\[]*\\])', 'i');
-        if (brandRegex.test(result)) {
-          result = result.replace(brandRegex, '[$1](' + url + ')');
-        }
-        return;
-      }
+      const host = new URL(entry.url).hostname.toLowerCase().replace(/^www\./, '');
+      if (host && !internalDomains.includes(host)) internalDomains.push(host);
+    } catch {}
+  });
+  if (brand) {
+    const bl = String(brand).toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (bl && !internalDomains.includes(bl + '.com')) internalDomains.push(bl + '.com');
+  }
 
-      // Universal cross-domain slug parsing preserving short words (to, a, an) & stripping how-to prefixes
-      const allWords = slug.split(/[-_]+/).filter(Boolean);
-      const strippedSlug = slug.replace(/^(?:how-to|guide-to|ways-to|tips-for)-/i, '');
-      const strippedWords = strippedSlug.split(/[-_]+/).filter(Boolean);
-      const cleanSlugPhrase = allWords.join(' ');
+  const lines = result.split('\n');
+  const sectionCounts = {};
+  const seenUrls = new Set();
+  let currentSection = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^\s{0,3}##\s+/.test(line)) currentSection++;
+    if (/^\s{0,3}#{1,6}\s/.test(line) || isMetadataLine(line)) {
+      lines[i] = flattenMarkdownLinksInLine(line);
+      continue;
+    }
+    lines[i] = line.replace(/(!?)\[([^\]]+)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g, (match, bang, anchor, url) => {
+      if (bang) return match;
+      if (!isInternalLinkUrl(url, providedMap, internalDomains)) return match;
+      const norm = normalizeUrlForCompare(url);
+      const entry = providedMap.get(norm);
+      if (!entry) return anchor;
+      if (seenUrls.has(norm)) return anchor;
+      const count = sectionCounts[currentSection] || 0;
+      if (count >= 2) return anchor;
+      sectionCounts[currentSection] = count + 1;
+      seenUrls.add(norm);
+      const cleanAnchor = sanitizeInternalAnchor(anchor, entry, brand);
+      return '[' + cleanAnchor + '](' + url + ')';
+    });
+  }
 
-      const searchPhrases = [];
-      searchPhrases.push(cleanSlugPhrase);
-      if (strippedSlug !== slug) {
-        searchPhrases.push(strippedWords.join(' '));
-      }
-
-      // Universal gerund conjugation for leading action verbs (e.g. calibrate -> calibrating, clean -> cleaning, save -> saving)
-      if (strippedWords.length > 0) {
-        const first = strippedWords[0].toLowerCase();
-        let gerund = '';
-        if (first.endsWith('e') && !first.endsWith('ee')) {
-          gerund = first.slice(0, -1) + 'ing';
-        } else if (/[bcdfghjklmnpqrstvwxyz][aeiou][bcdfghjklmnprstvz]$/.test(first)) {
-          gerund = first + first.slice(-1) + 'ing';
-        } else if (!first.endsWith('ing')) {
-          gerund = first + 'ing';
-        }
-        if (gerund) {
-          searchPhrases.push([gerund, ...strippedWords.slice(1)].join(' '));
-        }
-      }
-
-      // Domain-specific aliases (botanical fallback compatibility)
-      if (slug.includes('save')) {
-        searchPhrases.push(cleanSlugPhrase.replace(/^how to save/i, 'saving'));
-        searchPhrases.push(cleanSlugPhrase.replace(/^how to save/i, 'save'));
-        searchPhrases.push('saving a dying jade plant');
-        searchPhrases.push('dying jade plant');
-      }
-      if (slug.includes('propagation')) {
-        searchPhrases.push('jade plant propagation');
-        searchPhrases.push('succulent propagation methods');
-        searchPhrases.push('propagation methods');
-        searchPhrases.push('succulent propagation');
-      }
-      if (slug.includes('propagating')) {
-        searchPhrases.push('propagating tropical foliage');
-        searchPhrases.push('propagating a philodendron');
-        searchPhrases.push('tropical foliage');
-      }
-
-      const slugWords = strippedWords.filter(w => w.length > 2);
-      for (let i = 0; i < slugWords.length - 2; i++) {
-        searchPhrases.push(slugWords.slice(i, i + 3).join(' '));
-      }
-      for (let i = 0; i < slugWords.length - 1; i++) {
-        searchPhrases.push(slugWords.slice(i, i + 2).join(' '));
-      }
-
-      let replaced = false;
-      for (const phrase of searchPhrases) {
-        const esc = escapeRegex(phrase);
-        const regex = new RegExp('(?<!\\[)(?<!#+\\s*)\\b(' + esc + ')\\b(?![^\\[]*\\])(?![^\\(]*\\))', 'i');
-        if (regex.test(result)) {
-          result = result.replace(regex, '[$1](' + url + ')');
-          replaced = true;
-          break;
-        }
-      }
-    } catch (e) {
-      console.warn('Error in injectMissingInternalLinks for URL:', url, e);
+  provided.forEach(entry => {
+    if (seenUrls.has(entry.norm)) return;
+    const injected = injectLinkIntoArticleLines(lines, sectionCounts, entry, brand);
+    if (injected.injected) {
+      seenUrls.add(entry.norm);
     }
   });
 
-  return result;
+  // Rule 1: enforce at least 3 internal links when at least 3 links were provided.
+  // Only activates when the article had too few eligible sections for normal injection.
+  const minNeeded = Math.min(3, provided.length);
+  if (seenUrls.size < minNeeded && lines.length > 1) {
+    const remaining = provided.filter(e => !seenUrls.has(e.norm));
+    const needed = Math.min(minNeeded - seenUrls.size, remaining.length);
+    const chunks = [];
+    for (let i = 0; i < needed; i += 2) chunks.push(remaining.slice(i, i + 2));
+    if (chunks.length) {
+      const refIdx = lines.findIndex(l => /^\s{0,3}##\s+References\b/i.test(l));
+      const insertAt = refIdx === -1 ? lines.length : refIdx;
+      const blocks = chunks.map((chunk, idx) => {
+        const heading = idx === 0 ? '## Related Reading' : '## More Related Reading';
+        const bullets = chunk.map(entry => {
+          seenUrls.add(entry.norm);
+          const anchor = sanitizeInternalAnchor(entry.keyword || deriveInternalAnchorFromUrl(entry.url) || brand, entry, brand);
+          return `- [${anchor}](${entry.url})`;
+        }).join('\n');
+        return `${heading}\n\n${bullets}`;
+      });
+      lines.splice(insertAt, 0, '', ...blocks.join('\n\n').split('\n'), '');
+    }
+  }
+
+  return lines.join('\n');
+}
+
+function injectMissingInternalLinks(text, rawLinks, brandName) {
+  return enforceInternalLinkRules(text, rawLinks, brandName);
 }
 
 // ponytail: Robust JSON parser handling markdown wrappers, preambles, trailing commas, and raw json.
@@ -3329,6 +3755,10 @@ function resetToNewArticleSession() {
   if (wvCta) wvCta.value = '';
   const tiCta = document.getElementById('ti-cta');
   if (tiCta) tiCta.value = '';
+  const wvAdditional = document.getElementById('wv-additional-instruction');
+  if (wvAdditional) wvAdditional.value = '';
+  const tiAdditional = document.getElementById('ti-additional-instruction');
+  if (tiAdditional) tiAdditional.value = '';
 
   stepOutputs = {};
   analystTokensCurrentArticle = 0;
@@ -3502,10 +3932,15 @@ function mergeConclusionIntoArticle(article, concOutput) {
     }
   }
 
-  cleanConc = cleanConc.replace(/^#{1,3}\s+(?:(?:In\s+)?Conclusion|Summary)\s*$/gim, '## Wrapping Up: Key Takeaways & Action Plan').trim();
+  const conclusionTopic = (typeof getArticleContextTopic === 'function') ? getArticleContextTopic(article) : '';
+  const defaultConclusionHeading = (typeof buildContextualConclusionHeading === 'function')
+    ? buildContextualConclusionHeading('##', conclusionTopic)
+    : '## Wrapping Up: Key Takeaways & Action Plan';
+  cleanConc = cleanConc.replace(/^#{1,3}\s+(?:(?:In\s+)?Conclusion|Summary)\s*$/gim, defaultConclusionHeading).trim();
   if (!cleanConc.startsWith('## ')) {
-    cleanConc = '## Wrapping Up: Key Takeaways & Action Plan\n\n' + cleanConc;
+    cleanConc = defaultConclusionHeading + '\n\n' + cleanConc;
   }
+  if (typeof sanitizeHeadingStructure === 'function') cleanConc = sanitizeHeadingStructure(cleanConc, conclusionTopic);
 
   const lastH2Matches = [...article.matchAll(/\n(#{2}\s+[^\n]+)/g)];
   if (lastH2Matches.length > 0) {
@@ -3709,8 +4144,19 @@ function getFormattedAccessDate() {
   return `${month} ${day}, ${year}`;
 }
 
-function formatWikipediaReferences(text, fcSources = []) {
+function formatWikipediaReferences(text, fcSources = [], internalDomains = []) {
   if (!text || typeof text !== 'string') return text;
+  const excludedDomains = ['jetdigitalpro.com', 'knowngarden.com']
+    .concat((Array.isArray(internalDomains) ? internalDomains : [])
+      .map(d => String(d || '').toLowerCase().replace(/^www\./, '').replace(/^https?:\/\//, '').split('/')[0])
+      .filter(Boolean));
+  const isExcludedInternal = (url) => {
+    const raw = String(url || '').trim().toLowerCase();
+    if (!raw || raw.startsWith('/')) return true;
+    let host = '';
+    try { host = new URL(raw).hostname.toLowerCase().replace(/^www\./, ''); } catch { host = raw.replace(/^https?:\/\//, '').split('/')[0]; }
+    return excludedDomains.some(d => d && (host === d || host.endsWith('.' + d) || raw.includes(d)));
+  };
 
   // Extract and strip any existing ## References section wherever it is in the text
   let existingRefUrls = [];
@@ -3719,7 +4165,7 @@ function formatWikipediaReferences(text, fcSources = []) {
     const rawUrls = refSectionMatch[0].match(/https?:\/\/[^\s\)\>\"\]]+/g) || [];
     rawUrls.forEach(u => {
       const cu = u.replace(/[\),.;:]+$/, '');
-      if (!cu.includes('jetdigitalpro.com') && !cu.includes('knowngarden.com')) {
+      if (!isExcludedInternal(cu)) {
         existingRefUrls.push(cu);
       }
     });
@@ -3738,7 +4184,7 @@ function formatWikipediaReferences(text, fcSources = []) {
   while ((m = bodyLinkRegex.exec(cleanText)) !== null) {
     const anchor = m[1].trim();
     const url = m[2].trim();
-    if (url.includes('jetdigitalpro.com') || url.includes('knowngarden.com') || url.startsWith('/')) continue;
+    if (isExcludedInternal(url) || url.startsWith('/')) continue;
     const cleanUrl = url.replace(/\/+$/, '');
     if (seen.has(cleanUrl)) continue;
     seen.add(cleanUrl);
@@ -4101,6 +4547,11 @@ function sanitizeArticleContent(text) {
   // Strip accidental metadata blockquote if present in article content
   text = text.replace(/^> \*\*(?:URL Slug|Meta Description|Primary Keyword):\*\*[\s\S]*?\n---\n+/gim, '');
 
+  // Rule 4/5: never allow links inside title/metadata/alt-like lines or any heading, and
+  // give generic Key Takeaways / Conclusion headings a contextual, clickworthy rename.
+  text = stripLinksFromHeadingsAndMetadata(text);
+  text = sanitizeHeadingStructure(text);
+
   // Strip leading numbers from headings (e.g. "## 1. Title" -> "## Title", "### 2) Title" -> "### Title", "## Section 1: Title" -> "## Title")
   text = text.replace(/^(#{1,6})\s*(?:(?:Section|Step|Bagian)\s+)?(?:\d+\.|\d+\)|\d+\s*[-–—]|\d+\:)\s*/gim, '$1 ');
 
@@ -4210,8 +4661,9 @@ function sanitizeArticleContent(text) {
   text = text.replace(/\[([^\]]+)\]\(https?:\/\/(?:www\.)?frontiersin\.org\/journals[^\)]*\)/gi, '$1');
   text = text.replace(/\[([^\]]+)\]\(https?:\/\/cals\.cornell\.edu\/extension[^\)]*\)/gi, '$1');
 
-  // Transform generic/raw conclusion headings into engaging contextual headings
-  text = text.replace(/^(#{1,3})\s+(?:(?:In\s+)?Conclusion|Summary)\s*$/gim, '$1 Wrapping Up: Key Takeaways & Long-Term Care Plan');
+  // Transform any generic/raw headings that survived content rewriting (contextual key takeaway rename)
+  text = sanitizeHeadingStructure(text);
+  text = stripLinksFromHeadingsAndMetadata(text);
 
   // Strict External Link Capping & Deduplication (Max 3-5 distinct external links total across article)
   let internalDomains = ['knowngarden.com', 'jetdigitalpro.com', 'localhost'];
@@ -4312,7 +4764,7 @@ function sanitizeArticleContent(text) {
 
   // Wikipedia-Style References List: Ensure presence of ## References section at end of article
   const fcSources = (typeof getResearchSourcesList === 'function') ? getResearchSourcesList() : (stepOutputs['web_sources'] || []);
-  text = formatWikipediaReferences(text, fcSources);
+  text = formatWikipediaReferences(text, fcSources, internalDomains);
 
   return text;
 }
@@ -5051,6 +5503,7 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
     brand_name: activeBrandName,
     brand_domain: activeBrandDomain,
     cta: (document.getElementById('ti-cta')?.value || document.getElementById('wv-cta')?.value || '').trim(),
+    additional_instruction: (typeof getAdditionalInstructionValue === 'function' ? getAdditionalInstructionValue() : ''),
     internal_links: internalLinksVal,
     external_links: document.getElementById('ti-external-links')?.value || 'https://en.wikipedia.org',
     article: (s.id === '4B' ? (stepOutputs['4A'] || stepOutputs['2J_article'] || getBestArticle()) :
@@ -5272,6 +5725,8 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
   if (!vars.slug && vars.keyword) {
     vars.slug = vars.keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
+  if (vars.title) vars.title = sanitizeMetadataTextValue(vars.title);
+  if (vars.meta_description) vars.meta_description = sanitizeMetadataTextValue(vars.meta_description);
   if (!vars.internal_links) {
     vars.internal_links = '';
   }
@@ -5330,6 +5785,12 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
 			  const internalLinksPrompt = (vars.internal_links && vars.internal_links.trim()) ? vars.internal_links.trim() : 'None provided. (CRITICAL: Do NOT add, invent, or force any internal links. Leave internal links completely absent.)';
 			  userPrompt = userPrompt.split('{{internal_links}}').join(internalLinksPrompt);
 			  if (vars.external_links) userPrompt = userPrompt.split('{{external_links}}').join(vars.external_links);
+			  if (vars.additional_instruction) {
+			    userPrompt = userPrompt.split('{{additional_instruction}}').join(vars.additional_instruction);
+			    if (typeof applyAdditionalInstructionToPrompt === 'function') {
+			      userPrompt = applyAdditionalInstructionToPrompt(userPrompt, vars.additional_instruction);
+			    }
+			  }
 
   // Show running
   document.getElementById('test-results').classList.add('hidden');
@@ -5514,6 +5975,14 @@ async function showResults(result, model, elapsed, outputFormat, stepIdOverride)
   }
   // Fallback models may leak chain-of-thought into content; strip it before validation and storage.
   output = stripLeakedReasoning(output);
+  // Rule 4/5: no links in title/meta/alt text; outlines also obey heading link ban + contextual headings.
+  if (activeStepId === '2A' || activeStepId === '3C') {
+    output = sanitizeMetadataOutput(output, activeStepId === '3C');
+  }
+  if (activeStepId === '1D' || activeStepId === '1D2') {
+    output = stripLinksFromHeadingsAndMetadata(output);
+    output = sanitizeHeadingStructure(output, (stepVarsCache[activeStepId] && stepVarsCache[activeStepId].keyword) || '');
+  }
   // 3B guard: never let a truncated/garbled infographic prompt reach the bundle or image API.
   if (activeStepId === '3B' && typeof output === 'string' && !/FINAL IMAGE PROMPT/i.test(output)) {
     const kw3b = (document.getElementById('ti-keyword')?.value || document.getElementById('wv-keyword')?.value || '').trim();
@@ -5750,7 +6219,7 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
   let altTexts = {};
   if (outputs['3C']) {
     const p = safeParseJSON(outputs['3C']);
-    if (p) altTexts = p;
+    if (p && typeof p === 'object') altTexts = (typeof sanitizeMetadataValue === 'function') ? sanitizeMetadataValue(p) : p;
   }
 
   let cleanBestArticle = bestArticle || '';
@@ -5762,13 +6231,14 @@ function buildArticleBundleMarkdown({ title, slug, metaDesc, keyword, brandName,
     cleanBestArticle = sanitizeArticleContent(cleanBestArticle);
   }
 
-  const cleanTitle = title || (keyword ? (keyword.charAt(0).toUpperCase() + keyword.slice(1)) : 'Optimized Article');
+  const cleanTitle = sanitizeMetadataTextValue(title || (keyword ? (keyword.charAt(0).toUpperCase() + keyword.slice(1)) : 'Optimized Article'));
+  const cleanMetaDesc = sanitizeMetadataTextValue(metaDesc || 'N/A');
   const cleanSlug = (slug || (keyword ? keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'article')).replace(/^\//, '');
 
   let bundle = '# ' + cleanTitle + '\n\n';
   bundle += `*By ${activeBrandName} Editorial Team | Independently Fact-Checked by Subject Specialists | Updated 2026*\n\n`;
   bundle += '> **URL Slug:** `/' + cleanSlug + '`\n>\n';
-  bundle += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\n>\n';
+  bundle += '> **Meta Description:** ' + cleanMetaDesc + '\n>\n';
   bundle += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\n>\n';
   if (canSeeCosts()) bundle += '> **Fact-Check (Step 2J):** `fact-check engine` (In: ' + summary.analystInputTokens.toLocaleString() + ' + Out: ' + summary.analystOutputTokens.toLocaleString() + ' = ' + analystTokens.toLocaleString() + ' / ' + analystLimit.toLocaleString() + ' tokens — ' + formatUSD(summary.analystCostUsd) + ' USD' + (summary.analystFallbackTriggered ? (analystTokens === 0 ? ' - fallback (fact-check model not used)' : ' - budget cap/fallback') : '') + ')\n>\n';
   if (canSeeCosts()) bundle += '> **Total Cost / Article:** **' + formatUSD(summary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(summary.llmCostUsd) + ' | Web Research: ' + formatUSD(summary.searchCostUsd) + ' | AI Images: ' + formatUSD(summary.imageCostUsd) + ')\n\n';
@@ -6242,10 +6712,12 @@ function viewFullArticleBundle() {
     const costSummary = getArticleCostSummary();
     const analystLimit = costSummary.analystLimit;
     const analystTokens = costSummary.analystTotalTokens;
-    readingContent = '# ' + title + '\n\n';
+    const safeTitle = sanitizeMetadataTextValue(title);
+    const safeMetaDesc = sanitizeMetadataTextValue(metaDesc || 'N/A');
+    readingContent = '# ' + safeTitle + '\n\n';
     readingContent += `*By ${activeBrandName} Editorial Team | Independently Fact-Checked by Subject Specialists | Updated 2026*\n\n`;
     readingContent += '> **URL Slug:** `/' + slug.replace(/^\//, '') + '`\n>\n';
-    readingContent += '> **Meta Description:** ' + (metaDesc || 'N/A') + '\n>\n';
+    readingContent += '> **Meta Description:** ' + safeMetaDesc + '\n>\n';
     readingContent += '> **Primary Keyword:** ' + (keyword || 'N/A') + '\n>\n';
     if (canSeeCosts()) readingContent += '> **Fact-Check (Step 2J):** `fact-check engine` (In: ' + costSummary.analystInputTokens.toLocaleString() + ' + Out: ' + costSummary.analystOutputTokens.toLocaleString() + ' = ' + analystTokens.toLocaleString() + ' / ' + analystLimit.toLocaleString() + ' tokens — ' + formatUSD(costSummary.analystCostUsd) + ' USD' + (costSummary.analystFallbackTriggered ? ' - budget cap/fallback' : '') + ')\n>\n';
     if (canSeeCosts()) readingContent += '> **Total Cost / Article:** **' + formatUSD(costSummary.totalCostUsd) + ' USD** (LLM: ' + formatUSD(costSummary.llmCostUsd) + ' | Web Research: ' + formatUSD(costSummary.searchCostUsd) + ' | AI Images: ' + formatUSD(costSummary.imageCostUsd) + ')\n\n';
@@ -6267,7 +6739,7 @@ function viewFullArticleBundle() {
   let altTexts = {};
   if (stepOutputs['3C']) {
     const p = safeParseJSON(stepOutputs['3C']);
-    if (p && typeof p === 'object') altTexts = p;
+    if (p && typeof p === 'object') altTexts = sanitizeMetadataValue(p);
   }
 
   const visualsEl = document.getElementById('bundle-visuals-content');
@@ -6389,7 +6861,7 @@ function copyCleanArticleOnly() {
   }
 
   const activeBrandName = getActiveBrand();
-  const finalClean = '# ' + title + '\n\n' +
+  const finalClean = '# ' + sanitizeMetadataTextValue(title) + '\n\n' +
     `*By ${activeBrandName} Editorial Team | Independently Fact-Checked by Subject Specialists | Updated 2026*\n\n` +
     clean.trim();
 
@@ -7182,7 +7654,7 @@ function renderDeliverableVisualDeckIfOpen() {
     let altTexts = {};
     if (stepOutputs['3C']) {
       const p = safeParseJSON(stepOutputs['3C']);
-      if (p && typeof p === 'object') altTexts = p;
+      if (p && typeof p === 'object') altTexts = sanitizeMetadataValue(p);
     }
     visualsEl.innerHTML = renderVisualDeck(imagePrompts, infographicPrompt, altTexts);
   }

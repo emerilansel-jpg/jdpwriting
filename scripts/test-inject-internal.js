@@ -1,93 +1,85 @@
+// Regression test for the browser-side internal link injector (admin-ui.html).
+// Ensures anchors are derived from the linked URL slug and the 7 internal-link rules hold.
 const fs = require('fs');
+const assert = require('assert');
+const vm = require('vm');
 
-function escapeRegex(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+console.log('=== TEST SUITE: INJECT MISSING INTERNAL LINKS (SLUG ANCHORS + RULES) ===');
 
-function injectMissingInternalLinks(text, rawLinks, brandName) {
-  if (!text || !rawLinks) return text;
-  const urls = rawLinks.split(/[\n,]+/).map(u => u.trim()).filter(u => /^https?:\/\//i.test(u));
-  if (urls.length === 0) return text;
-
-  let result = text;
-
-  urls.forEach(url => {
-    // If already linked in markdown, skip
-    if (result.includes('(' + url + ')') || result.includes('(' + url.replace(/\/$/, '') + ')')) {
-      return;
-    }
-
-    try {
-      const parsedUrl = new URL(url);
-      const slug = parsedUrl.pathname.replace(/^\/+|\/+$/g, '');
-      if (!slug) {
-        const brand = brandName || 'KnownGarden';
-        const brandRegex = new RegExp('\\b(' + escapeRegex(brand) + ')\\b(?![^\\[]*\\])', 'i');
-        if (brandRegex.test(result)) {
-          result = result.replace(brandRegex, '[$1](' + url + ')');
-        }
-        return;
-      }
-
-      // Generate keyword phrases from slug
-      const slugWords = slug.split(/[-_]+/).filter(w => w.length > 2);
-      const cleanSlugPhrase = slugWords.join(' ');
-
-      const searchPhrases = [];
-      searchPhrases.push(cleanSlugPhrase);
-
-      if (slug.includes('save')) {
-        searchPhrases.push(cleanSlugPhrase.replace(/^how to save/i, 'saving'));
-        searchPhrases.push(cleanSlugPhrase.replace(/^how to save/i, 'save'));
-        searchPhrases.push('saving a dying jade plant');
-        searchPhrases.push('dying jade plant');
-      }
-      if (slug.includes('propagation')) {
-        searchPhrases.push('jade plant propagation');
-        searchPhrases.push('succulent propagation methods');
-        searchPhrases.push('propagation methods');
-        searchPhrases.push('succulent propagation');
-      }
-      if (slug.includes('propagating')) {
-        searchPhrases.push('propagating tropical foliage');
-        searchPhrases.push('propagating a philodendron');
-        searchPhrases.push('tropical foliage');
-      }
-
-      // Also generate all 3-word and 2-word combinations from slug
-      for (let i = 0; i < slugWords.length - 2; i++) {
-        searchPhrases.push(slugWords.slice(i, i + 3).join(' '));
-      }
-      for (let i = 0; i < slugWords.length - 1; i++) {
-        searchPhrases.push(slugWords.slice(i, i + 2).join(' '));
-      }
-
-      let replaced = false;
-      for (const phrase of searchPhrases) {
-        const esc = escapeRegex(phrase);
-        const regex = new RegExp('(?<!\\[)(?<!#+\\s*)\\b(' + esc + ')\\b(?![^\\[]*\\])(?![^\\(]*\\))', 'i');
-        if (regex.test(result)) {
-          result = result.replace(regex, '[$1](' + url + ')');
-          replaced = true;
-          break;
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  });
-
-  return result;
-}
-
-const article = fs.readFileSync('C:/Users/Kusuma/.zcode/tmp/paste-attachments/2026-09-29/pasted-text-20260929-130135-530077d6.txt', 'utf8');
+const html = fs.readFileSync('admin-ui.html', 'utf8');
+const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
 const links = `https://knowngarden.com/how-to-save-a-dying-jade-plant/
 https://knowngarden.com/jade-plant-propagation/
 https://knowngarden.com/propagating-a-philodendron/`;
 
-const injected = injectMissingInternalLinks(article, links, 'KnownGarden');
+const article = `# Jade Care
 
-const foundLinks = [...injected.matchAll(/\[([^\]]+)\]\((https?:\/\/knowngarden\.com[^\)]+)\)/g)];
-console.log('Injected links count:', foundLinks.length);
-foundLinks.forEach(l => console.log(' - Anchor:', l[1], '-> URL:', l[2]));
+## Saving a Dying Jade Plant
+
+Saving a dying jade plant requires checking roots and watering.
+
+## Jade Plant Propagation
+
+Jade plant propagation works from healthy cuttings.
+
+## Propagating a Philodendron
+
+Propagating a philodendron in water is reliable.
+`;
+
+function makeElement(value) {
+  return { value: value || '', dataset: {}, style: { setProperty() {} }, classList: { add() {}, remove() {}, toggle() {} }, addEventListener() {} };
+}
+const elements = {
+  'wv-internal-links': makeElement(links),
+  'ti-links': makeElement(''),
+  'wv-brand': makeElement('KnownGarden'),
+  'ti-brand': makeElement(''),
+  'wv-keyword': makeElement('jade plant care'),
+  'ti-keyword': makeElement('')
+};
+
+const sandbox = {
+  document: {
+    getElementById: (id) => elements[id] || (elements[id] = makeElement('')),
+    querySelector: () => ({ classList: { add() {}, remove() {} } }),
+    querySelectorAll: () => [],
+    addEventListener: () => {},
+    body: { appendChild() {}, removeChild() {} },
+    createElement: () => ({ style: {}, classList: { add() {}, remove() {} } })
+  },
+  localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  window: {},
+  navigator: { clipboard: { writeText: () => Promise.resolve() } },
+  console,
+  URL,
+  Set,
+  Map,
+  fetch: async () => ({ ok: true, json: async () => ({}) })
+};
+vm.createContext(sandbox);
+vm.runInContext(script, sandbox);
+sandbox.article = article;
+sandbox.links = links;
+const injected = vm.runInContext(`injectMissingInternalLinks(article, links, 'KnownGarden')`, sandbox);
+
+const found = [...injected.matchAll(/\[([^\]]+)\]\((https?:\/\/knowngarden\.com[^\)]+)\)/g)].map(m => ({ anchor: m[1], url: m[2] }));
+console.log('Injected links count:', found.length);
+found.forEach(l => console.log(' - Anchor:', l.anchor, '-> URL:', l.url));
+
+assert.strictEqual(found.length, 3, 'All 3 provided internal links must be injected');
+const expected = [
+  ['saving a dying jade plant', 'https://knowngarden.com/how-to-save-a-dying-jade-plant/'],
+  ['jade plant propagation', 'https://knowngarden.com/jade-plant-propagation/'],
+  ['propagating a philodendron', 'https://knowngarden.com/propagating-a-philodendron/']
+];
+for (const [anchor, url] of expected) {
+  const hit = found.find(l => l.url === url);
+  assert(hit, 'Missing injected link for ' + url);
+  assert.strictEqual(hit.anchor.toLowerCase(), anchor.toLowerCase(), 'Anchor must be slug-derived for ' + url);
+}
+for (const line of injected.split('\n')) {
+  if (/^\s{0,3}#{1,6}\s/.test(line)) assert(!/\]\(|<a\b/i.test(line), 'No links allowed in headings: ' + line);
+}
+console.log('ALL INJECT-IN-MISSING INTERNAL LINK TESTS PASSED! ✅');
