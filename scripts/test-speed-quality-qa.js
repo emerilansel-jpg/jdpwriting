@@ -146,6 +146,19 @@ assert(stitched2B.includes('*By CoffeeCrafters Editorial Team'), 'Editorial byli
 assert(stitched2B.includes('decisive factor between a sour, underextracted mess'), 'New 2B intro hook must replace old intro');
 assert(!stitched2B.includes('Old dull draft intro paragraph'), 'Old intro paragraph must be stripped');
 assert(stitched2B.includes('## Key Extraction Parameters'), 'Downstream headings must be 100% intact');
+
+// 2B echo cleaning: echoed H1/byline/meta + rest of article must not leak into the stitched intro
+const echoed2B = `## How to Calibrate an Espresso Machine: Complete Guide\n\n*By CoffeeCrafters Editorial Team | Independently Fact-Checked by Subject Specialists | Updated 2026*\n\nMeta description: old meta.\n\nDeep crema starts with a precise grind and a stable brew temperature that keeps extraction even across the basket.\n\n## Key Extraction Parameters\nEspresso requires balanced pressure.`;
+const stitchedEcho = sandbox.mergeIntroIntoArticle(baseArticle1E, echoed2B);
+assert(stitchedEcho.startsWith('# How to Calibrate an Espresso Machine'), 'Echoed H1 must not break the original title');
+assert((stitchedEcho.match(/^# /gm) || []).length === 1, 'Merged article must keep exactly one H1');
+assert(!stitchedEcho.includes('Meta description: old meta.'), 'Echoed meta description must not leak into article');
+assert(!stitchedEcho.includes('Espresso requires balanced pressure.'), 'Rest of article echoed by 2B must be cut at first section heading');
+assert(stitchedEcho.includes('Deep crema starts with a precise grind'), 'Rewritten intro prose must be inserted');
+assert(!stitchedEcho.includes('Old dull draft intro paragraph'), 'Original intro must be replaced');
+// Tiny/empty 2B output must preserve the original intro instead of skipping it
+const stitchedThin = sandbox.mergeIntroIntoArticle(baseArticle1E, 'Short.');
+assert(stitchedThin.includes('Old dull draft intro paragraph'), 'Too-short 2B output must keep the original 1E intro');
 console.log('3. Step 2B Intro Hook Auto-Stitcher: ✅ PASS (Upgrades opening with 0 truncation)');
 
 // 4. Test Step 2E FAQ Stitching (mergeFaqIntoArticle)
@@ -227,14 +240,14 @@ assert(html.includes("const ARTICLE_TIMEOUT_STEPS = ['1E','2C','2D','2G','2H','4
 assert(html.includes('let timeoutMs = 60000;'), 'Timeout must have a 60s default tier');
 assert(html.includes('if (ARTICLE_TIMEOUT_STEPS.includes(curStepId)) timeoutMs = 240000;'), 'Article rewrite steps must get 240s timeout');
 assert(html.includes('else if ((maxTokens || 0) >= 2000) timeoutMs = 120000;'), 'Medium generation steps (>=2000 tokens) must get 120s timeout');
-assert(html.includes('const maxAttempts = isTimeout ? 1 : 3;'), 'Timeouts must fail over to the next model instead of retrying the same long prompt');
+assert(html.includes("if (err && (err.name === 'AbortError' || (err.name === 'TimeoutError'))) { lastError = err; break; }"), 'Timeouts must fail over instead of retrying the same long prompt');
 assert(html.includes("showToast('✗ Pipeline selesai tanpa artikel (0 output). Cek error step 1A-1E di test panel.', 'error')"), 'No-output pipeline must show error toast, not success');
 console.log('9. Network Timeout Guard & Robust JSON Parsing: ✅ PASS');
 
 // 10. Test Thread-Safe Step ID in showResults & callLLM (No Concurrency Race Condition)
 assert(html.includes('function showResults(result, model, elapsed, outputFormat, stepIdOverride)'), 'showResults must accept stepIdOverride');
 assert(html.includes('const activeStepId = stepIdOverride ||'), 'showResults must resolve activeStepId safely');
-assert(html.includes('async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetStepId)'), 'callLLM must accept targetStepId');
+assert(html.includes('async function callLLM(model, systemPrompt, userPrompt, temp, maxTokens, targetStepId, opts)'), 'callLLM must accept targetStepId and step options');
 console.log('10. Concurrency Thread-Safety & Race Condition Elimination: ✅ PASS');
 
 // 11. Test External Link Hard Cap (strictly 5 max) and Byline Dedup
@@ -296,26 +309,68 @@ const truncatedOutline = origOutline.slice(0, 300);
 assert.strictEqual(guardReject(truncatedOutline, origOutline), true, 'Truncated outline must be REJECTED by the guard');
 
 // 1D2 prompt must be non-destructive and have enough maxTokens to avoid truncation
-assert(step1D2.userPrompt.includes('NEVER fewer'), '1D2 prompt must forbid reducing H2 count');
-assert(step1D2.userPrompt.includes('NON-DESTRUCTIVE'), '1D2 prompt must be explicitly non-destructive');
-// Feedback hardening: unique sections + sharpened question headings
-assert(step1D2.userPrompt.includes('ADD 2-3 NEW UNIQUE INFORMATION-GAIN'), '1D2 must hard-require 2-3 unique info-gain sections');
-assert(step1D2.userPrompt.includes('competitor-paste test'), '1D2 added sections must pass competitor-paste test');
-assert(step1D2.userPrompt.includes('question with a generic noun'), '1D2 must sharpen generic question headings, not only declarative ones');
-// Grounding + transformation pattern + semantic intent hardening
-assert(step1D2.userPrompt.includes('already present in the INPUT OUTLINE'), '1D2 must ground sharpened anchors in input outline / research context (no invention)');
-assert(step1D2.userPrompt.includes('Transformation patterns'), '1D2 must provide a MIX of transformation patterns, not one pattern');
-assert(step1D2.userPrompt.includes('PRESERVE SEMANTIC INTENT'), '1D2 must preserve section topic intent when sharpening');
-assert(step1D2.userPrompt.includes('same transformation pattern as the heading right before'), '1D2 self-check must forbid repeating the same pattern adjacently');
-assert(step1D2.userPrompt.includes('NEVER fewer'), '1D2 prompt must forbid reducing H2 count (kept)');
-assert(step1D2.maxTokens >= 5000, '1D2 maxTokens must be >=5000 to avoid outline truncation (got ' + step1D2.maxTokens + ')');
-// MiMo deep thinking must be disabled for 1D2 (else it burns max_tokens on reasoning and times out)
-assert(html.includes("if (useMimo) body.thinking = { type: 'disabled' }"), 'All MiMo pipeline requests must disable deep thinking (prevents 40-120s hidden reasoning + timeouts)');
-assert(!html.includes("curStepId === '1D2') body.thinking"), 'Thinking must not be disabled only for 1D2');
-assert(html.includes("new DOMException('Search timeout (20s)', 'TimeoutError')), 20000"), 'Firecrawl search timeout must be 20s (v2 search can exceed 10s)');
+const pipelinePrompts = new Function(fs.readFileSync('scripts/pipeline-prompts.js', 'utf8') + String.fromCharCode(10) + 'return PIPELINE_STEPS;')();
+const step1D2Prompt = pipelinePrompts['outline.qa'];
+assert(step1D2Prompt.userPrompt.includes('NEVER fewer'), '1D2 prompt must forbid reducing H2 count');
+assert(step1D2Prompt.userPrompt.includes('NON-DESTRUCTIVE'), '1D2 prompt must be explicitly non-destructive');
+assert(step1D2Prompt.userPrompt.includes('ADD 2-3 NEW UNIQUE INFORMATION-GAIN'), '1D2 must hard-require 2-3 unique info-gain sections');
+assert(step1D2Prompt.userPrompt.includes('competitor-paste test'), '1D2 added sections must pass competitor-paste test');
+assert(step1D2Prompt.userPrompt.includes('question with a generic noun'), '1D2 must sharpen generic question headings');
+assert(step1D2Prompt.userPrompt.includes('already present in the INPUT OUTLINE'), '1D2 must ground sharpened anchors in input outline');
+assert(step1D2Prompt.userPrompt.includes('Transformation patterns'), '1D2 must provide a MIX of transformation patterns');
+assert(step1D2Prompt.userPrompt.includes('PRESERVE SEMANTIC INTENT'), '1D2 must preserve section topic intent');
+assert(step1D2Prompt.userPrompt.includes('same transformation pattern as the heading right before'), '1D2 self-check must forbid repeating a pattern adjacently');
+assert(step1D2Prompt.maxTokens >= 5000, '1D2 maxTokens must be >=5000 to avoid outline truncation');
+assert(step1D2Prompt.userPrompt.includes('STRICT OUTPUT FORMAT'), '1D2 prompt must enforce compact outline output format');
+// Server-side transport keeps deep thinking disabled and a long search timeout.
+const workerSrc = fs.readFileSync('worker-deploy/worker.js', 'utf8');
+assert(workerSrc.includes("payload.thinking = { type: 'disabled' }"), 'Worker must disable deep thinking for pipeline steps');
+assert(fs.readFileSync('scripts/pipeline-backend.js','utf8').includes('25000'), 'Web search timeout must be 25s on the server');
 assert(html.includes('phase1Failed'), 'runAllSteps must stop and report failure when 1E produces no article');
-assert(html.includes("if (phase1Failed || !hasFinalArticle) {"), 'No-output pipeline must take the failure branch, not the success branch');
-assert(step1D2.userPrompt.includes('STRICT OUTPUT FORMAT'), '1D2 prompt must enforce compact outline output format');
+assert(html.includes("if (phase1Failed || !hasFinalArticle) {"), 'No-output pipeline must take the failure branch');
+
+// 13. Hard 60/40 outline question cap + Intro preservation guards
+const qOutline = [
+  '# Topic Outline',
+  '## Intro',
+  'To fall asleep fast, keep a consistent schedule and cool your room to 18C for a direct answer.',
+  '## Main Body',
+  '### What Is Sleep Latency?',
+  '### How Does Caffeine Keep You Awake?',
+  '### Why Does Blue Light Delay Sleep?',
+  '### When Should You Stop Screens?',
+  '### Where Should Your Bed Sit?',
+  '### Which Habits Matter Most?',
+  '### Sleep Hygiene Checklist: Pre-Bed Routine in 60 Minutes',
+  '## Conclusion',
+  'Wrap up.',
+  '## FAQ Plan',
+  '### Can I drink coffee at night?',
+  '### Is melatonin safe?'
+].join('\n');
+const cappedOutline = sandbox.enforceOutlineQuestionRatio(qOutline, 0.6);
+const preFaq = cappedOutline.split(/^##\s+FAQ Plan\b.*$/im)[0];
+const postFaq = cappedOutline.split(/^##\s+FAQ Plan\b.*$/im)[1] || '';
+const chHeads = preFaq.match(/^###\s+.+$/gm) || [];
+const chQ = chHeads.filter(h => /\?\s*$/.test(h)).length;
+assert.strictEqual(chHeads.length, 7, 'All 7 main-body headings must remain');
+assert(chQ <= Math.floor(chHeads.length * 0.6), `Question headings must be capped at 60% (got ${chQ}/${chHeads.length})`);
+assert(chQ >= 1, 'Some question headings must be kept for search intent');
+assert(preFaq.includes('Sleep Hygiene Checklist'), 'Declarative topic heading must be preserved');
+assert(postFaq.includes('Can I drink coffee at night?'), 'FAQ questions must not be counted or rewritten by the cap');
+
+const ref1DOutline = '# Outline\n\n## Intro\n\n**Purpose:** Direct answer. **Word count:** <=100\n\nTo fall asleep fast, keep a consistent schedule and cool your room to 18C.\n\n## Main Body\n### What Is Sleep Latency?\nPurpose: Define term.';
+const thin1D2Outline = '# Outline\n\n## Intro\n\nPurpose: Direct answer | Words: <=100\n\n## Main Body\n### Sleep Latency: Key Facts\nPurpose: Define term.';
+const restoredOutline = sandbox.ensureOutlineIntroPreserved(thin1D2Outline, ref1DOutline);
+assert(restoredOutline.includes('To fall asleep fast, keep a consistent schedule'), '1D2 must restore the intro direct-answer prose from 1D');
+assert(restoredOutline.includes('## Intro'), 'Intro heading must stay present');
+
+const step1DPrompt = pipelinePrompts['outline.create'];
+assert(step1DPrompt.userPrompt.includes('AT MOST 60%'), '1D prompt must state the hard 60% question cap');
+assert(step1D2Prompt.userPrompt.includes('HARD 60/40 CAP'), '1D2 prompt must state the hard 60/40 cap');
+assert(step1D2Prompt.userPrompt.includes('never reduce it to only Purpose+Words'), '1D2 prompt must preserve intro prose');
+assert(pipelinePrompts['edit.intro'].userPrompt.includes('Return ONLY the rewritten intro prose'), '2B prompt must return only intro prose');
+console.log('13. Hard 60/40 Outline Cap + Intro Preservation: ✅ PASS');
 
 console.log('12. Outline Integrity Guard + 1D2 Non-Destructive Prompt: ✅ PASS');
 

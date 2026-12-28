@@ -967,7 +967,7 @@ const STEPS = [
   { id:"1D2", key:"outline.qa", name:"Outline QA & Sharpening", phase:0, model:"writer", desc:"Phase 1 — QA outline: kill generic/clickbait headings, add information-gain sections", workflowId:"EjN5G4w0LubekfCY", enabled:true, temp:0.3, maxTokens:6000, outputFormat:"markdown", postProcess:"", notes:"" },
   { id:"1E", key:"write.article", name:"Generate Article", phase:0, model:"writer", desc:"Phase 1 — Write full article from outline", workflowId:"1DuWInmizdriUITG", enabled:true, temp:0.7, maxTokens:8000, outputFormat:"markdown", postProcess:"", notes:"" },
   { id:"2A", key:"meta.seo", name:"Title & Meta", phase:1, model:"writer", desc:"Phase 2 — SEO title, meta, slug", workflowId:"UAs6cBDJlC4qwnsK", enabled:true, temp:0.3, maxTokens:600, outputFormat:"json", postProcess:"", notes:"" },
-  { id:"2B", key:"edit.intro", name:"Intro Rewrite", phase:1, model:"writer", desc:"Phase 2 — Hook rewrite for engagement & lower bounce rate", workflowId:"9zeTPAtUXMeOeq3z", enabled:true, temp:0.6, maxTokens:300, outputFormat:"markdown", postProcess:"", notes:"" },
+  { id:"2B", key:"edit.intro", name:"Intro Rewrite", phase:1, model:"writer", desc:"Phase 2 — Hook rewrite for engagement & lower bounce rate", workflowId:"9zeTPAtUXMeOeq3z", enabled:true, temp:0.6, maxTokens:500, outputFormat:"markdown", postProcess:"", notes:"" },
   { id:"2C", key:"edit.humanize", name:"Originality Rewrite", phase:1, model:"writer", desc:"Phase 2 — Uniqueness, AI-detection pass & 7th-grade readability", workflowId:"512NMRrwhQKvvrKG", enabled:true, temp:0.7, maxTokens:8000, outputFormat:"markdown", postProcess:"", notes:"" },
   { id:"2D", key:"edit.fluff", name:"Fluff Check", phase:1, model:"writer", desc:"Phase 2 — Remove filler, tighten writing & 7th-grade flow", workflowId:"jzD2uo7fAxVIT2Jk", enabled:true, temp:0.3, maxTokens:8000, outputFormat:"markdown", postProcess:"", notes:"" },
   { id:"2E", key:"add.faq", name:"FAQ Generation", phase:1, model:"writer", desc:"Phase 2 — PAA-optimized FAQ section & schema", workflowId:"CHNVQ7ONQmkQBshi", enabled:true, temp:0.4, maxTokens:1200, outputFormat:"json", postProcess:"", notes:"" },
@@ -1820,6 +1820,85 @@ function sanitizeHeadingStructure(text, topicFallback) {
     }
     return `${level} ${title}`.trim();
   }).join('\n');
+}
+
+function outlineHeadingToDeclarative(title) {
+  let t = String(title || '').trim();
+  if (!/\?\s*$/.test(t)) return t;
+  t = t.replace(/\?+\s*$/, '').trim();
+  const cap = (s) => s ? (s.charAt(0).toUpperCase() + s.slice(1)) : s;
+  let m;
+  if ((m = t.match(/^what\s+(?:is|are|was|were)\s+(.+?)(?:\s+and\s+why\s+(.+))?$/i))) {
+    return cap(m[1]) + (m[2] ? `: Key Facts and Why ${m[2]}` : ': Key Facts');
+  }
+  if ((m = t.match(/^why\s+(?:does|do|is|are|can|should|must|will)\s+(.+)$/i))) return cap(m[1]) + ': Key Insights';
+  if ((m = t.match(/^how\s+(?:does|do|can|should|might|will)\s+(.+)$/i))) return cap(m[1]) + ': Practical Guide';
+  if ((m = t.match(/^how\s+to\s+(.+)$/i))) return cap(m[1]) + ': Step-by-Step Guide';
+  if ((m = t.match(/^when\s+(?:should|do|does|is|are|can|must)\s+(.+)$/i))) return cap(m[1]) + ': Timing Guide';
+  if ((m = t.match(/^where\s+(?:should|do|does|is|are|can)\s+(.+)$/i))) return cap(m[1]) + ': Placement Guide';
+  if ((m = t.match(/^which\s+(.+)$/i))) return 'Choosing ' + m[1].replace(/^(?:is|are|should|do|does)\s+/i, '');
+  if ((m = t.match(/^(?:is|are|can|does|do|should|will|must)\s+(.+)$/i))) return cap(m[1]) + ': What to Know';
+  return t + ': Key Insights';
+}
+
+// Hard cap: at most maxRatio (default 60%) of content H2/H3 headings may end with '?'. Excess questions are rewritten as declarative titles.
+function enforceOutlineQuestionRatio(text, maxRatio) {
+  if (!text || typeof text !== 'string') return text;
+  const ratio = (typeof maxRatio === 'number') ? maxRatio : 0.6;
+  const lines = text.split('\n');
+  const headings = [];
+  let inFaq = false;
+  for (let i = 0; i < lines.length; i++) {
+    const hm = lines[i].match(/^\s{0,3}(#{2,4})\s+(.+?)\s*$/);
+    if (!hm) continue;
+    const title = hm[2].replace(/^H[1-6]\s*:\s*/i, '').trim();
+    const isH2 = hm[1] === '##';
+    if (isH2 && /^(?:faq|faq plan|frequently asked questions|common questions)\b/i.test(title)) { inFaq = true; continue; }
+    if (isH2 && inFaq) inFaq = false;
+    if (inFaq) continue;
+    if (/^(?:intro|introduction|main body|body|conclusion|summary|faq plan|faq|frequently asked questions|references|key takeaways?|takeaways?)$/i.test(title)) continue;
+    if (/^(?:quick|key)\s+takeaways?\b/i.test(title)) continue;
+    headings.push({ i, rawTitle: hm[2], title, question: /\?\s*$/.test(title) });
+  }
+  const total = headings.length;
+  if (total < 2) return text;
+  const maxQ = Math.floor(total * ratio + 1e-9);
+  let qCount = headings.filter(h => h.question).length;
+  if (qCount <= maxQ) return text;
+  for (let k = headings.length - 1; k >= 0 && qCount > maxQ; k--) {
+    const h = headings[k];
+    if (!h.question) continue;
+    const decl = outlineHeadingToDeclarative(h.title);
+    lines[h.i] = lines[h.i].replace(h.rawTitle, decl);
+    qCount--;
+  }
+  return lines.join('\n');
+}
+
+function extractOutlineIntroSection(text) {
+  const m = String(text || '').match(/(^#{2,3}\s+(?:Intro|Introduction)\b[^\n]*\n)([\s\S]*?)(?=\n#{2,3}\s+|(?![\s\S]))/im);
+  if (!m) return '';
+  return m[2].split('\n').map(l => l.trim())
+    .filter(l => l && !/^(?:\*\*)?(?:purpose|word count|words)\b/i.test(l))
+    .join('\n').trim();
+}
+
+// Step 1D2 must never reduce the Intro section to only Purpose+Words; restore the direct-answer prose from 1D.
+function ensureOutlineIntroPreserved(output, refOutline) {
+  if (!output || typeof output !== 'string') return output;
+  const refIntro = extractOutlineIntroSection(refOutline);
+  if (!refIntro || refIntro.length < 40) return output;
+  const introRe = /(^#{2,3}\s+(?:Intro|Introduction)\b[^\n]*\n)([\s\S]*?)(?=\n#{2,3}\s+|(?![\s\S]))/im;
+  if (introRe.test(output)) {
+    const cur = extractOutlineIntroSection(output);
+    if (cur && cur.length >= 60) return output;
+    return output.replace(introRe, (all, head) => head + refIntro + '\n');
+  }
+  const firstH2 = output.match(/\n#{2}\s+[^\n]+/);
+  if (firstH2) {
+    return output.slice(0, firstH2.index) + '\n\n## Intro\n\n' + refIntro + '\n' + output.slice(firstH2.index);
+  }
+  return output;
 }
 
 function normalizeLinkToken(word) {
@@ -3849,7 +3928,19 @@ function autoFillTestInputs(stepId, silent, force) {
 // ponytail: Seamlessly stitches Step 2B intro rewrite hook into article opening without disturbing H1/byline or body.
 function mergeIntroIntoArticle(article, introText) {
   if (!article || !introText) return article;
-  let cleanIntro = introText.replace(/^#\s+[^\n]+\n+/g, '').replace(/^\*By[^\n]+\*\n*/gim, '').trim();
+  let cleanIntro = String(introText).replace(/\r\n/g, '\n').trim();
+  // If the rewriter echoed more of the article, keep only the part before the first section heading.
+  const earlySection = cleanIntro.match(/\n#{2,3}\s+/);
+  if (earlySection) cleanIntro = cleanIntro.slice(0, earlySection.index).trim();
+  // Drop any leading H1, byline, metadata line, or Intro heading the model may have repeated.
+  cleanIntro = cleanIntro
+    .replace(/^#{1,6}\s+[^\n]*$/gm, '')
+    .replace(/^\*By[^\n]*\*\s*$/gim, '')
+    .replace(/^\s*(?:\*\*)?(?:Meta[ _-]*Description|Title|URL[ _-]*Slug|Primary[ _-]*Keyword)(?:\*\*)?\s*:.*$/gim, '')
+    .trim();
+  if (typeof stripLeakedReasoning === 'function') cleanIntro = String(stripLeakedReasoning(cleanIntro) || '').trim();
+  // Reject empty/tiny/refusal intro so the original article intro is preserved instead of being skipped.
+  if (!cleanIntro || cleanIntro.length < 40 || (typeof isRefusalLikeOutput === 'function' && isRefusalLikeOutput(cleanIntro))) return article;
   const firstH2Match = article.match(/\n(#{2}\s+[^\n]+)/);
   if (!firstH2Match) return article;
   const firstH2Idx = firstH2Match.index;
@@ -5469,10 +5560,16 @@ async function runTestInternal(isPipelineMode, overrideStepId) {
     const faqBlock = faqIdx >= 0 ? lines.slice(faqIdx).join('\n') : '';
     const keep = [];
     let awaitingFirstDetail = false;
+    let inIntroSection = false;
+    let introChars = 0;
     for (const line of bodyLines) {
       if (/^#{1,4}\s+/.test(line)) {
         keep.push(line.trim());
         awaitingFirstDetail = true;
+        inIntroSection = /^#{1,4}\s+(?:intro|introduction)\b/i.test(line.trim());
+      } else if (inIntroSection && line.trim() && introChars < 900) {
+        const seg = line.trim();
+        if (seg.length > 3) { keep.push(seg.slice(0, 600)); introChars += seg.length; }
       } else if (awaitingFirstDetail && /^\s*[-*]\s+/.test(line) && line.trim().length > 3) {
         keep.push(line.trim().slice(0, 220));
         awaitingFirstDetail = false;
@@ -5980,6 +6077,8 @@ async function showResults(result, model, elapsed, outputFormat, stepIdOverride)
   if (activeStepId === '1D' || activeStepId === '1D2') {
     output = stripLinksFromHeadingsAndMetadata(output);
     output = sanitizeHeadingStructure(output, (stepVarsCache[activeStepId] && stepVarsCache[activeStepId].keyword) || '');
+    if (activeStepId === '1D2') output = ensureOutlineIntroPreserved(output, stepOutputs['1D'] || last1D2InputOutline || '');
+    output = enforceOutlineQuestionRatio(output, 0.6);
   }
   // 3B guard: never let a truncated/garbled infographic prompt reach the bundle or image API.
   if (activeStepId === '3B' && typeof output === 'string' && !/FINAL IMAGE PROMPT/i.test(output)) {
@@ -6066,7 +6165,8 @@ async function showResults(result, model, elapsed, outputFormat, stepIdOverride)
       } else if (activeStepId === '2B') {
         const fallbackArticle = stepOutputs['1E'] || getBestArticle();
         if (fallbackArticle) {
-          stepOutputs['2B_article'] = mergeIntroIntoArticle(fallbackArticle, '## Introduction\n\n' + fallbackArticle.split(/\n##\s+/)[0].replace(/^#.*\n+/, '').trim());
+          // Keep the original 1E article (with its intro) intact instead of re-stitching a partial intro.
+          stepOutputs['2B_article'] = fallbackArticle;
           stepOutputs['2B'] = fallbackArticle;
         }
       } else if (activeStepId === '2E') {
