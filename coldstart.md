@@ -1,8 +1,26 @@
 # JDP Writing Pipeline — Cold Start Guide (v3.5)
 
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
-> Status: **Production Ready** · Last Updated: **2026-12-23**
+> Status: **Production Ready** · Last Updated: **2026-12-28**
 >
+## 📌 TL;DR — Sesi 2026-12-28 (Fix intro ter-skip + hard cap 60% heading tanda tanya di outline)
+
+**Laporan user (feedback):** (1) saat tes output, Intro artikel ter-skip; (2) heading outline hampir seluruhnya berakhir tanda tanya padahal maksimal 60%.
+
+**Root cause (dibuktikan dengan probe live MiMo):**
+- **Intro ter-skip:** Format output ketat Step 1D2 hanya menyisakan `Purpose: ... | Words: N` untuk section Intro, sehingga paragraf direct-answer dari 1D hilang. `trimOutlineFor1D2` juga membuang paragraf Intro (hanya simpan heading + bullet pertama). Akibatnya 1E tidak pernah menulis intro dan langsung mulai dari `## Quick Takeaways`. Di sisi 2B, prompt lama membuat model mengulang H1/byline/Meta description (bahkan terpotong di 300 token) dan `mergeIntroIntoArticle` hanya membuang H1/byline, sehingga Meta description bocor dan H1 bisa dobel.
+- **Heading `?` >60%:** aturan 60/40 hanya ada di teks prompt; Step 1D2 justru mewajibkan semua `?` dari input dipertahankan (`Every heading that ended with '?' MUST still end with '?'`). Tidak ada enforcement deterministik. Probe live: 1D 65% dan 1D2 70% heading berakhir `?`.
+
+**Fix (`admin-ui.html`, `scripts/pipeline-prompts.js`):**
+- Client: `enforceOutlineQuestionRatio(text, 0.6)` + `outlineHeadingToDeclarative()` — menghitung heading konten H2/H3 (FAQ Plan & heading struktural dikecualikan), lalu mengubah kelebihan heading `?` menjadi judul deklaratif (≤60% `?`, ≥40% deklaratif). `extractOutlineIntroSection()` + `ensureOutlineIntroPreserved()` memulihkan paragraf direct-answer Intro dari 1D bila 1D2 hanya menyisakan Purpose+Words. `trimOutlineFor1D2` kini mempertahankan isi section Intro. `mergeIntroIntoArticle` membuang H1/byline/Meta description yang diulang model, memotong di section heading pertama, dan menolak intro terlalu pendek/refusal agar intro asli tidak hilang. Fallback 2B invalid memakai artikel 1E utuh. Step 2B `maxTokens` 300 → 500.
+- Prompt server: 1D — hard cap maksimum 60% heading `?` + wajib tulis paragraf Intro nyata; 1D2 — hard 60/40 cap (boleh mengubah kelebihan `?` jadi deklaratif), wajib mempertahankan prosa direct-answer Intro (bukan hanya Purpose+Words), self-check `(g)` rasio dan `(h)` Intro; 1E — Introduction wajib ditulis sebelum H2 pertama (tidak boleh mulai dari Key Takeaways); 2B — hanya kembalikan prosa intro (tanpa H1/byline/meta/heading/isi artikel lain).
+
+**QA:** `scripts/test-speed-quality-qa.js` PASS (termasuk assertion baru: pembersihan echo 2B, intro pendek mempertahankan intro asli, cap 60% + FAQ tidak dihitung, pemulihan Intro 1D2, pengecekan prompt); `_audit/check-inline-syntax.js` OK; `_audit/test-fr08-pipeline-api.js` ALL PASS; `scripts/test-ui-fixes.js` PASS; `scripts/test-cost-usd-breakdown.js` 7/7 PASS; `_audit/verify-worker-embedded.js` OK. Probe live MiMo (keyword "how to sleep fast"): 1D2 mempertahankan direct-answer Intro, 1E menulis intro sebelum H2 pertama, 2B `finish=stop` hanya 421 char prosa intro, hasil merge 1 H1 dan intro tampil sebelum H2.
+
+**Deploy + live verify (2026-12-28T09:19:26Z):** Worker `jdp-pipeline-admin` deployed (672.602 bytes); `https://jdpwriter.com` HTTP 200 memuat `enforceOutlineQuestionRatio` dan `ensureOutlineIntroPreserved` (4 kemunculan); `worker-deploy/worker.js` memuat prompt hard cap 60% + `Return ONLY the rewritten intro prose`.
+
+**Commit:** `7fc9b08` fix(pipeline): preserve intro prose and enforce 60/40 outline question cap.
+
 ## 📌 TL;DR — Sesi 2026-12-23 (Audit additional_instruction + fix edge case)
 
 **Audit:** `additional_instruction` terbukti bekerja end-to-end (Writer mode via server template, Dev mode via local prompt, placeholder, reset) memakai harness Worker + VM `admin-ui.html`. Ditemukan satu bug nyata: dedupe lama `out.includes(additionalInstruction)` / `out.includes(userText)` melewati instruksi jika teks instruksi (mis. `table`, `casual`) sudah muncul alami di prompt; di sisi client, `flatVars` juga bisa mengganti placeholder sebelum helper dipanggil.
