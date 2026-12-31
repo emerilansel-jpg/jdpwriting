@@ -6256,8 +6256,11 @@ async function showResults(result, model, elapsed, outputFormat, stepIdOverride)
   document.getElementById('stat-status').textContent = '✓ Success';
   document.getElementById('stat-status').className = 'text-green-400';
 
-  // Cost calc
+  // Cost calc + record into the article cost tracker (LLM steps were never recorded → $0).
   const cost = (typeof result.costUsd === 'number') ? result.costUsd : calculateLLMCostUSD(actualModel, inputTokens || 0, outputTokens || 0, 0);
+  if (!String(actualModel).startsWith('system:')) {
+    recordLLMCost({ stepId: activeStepId || 'manual', configuredModel: result.configuredModel || model, actualModel, inputTokens: inputTokens || 0, outputTokens: outputTokens || 0, totalTokens: result.totalTokens, apiCost: cost, fallbackUsed: !!result.fallbackUsed });
+  }
   document.getElementById('stat-cost').textContent = formatUSD(cost);
   updateArticleCostUI();
 

@@ -214,6 +214,14 @@
           const output = (choice.message && choice.message.content) || '';
           if (!output) { lastError = 'AI returned an empty answer.'; continue; }
           const usage = r.data.usage || {};
+          const inTok = Number(usage.prompt_tokens || usage.input_tokens || 0);
+          const outTok = Number(usage.completion_tokens || usage.output_tokens || 0);
+          const totalTok = Number(usage.total_tokens || 0);
+          // Per-call usage log (fail-open: never blocks the answer).
+          try {
+            await db.prepare('INSERT INTO llm_usage_log (email, day, ts, step, model, input_tokens, output_tokens, total_tokens) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+              .bind(sess.email, day, Date.now(), stepKey || '', current, inTok, outTok, totalTok).run();
+          } catch {}
           return json({
             ok: true,
             step: stepKey,
@@ -221,9 +229,9 @@
             model: current,
             finish_reason: choice.finish_reason || '',
             usage: {
-              input_tokens: Number(usage.prompt_tokens || usage.input_tokens || 0),
-              output_tokens: Number(usage.completion_tokens || usage.output_tokens || 0),
-              total_tokens: Number(usage.total_tokens || 0)
+              input_tokens: inTok,
+              output_tokens: outTok,
+              total_tokens: totalTok
             }
           });
         }

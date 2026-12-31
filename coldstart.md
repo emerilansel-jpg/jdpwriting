@@ -968,3 +968,17 @@ if (inputLength > 500 && outputLength < inputLength * 0.7) {
 
 **Remaining:**
 - [ ] Update coldstart.md with fix summary (this section)
+---
+
+## 2026-12-31 — LLM Usage Log (pipeline) + Cost Fix
+
+- **Status:** COMPLETED
+- **Files touched:** `scripts/pipeline-backend.js`, `worker-deploy/d1-schema.sql`, `_audit/test-fr08-pipeline-api.js`, `admin-ui.html`, `scripts/test-cost-usd-breakdown.js`, `worker-deploy/worker.js`
+- **Decisions:**
+  - Table D1 baru `llm_usage_log (id, email, day, ts, step, model, input_tokens, output_tokens, total_tokens)` + index `day`, `email`.
+  - Insert 1 row per LLM call di `/api/pipeline/step` (fail-open: `try {} catch {}`, tidak pernah gagalkan response).
+  - `ai_usage` (kuota harian) tidak diubah; log ini murni observability.
+- **Issues:** `_audit/test-fr08-pipeline-api.js` stub D1 tidak menangani `INSERT INTO llm_usage_log` → ditambah handler + assertion (email, step, model, tokens).
+- **Verification:** `node _audit/test-fr08-pipeline-api.js` → ALL PASS (termasuk test baru "every LLM call logs usage"). `node scripts/test-cost-usd-breakdown.js` → 7/7 PASS.
+- **Deploy:** DONE — D1 `jdp-auth-db` schema applied (7 tabel termasuk `llm_usage_log`), Worker `jdp-pipeline-admin` deployed 2026-12-31T10:43:48Z (668925 bytes). Live di `jdpwriter.com`.
+- **Next:** Query `SELECT step, COUNT(*), SUM(total_tokens) FROM llm_usage_log WHERE day = date('now') GROUP BY step` untuk breakdown; tambah endpoint admin bila perlu UI.

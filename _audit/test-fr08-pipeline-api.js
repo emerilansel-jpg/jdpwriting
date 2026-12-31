@@ -54,6 +54,11 @@ function makeDb(state) {
             if (state.usage[k] === undefined) state.usage[k] = 0;
             return { success: true };
           }
+          if (sql.includes('INSERT INTO llm_usage_log')) {
+            state.llmLog = state.llmLog || [];
+            state.llmLog.push(stmt.args);
+            return { success: true };
+          }
           if (sql.includes('UPDATE ai_usage')) {
             const k = stmt.args[0] + '|' + stmt.args[1];
             state.usage[k] = (state.usage[k] || 0) + 1;
@@ -73,7 +78,8 @@ function makeEnv() {
       'user-token': { token: 'user-token', email: 'user@test.com', role: 'user', expires_at: future },
       'admin-token': { token: 'admin-token', email: 'admin@jdpwriter.com', role: 'admin', expires_at: future }
     },
-    usage: {}
+    usage: {},
+    llmLog: []
   };
   return { state, env: { AUTH_DB: makeDb(state), AI_DAILY_CALL_LIMIT: '1200' } };
 }
@@ -151,6 +157,22 @@ function makeRequest(pathname, body, token) {
   assert.strictEqual(upstream[0].body.model, 'mimo-v2.6-flash', 'fact-check must use the flash model');
   assert(upstream.every(u => /^Bearer\s+\S+/.test(u.headers.Authorization || u.headers.authorization || '')), 'attempt must carry the server-side API key');
   console.log('PASS fact-check step uses the flash model only');
+
+  // 3d2. Each LLM call appends one usage log row (email, day, step, tokens)
+  const logEnv = makeEnv();
+  upstream = [];
+  stubFetch(() => jsonResponse({ choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } }));
+  r = await call(makeRequest('/api/pipeline/step', { step: 'check.facts', vars: { keyword: 'jade plant', article: 'A', info_gain: 'B', eeat_hcu_eav_analysis: 'C' } }, 'user-token'), logEnv.env);
+  assert.strictEqual((await r.json()).ok, true);
+  assert.strictEqual(logEnv.state.llmLog.length, 1, 'one usage log row per LLM call');
+  const row = logEnv.state.llmLog[0];
+  assert.strictEqual(row[0], 'user@test.com');
+  assert.strictEqual(row[3], 'check.facts');
+  assert.strictEqual(row[4], 'analyst');
+  assert.strictEqual(row[5], 10);
+  assert.strictEqual(row[6], 5);
+  assert.strictEqual(row[7], 15);
+  console.log('PASS every LLM call logs usage (step, model, tokens)');
 
   // 3e. Quota error is passed through with a neutral message
   stubFetch(() => jsonResponse({ error: 'no balance' }, 402));

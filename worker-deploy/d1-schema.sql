@@ -42,3 +42,17 @@ CREATE TABLE IF NOT EXISTS ai_usage (
   calls INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (email, day)
 );
+
+CREATE TABLE IF NOT EXISTS llm_usage_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL,
+  day TEXT NOT NULL,
+  ts INTEGER NOT NULL,
+  step TEXT,
+  model TEXT,
+  input_tokens INTEGER NOT NULL DEFAULT 0,
+  output_tokens INTEGER NOT NULL DEFAULT 0,
+  total_tokens INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_llm_usage_log_day ON llm_usage_log(day);
+CREATE INDEX IF NOT EXISTS idx_llm_usage_log_email ON llm_usage_log(email);

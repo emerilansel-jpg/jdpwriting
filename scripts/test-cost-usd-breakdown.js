@@ -254,6 +254,9 @@ sandbox.resetCostTracker('fallback test');
 sandbox.showResults({ output: 'Audited OK', inputTokens: 1000, outputTokens: 500, model: 'writer', configuredModel: 'analyst', costUsd: 0.0004 }, 'analyst', 1200, 'json', '2J');
 assert.strictEqual(mockElements['stat-model-chip'].textContent, 'writer', 'showResults must display actual routed/fallback model');
 assert.strictEqual(mockElements['stat-cost'].textContent, '$0.0004', 'showResults must display actual billed USD');
+const fbSum = sandbox.getArticleCostSummary();
+assert.strictEqual(fbSum.llmCallCount, 1, 'showResults must record the LLM call into the cost tracker');
+assert(Math.abs(fbSum.llmCostUsd - 0.0004) < 1e-9, 'showResults must add billed USD to llmCostUsd, got ' + fbSum.llmCostUsd);
 assert.doesNotThrow(() => {
   sandbox.showResults({ output: 'Article text', inputTokens: 0, outputTokens: 0, totalTokens: 0, model: 'system:skipped', configuredModel: 'writer', costUsd: 0 }, 'writer', 0, 'markdown', '4A');
 }, 'Step 4A skipped payload must pass showResults cleanly without TypeError');
