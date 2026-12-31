@@ -3,6 +3,19 @@
 > Panduan orientasi cepat (onboarding) untuk developer & AI agent.
 > Status: **Production Ready** · Last Updated: **2026-12-28**
 >
+## 📌 TL;DR — Sesi 2026-12-31 (Kembalikan fact-check 2J ke MiMo Flash)
+
+**Permintaan user:** Step 2J (fact-check) pakai `mimo-v2.6-flash`, bukan `mimo-v2.6-pro`.
+
+**Fix (`scripts/build-worker.js`, `worker-deploy/worker.js`, `_audit/test-ai-proxy.js`, `_audit/test-fr08-pipeline-api.js`):**
+- Map `fact-check` dan `analyst` di `scripts/build-worker.js:89` dan `:103` → `mimo-v2.6-flash` (mengembalikan commit `b589c40`; `71f02e1` memang flash-only).
+- Test: assertion `fact-check` → `mimo-v2.6-flash`; test fallback analyst ke writer diganti jadi test "fact-check step uses the flash model only" (1 panggilan upstream, model flash, header auth ada).
+- `PRICING` tidak diubah (commit `71f02e1` juga membiarkannya; test biaya 7/7 tetap valid).
+
+**QA:** `_audit/test-ai-proxy.js` 9/9 PASS; `_audit/test-fr08-pipeline-api.js` ALL PASS; bundle `worker-deploy/worker.js` = 672606 chars, 0 `mimo-v2.6-pro`, 4 `mimo-v2.6-flash`.
+
+**Deploy:** Worker `jdp-pipeline-admin` deployed 2026-12-31T09:38:58Z (672606 chars).
+
 ## 📌 TL;DR — Sesi 2026-12-28 (Fix intro ter-skip + hard cap 60% heading tanda tanya di outline)
 
 **Laporan user (feedback):** (1) saat tes output, Intro artikel ter-skip; (2) heading outline hampir seluruhnya berakhir tanda tanya padahal maksimal 60%.
